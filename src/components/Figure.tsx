@@ -1,0 +1,227 @@
+import { useEffect, useRef, useState } from 'react'
+import clip from '../assets/megumin.mp4'
+import still from '../assets/megumin.webp'
+import { paintSigil } from '../scene/garden'
+import { Fog } from './Fog'
+
+/*
+ * El video trae dos mitades apiladas: arriba el color (premultiplicado) y abajo
+ * la transparencia en gris. Se juntan en WebGL porque ningún formato de video
+ * con transparencia funciona en todos los navegadores.
+ */
+const VERTEX = `
+attribute vec2 p; varying vec2 uv;
+void main() { uv = vec2(p.x, 1. - p.y); gl_Position = vec4(p * 2. - 1., 0., 1.); }`
+const FRAGMENT = `
+precision highp float; uniform sampler2D t; varying vec2 uv;
+
+float alphaAt(vec2 q) {
+  float y = clamp(q.y, .001, .999) * .5 + .5;
+  return clamp((texture2D(t, vec2(clamp(q.x, 0., 1.), y)).g - .015) / .975, 0., 1.);
+}
+/* Franja del borde que mira hacia la luz (d: dirección, en píxeles del video). */
+float rim(vec2 d) {
+  vec2 px = d / vec2(740., 720.);
+  return 1. - (alphaAt(uv + px) + alphaAt(uv + px * .5)) * .5;
+}
+
+void main() {
+  float a = alphaAt(uv);
+  vec3 raw = min(texture2D(t, vec2(uv.x, clamp(uv.y, .001, .999) * .5)).rgb, vec3(a));
+  vec3 c = raw / max(a, .004);
+  float L = dot(c, vec3(.3, .59, .11));
+
+  /* Sombras: del gris amarronado al ultramar del cielo, conservando los pliegues. */
+  float dark = 1. - smoothstep(.2, .52, L);
+  vec3 night = vec3(.13, .14, .285) * (L * 5.6 - .38) + vec3(.012, .016, .06);
+  float hue = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+  vec3 lit = mix(c, night, dark * mix(SHADOWS, SHADOWS * .3, smoothstep(.12, .4, hue)));
+
+  /* Luces: un poco más de color y contraste; los blancos, apenas fríos. */
+  lit = mix(vec3(dot(lit, vec3(.3, .59, .11))), lit, 1.04);
+  float white = smoothstep(.6, .85, L) * (1. - smoothstep(.1, .25, hue));
+  lit *= mix(vec3(1.), vec3(.87, .9, 1.04), white);
+
+  /* Contraluz: cada borde toma el color de lo que tiene detrás.
+     Arriba, el dorado de la banda; más abajo, el azul del cielo desde la izquierda. */
+  float behindGold = GOLD * (1. - smoothstep(.36, .5, uv.y));
+  float goldRim = max(rim(vec2(-4., -4.)), rim(vec2(4., -3.)) * .75);
+  lit += vec3(1., .66, .2) * goldRim * behindGold;
+  float skyRim = rim(vec2(-5., -6.)) * smoothstep(.36, .5, uv.y) * (1. - smoothstep(.7, .98, uv.y));
+  lit += vec3(.26, .42, .95) * skyRim * SKY;
+  /* Rebote rosado de las nubes, que sube por las piernas. */
+  float floorLight = smoothstep(.68, 1., uv.y);
+  lit = mix(lit, lit * vec3(.86, .82, .98) + vec3(.15, .1, .19), floorLight * BOUNCE);
+  /* El orbe ilumina lo que tiene cerca, sobre todo los bordes que lo miran. */
+  vec2 toOrb = (vec2(.765, .145) - uv) * vec2(1.03, 1.);
+  float near = exp(-dot(toOrb, toOrb) * 11.);
+  lit += vec3(1., .2, .13) * near * (.1 + .3 * L + .55 * rim(normalize(toOrb) * 6.)) * ORB;
+
+  /* El rojo vivo del hechizo es luz propia y no se toca. */
+  float magic = smoothstep(.5, .6, c.r - max(c.g, c.b));
+  magic = max(magic, 1. - smoothstep(.75, .98, a));
+  /* Las botas se disuelven en la niebla: el video las trae cortadas. */
+  float fade = 1. - smoothstep(.92, .995, uv.y);
+  gl_FragColor = vec4(mix(clamp(lit, 0., 1.) * a, raw, magic), a) * fade;
+}`
+
+/** Intensidad de cada luz sobre el personaje (0 = nada). */
+const LIGHT = { SHADOWS: 0.85, GOLD: 0.6, SKY: 0.6, BOUNCE: 0.6, ORB: 0.55 }
+
+/** Prepara el lienzo y devuelve la función que dibuja el cuadro actual. */
+function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement) {
+  const gl = canvas.getContext('webgl')
+  if (!gl) return null
+  const program = gl.createProgram()
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+    const shader = gl.createShader(type)
+    if (!shader) return null
+    const defines = Object.entries(LIGHT).map(([name, v]) => `#define ${name} ${v.toFixed(3)}\n`).join('')
+    gl.shaderSource(shader, defines + source)
+    gl.compileShader(shader)
+    gl.attachShader(program, shader)
+  }
+  gl.linkProgram(program)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null
+  gl.useProgram(program)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(0)
+  gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0)
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+  for (const [name, value] of [
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+  ]) gl.texParameteri(gl.TEXTURE_2D, name, value)
+  return () => {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video)
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+  }
+}
+
+/**
+ * Sombra en el piso: la silueta del cuadro actual, acostada hacia la derecha
+ * (la luz del cielo entra de costado, desde la izquierda). Las medidas están en píxeles
+ * del video; el lienzo es chico a propósito, así sale suave.
+ */
+const SHADOW = { width: 1300, height: 148, feet: 132, lean: 0.8, squash: 0.125, scale: 0.5 }
+
+function drawShadow(g: CanvasRenderingContext2D, figure: HTMLCanvasElement) {
+  const { width, height, feet, lean, squash, scale: s } = SHADOW
+  g.setTransform(s, 0, 0, s, 0, 0)
+  g.globalCompositeOperation = 'source-over'
+  g.clearRect(0, 0, width, height)
+  g.setTransform(s, 0, -lean * s, squash * s, lean * s * 720, (feet - squash * 720) * s)
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(figure, 0, 0, 740, 720)
+  // Violeta azulado, más denso junto a los pies y perdiéndose a lo lejos.
+  g.setTransform(s, 0, 0, s, 0, 0)
+  g.globalCompositeOperation = 'source-in'
+  const fade = g.createLinearGradient(0, feet, 0, feet - squash * 720)
+  fade.addColorStop(0, 'rgba(70,62,150,.6)')
+  fade.addColorStop(0.55, 'rgba(82,78,170,.42)')
+  fade.addColorStop(1, 'rgba(100,104,196,0)')
+  g.fillStyle = fade
+  g.fillRect(0, 0, width, height)
+}
+
+/** Megumin de espaldas lanzando un hechizo, parada en la niebla. */
+/** El hechizo a los pies: un círculo que gira acostado en el piso y chispas que suben. */
+function Spell() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => paintSigil(ref.current!.getContext('2d')!, ref.current!.width), [])
+  return (
+    <div className="spell">
+      <div className="sigil"><canvas ref={ref} width={900} height={900} /></div>
+      {Array.from({ length: 18 }, (_, i) => (
+        <i key={i} style={{ ['--x' as string]: `${(i * 61) % 100}%`, ['--t' as string]: `${3.4 + ((i * 37) % 30) / 10}s`, ['--d' as string]: `${-((i * 53) % 60) / 10}s`, ['--s' as string]: 0.5 + ((i * 29) % 10) / 10 }} />
+      ))}
+    </div>
+  )
+}
+
+export function Figure({ paused }: { paused: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const ground = useRef<HTMLCanvasElement>(null)
+  // Hasta que haya un cuadro de video (o si no se puede reproducir) queda la imagen fija.
+  const [playing, setPlaying] = useState(false)
+  const asleep = useRef(paused)
+  const player = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    asleep.current = paused
+    if (paused) player.current?.pause()
+    else if (player.current?.dataset.visible) player.current.play().catch(() => {})
+  }, [paused])
+
+  useEffect(() => {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const el = canvas.current!
+    const video = document.createElement('video')
+    video.muted = true
+    video.loop = true
+    video.playsInline = true
+    video.preload = 'auto'
+    video.src = clip
+    player.current = video
+    const renderFigure = createRenderer(el, video)
+    const shadow = ground.current!.getContext('2d')
+    if (!renderFigure || !shadow) return
+    const render = () => {
+      renderFigure()
+      drawShadow(shadow, el)
+    }
+
+    // El primer cuadro se dibuja apenas carga, antes de que la cámara baje.
+    const first = () => {
+      render()
+      setPlaying(true)
+    }
+    video.addEventListener('loadeddata', first)
+
+    let raf = 0
+    let last = -1
+    const loop = () => {
+      if (video.readyState >= 2 && video.currentTime !== last) {
+        last = video.currentTime
+        render()
+        setPlaying(true)
+      }
+      raf = requestAnimationFrame(loop)
+    }
+    // Solo se reproduce mientras el personaje está en pantalla.
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf)
+      if (entry.isIntersecting && !calm) {
+        video.dataset.visible = '1'
+        if (!asleep.current) video.play().catch(() => {})
+        raf = requestAnimationFrame(loop)
+      } else {
+        delete video.dataset.visible
+        video.pause()
+      }
+    })
+    observer.observe(el)
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+      video.removeEventListener('loadeddata', first)
+      video.pause()
+      video.removeAttribute('src')
+      video.load()
+    }
+  }, [])
+
+  return (
+    <>
+      <Fog seed={7} layer="back" />
+      <div className="figure">
+        <Spell />
+        <canvas className="ground" ref={ground} width={SHADOW.width * SHADOW.scale} height={SHADOW.height * SHADOW.scale} />
+        <img src={still} alt="" hidden={playing} />
+        <canvas ref={canvas} width={740} height={720} />
+      </div>
+      <Fog seed={31} layer="middle" />
+      <Fog seed={58} layer="front" />
+    </>
+  )
+}

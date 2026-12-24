@@ -1,0 +1,49 @@
+# Estilo de Silver Palace
+
+Notas tomadas del video de referencia (https://www.youtube.com/watch?v=aD3yeBNR-qw) y de las capturas de Manuel. Leer antes de armar una sección nueva.
+
+## Pantallas del video
+
+| Minuto | Pantalla | Idea central |
+|---|---|---|
+| 0:00 | Inicio | Eclipse con raíces de luz. En bucle, las raíces pasan de blanco a dorado con espirales, y abajo un castillo plateado se arma y se deshace en partículas |
+| 4:05 | Menú | Figura de espaldas, panel dorado, piso claro con bruma |
+| 9:50 | Detective Talents | Semicírculo como un reloj solar: siete medallones sobre el arco, collage y silueta negra en el centro, dos placas abajo |
+| 14:58 | City Affairs | Tablero de ajedrez sobre una ciudad en silueta; tres emblemas flotantes hechos con piezas rotas; piezas desenfocadas en primer plano |
+| 20:27 | Equestrian Skills | Papel plateado y flor gigante (referencia de Trayectoria) |
+| 26:10 | Truthfinder's Warrant | Calendario de casilleros blancos y azules, y una ilustración en un marco dorado deformado que va rotando |
+| 31:29 | Memory Vault | Figura diminuta de la que nace un árbol de luz; en cada rama, un panel irregular en relieve blanco y dorado |
+| 36:34 | Achievements | El eclipse del inicio, ciudad en línea fina y cinco losas de piedra talladas con su porcentaje |
+
+## Reglas que se repiten
+
+1. **Una metáfora por pantalla.** No hay listas ni tarjetas: hay un reloj, un tablero, un árbol. El contenido se cuelga de ese objeto.
+2. **Collage.** Se mezclan grabado, foto en grises, pintura al óleo, línea técnica y píxeles cuadrados. Los bordes son rotos o rectos, nunca redondeados.
+3. **Casi todo azul noche, negro y plata.** El dorado se reserva para lo activo, los íconos de la barra y un acento. Un solo punto de color vivo por pantalla.
+4. **Luz desde abajo:** piso claro o bruma blanca, y arriba oscuro. La excepción es la pantalla plateada.
+5. **Profundidad en tres planos:** adelante algo desenfocado y oscuro, al medio lo que se toca, atrás la ciudad en silueta.
+6. **Figura humana chica** que da escala y ancla el centro.
+7. **Rótulos cortos** en serif blanca sobre una franja oscura o azul que se desvanece a los costados. Detrás puede ir la misma palabra en cursiva grande y tenue. Los números son grandes, finos y dorados.
+8. **Adornos de relleno:** alfabeto inventado, líneas finísimas, cuadraditos en escalera, flores de ocho pétalos, espirales.
+9. **Barra fija:** ícono y nombre a la izquierda, pestañas al centro solo si hay subsecciones, casa y estrella de cierre a la derecha.
+10. **Detalle:** no se abre una ventana; un costado se oscurece y el texto va directo sobre la escena.
+
+## Movimiento
+
+- **Las entradas son por construcción.** Detective Talents, en 1,4 s: negro con la silueta sola (0 s), tinta que se expande desde ella y va revelando el collage (0,2 a 0,6 s), un arco de luz que traza el semicírculo (0,6 a 0,9 s), líneas que giran como agujas, y los medallones que aparecen uno por uno siguiendo el arco (1 a 1,4 s).
+- **Orden fijo:** centro, fondo, estructura, elementos, textos.
+- **La entrada a Equestrian Skills** (grabación de Manuel) es de la misma familia: brochazos, anillo de luz, pétalos, nodos.
+- **En reposo casi no se mueve nada:** partículas, tela o pelo, algún brillo. La animación grande queda para la entrada.
+- Los fundidos entre pantallas del video son del montaje, no del juego. No copiarlos.
+
+## Cómo está aplicado
+
+- **Inicio: título.** Ciclo de 34 s: raíces doradas, después blancas, y ahí se arma y se deshace el castillo de partículas mientras la ciudad se apaga (`src/scene/castle.ts`).
+- **Menú.** Círculo del hechizo a los pies de Megumin, flores en el piso, plantas desenfocadas adelante y torres a lo lejos (`src/scene/garden.ts`); la aguja del rosetón apunta a la tarjeta señalada.
+- **Perfil: Hunter's Card.** Tarjeta y plano de la ciudad; el texto va en la esquina oscurecida.
+- **Habilidades: Detective Talents.** Un medallón por grupo, silueta en el centro, entrada de tinta y arco (`src/components/SkillsPage.tsx`, `src/scene/dial.ts`).
+- **Proyectos: Memory Vault.** Árbol de luz y un panel en relieve por proyecto. Entra con grietas de luz que bajan hasta el pie del árbol (`src/components/shatterWipe.ts`) (`src/components/ProjectsPage.tsx`, `src/scene/vault.ts`).
+- **Trayectoria: árbol de habilidades.** Camino de hitos sobre papel claro.
+- **Detalle.** Habilidades, Proyectos y Trayectoria comparten `src/components/SidePanel.tsx`.
+
+Las portadas en gris recuperan el color al señalarlas o abrirlas. Los proyectos sin captura llevan un emblema; para ponerles una, agregar `cover` en `src/data/proyectos.ts`.

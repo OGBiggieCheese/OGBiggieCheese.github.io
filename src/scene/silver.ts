@@ -1,0 +1,398 @@
+/** Fondo de Trayectoria: un collage en plata que empieza en papel blanco y termina de noche. */
+import { building, SPRITE, type BuildingId } from './buildings'
+import { glyphs } from './cityMap'
+import { clamp, dab, lerp, noise, pick, rng, type G, type Rng } from './brush'
+
+const sheet = (w: number, h: number) => {
+  const c = document.createElement('canvas')
+  c.width = Math.max(1, Math.ceil(w))
+  c.height = Math.max(1, Math.ceil(h))
+  return [c, c.getContext('2d')!] as const
+}
+
+/** Torre en elevación, con aguja, ventanas ojivales y estrella. */
+export function spire(g: G, x: number, base: number, w: number, h: number, tip: number, ink: string) {
+  const y = base - h
+  g.fillRect(x - w / 2, y, w, h)
+  g.strokeRect(x - w / 2, y, w, h)
+  g.fillRect(x - w * 0.6, y - w * 0.12, w * 1.2, w * 0.14)
+  g.strokeRect(x - w * 0.6, y - w * 0.12, w * 1.2, w * 0.14)
+  g.beginPath()
+  g.moveTo(x - w * 0.56, y - w * 0.12)
+  g.lineTo(x, y - tip)
+  g.lineTo(x + w * 0.56, y - w * 0.12)
+  g.closePath()
+  g.fill()
+  g.stroke()
+  g.beginPath()
+  g.moveTo(x, y - tip)
+  g.lineTo(x + w * 0.12, y - w * 0.12)
+  g.moveTo(x, y - tip - w * 0.45)
+  g.lineTo(x, y - tip)
+  g.moveTo(x - w * 0.16, y - tip - w * 0.2)
+  g.lineTo(x + w * 0.16, y - tip - w * 0.2)
+  g.stroke()
+  const fill = g.fillStyle
+  g.fillStyle = ink
+  const cols = w > h * 0.4 ? 3 : w > h * 0.2 ? 2 : 1
+  const rows = Math.max(1, Math.floor(h / (w * 0.95)))
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const cx = x + ((i + 0.5) / cols - 0.5) * w * 0.86
+    const cy = y + ((j + 0.55) / rows) * h
+    const ww = (w / cols) * 0.17
+    g.beginPath()
+    g.moveTo(cx - ww, cy + ww * 2)
+    g.lineTo(cx - ww, cy - ww)
+    g.quadraticCurveTo(cx - ww, cy - ww * 2.1, cx, cy - ww * 2.9)
+    g.quadraticCurveTo(cx + ww, cy - ww * 2.1, cx + ww, cy - ww)
+    g.lineTo(cx + ww, cy + ww * 2)
+    g.fill()
+  }
+  g.fillStyle = fill
+}
+
+/** El castillo blanco, con la ciudad azulada atrás. `s` es el ancho total; la base queda en (x, y). */
+export function castle(target: G, x: number, y: number, s: number) {
+  const H = s * 0.95
+  const [c, g] = sheet(s * 1.2, H)
+  const r = rng(12)
+  const floor = H * 0.8
+  g.translate(s * 0.6, 0)
+  g.lineWidth = Math.max(0.6, s * 0.0014)
+  // Fondo: siluetas azules que se pierden.
+  for (const [n, color, tall, a] of [[17, '#a9bccb', 0.3, 0.55], [13, '#7f97ac', 0.24, 0.6]] as const) {
+    g.fillStyle = g.strokeStyle = color
+    g.globalAlpha = a
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n - 0.5
+      const h = s * tall * (0.45 + r() * 0.75) * (1 - Math.abs(t) * 0.9)
+      spire(g, t * s * 1.05, floor - s * 0.04, s * (0.016 + r() * 0.02), h, s * (0.05 + r() * 0.07), color)
+    }
+  }
+  g.globalAlpha = 1
+  const wall = g.createLinearGradient(0, floor - s * 0.4, 0, floor + s * 0.1)
+  wall.addColorStop(0, '#ffffff')
+  wall.addColorStop(1, '#dfe4e9')
+  g.fillStyle = wall
+  g.strokeStyle = '#8b97a6'
+  const ink = '#a9b4c0'
+  for (const side of [-1, 1]) {
+    g.fillRect(side > 0 ? s * 0.1 : -s * 0.5, floor - s * 0.085, s * 0.4, s * 0.12)
+    g.strokeRect(side > 0 ? s * 0.1 : -s * 0.5, floor - s * 0.085, s * 0.4, s * 0.12)
+    for (let i = 0; i < 18; i++) g.strokeRect(side * (s * 0.115 + i * s * 0.0215) - s * 0.005, floor - s * 0.1, s * 0.01, s * 0.015)
+    spire(g, side * s * 0.47, floor + s * 0.03, s * 0.036, s * 0.17, s * 0.09, ink)
+    spire(g, side * s * 0.36, floor + s * 0.03, s * 0.028, s * 0.14, s * 0.1, ink)
+    spire(g, side * s * 0.245, floor + s * 0.03, s * 0.05, s * 0.18, s * 0.1, ink)
+    spire(g, side * s * 0.15, floor + s * 0.03, s * 0.04, s * 0.25, s * 0.13, ink)
+  }
+  g.beginPath()
+  g.moveTo(-s * 0.13, floor + s * 0.05)
+  g.lineTo(-s * 0.13, floor - s * 0.13)
+  g.lineTo(0, floor - s * 0.25)
+  g.lineTo(s * 0.13, floor - s * 0.13)
+  g.lineTo(s * 0.13, floor + s * 0.05)
+  g.closePath()
+  g.fill()
+  g.stroke()
+  spire(g, 0, floor - s * 0.16, s * 0.085, s * 0.24, s * 0.17, ink)
+  spire(g, -s * 0.075, floor + s * 0.03, s * 0.026, s * 0.24, s * 0.09, ink)
+  spire(g, s * 0.075, floor + s * 0.03, s * 0.026, s * 0.24, s * 0.09, ink)
+  // Rosetón y portal.
+  g.fillStyle = '#c4cdd6'
+  for (const [cy, rad] of [[floor - s * 0.105, s * 0.034], [floor + s * 0.02, s * 0.03]]) {
+    g.beginPath()
+    g.arc(0, cy, rad, 0, 7)
+    g.fill()
+    g.stroke()
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2
+      g.beginPath()
+      g.moveTo(0, cy)
+      g.lineTo(Math.cos(a) * rad, cy + Math.sin(a) * rad)
+      g.stroke()
+    }
+  }
+  // Abajo se deshace en pinceladas.
+  g.globalCompositeOperation = 'destination-out'
+  for (let i = 0; i < 260; i++) {
+    const t = r()
+    dab(g, r, (r() - 0.5) * s * 1.2, floor + s * (0.12 - t * t * 0.16), s * (0.03 + r() * 0.07), s * (0.01 + r() * 0.02), (r() - 0.5) * 0.3, '#000', 1)
+  }
+  target.drawImage(c, x - s * 0.6, y - floor)
+}
+
+export function burst(g: G, x: number, y: number, r: number, n: number, inner: number, color: string, alpha: number) {
+  g.globalAlpha = alpha
+  g.fillStyle = color
+  g.beginPath()
+  for (let i = 0; i < n * 2; i++) {
+    const a = (i / (n * 2)) * Math.PI * 2
+    const d = i % 2 ? r * inner : r * (i % 4 ? 0.82 : 1)
+    g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d)
+  }
+  g.fill()
+  g.globalAlpha = 1
+}
+export function daisy(g: G, x: number, y: number, r: number, n: number, color: string, alpha: number) {
+  g.globalAlpha = alpha
+  g.fillStyle = color
+  for (let i = 0; i < n; i++) {
+    g.save()
+    g.translate(x, y)
+    g.rotate((i / n) * Math.PI * 2)
+    g.beginPath()
+    g.moveTo(r * 0.2, 0)
+    g.quadraticCurveTo(r * 0.62, -r * 0.24, r, 0)
+    g.quadraticCurveTo(r * 0.62, r * 0.24, r * 0.2, 0)
+    g.fill()
+    g.restore()
+  }
+  g.globalAlpha = 1
+}
+
+/** Recorte de foto: un edificio en grises sobre papel gastado. */
+function clipping(g: G, r: Rng, x: number, y: number, w: number, h: number, id: BuildingId, dark: boolean) {
+  g.save()
+  g.beginPath()
+  g.rect(x, y, w, h)
+  g.fillStyle = dark ? '#2a3357' : '#eceef0'
+  g.fill()
+  g.clip()
+  for (let i = 0; i < 150; i++) {
+    const px = x + r() * w, py = y + r() * h
+    dab(g, r, px, py, w * 0.12, h * 0.05, r() * 6, noise(px / w * 5, py / h * 5) > 0.5 ? (dark ? '#46538a' : '#9aa1ab') : (dark ? '#1c2342' : '#ffffff'), 0.5)
+  }
+  const s = (Math.max(h * 2.1, w * 1.5)) / SPRITE.height
+  g.globalAlpha = 0.92
+  g.drawImage(building(id), x + w / 2 - SPRITE.cx * s, y + h * 0.82 - SPRITE.cy * s, SPRITE.width * s, SPRITE.height * s)
+  g.restore()
+  g.strokeStyle = dark ? '#6d7bb5' : '#a5acb5'
+  g.lineWidth = 1
+  g.strokeRect(x, y, w, h)
+}
+
+/**
+ * Pinta el fondo. `tall`: el camino baja en vez de ir a la derecha.
+ * `u` es la unidad de medida de la página.
+ */
+export function paintPaper(g: G, W: number, H: number, u: number, tall: boolean) {
+  const r = rng(33)
+  const L = tall ? H : W
+  /** De (avance, costado) en 0..1 a la pantalla. */
+  const at = (t: number, s: number): [number, number] => (tall ? [s * W, t * H] : [t * W, s * H])
+
+  g.fillStyle = '#e3e5e7'
+  g.fillRect(0, 0, W, H)
+  // Aguadas celestes y blancas.
+  for (let i = 0; i < 620; i++) {
+    const x = r() * W, y = r() * H
+    const n = noise(x / (u * 26) + 3, y / (u * 20))
+    dab(g, r, x, y, u * (8 + r() * 16), u * (3 + r() * 6), (r() - 0.5) * 0.5, n > 0.56 ? '#bccfda' : n > 0.4 ? '#eff1f2' : '#d3d7db', 0.2)
+  }
+  g.strokeStyle = '#c0c6cc'
+  g.lineWidth = 1
+  g.globalAlpha = 0.45
+  for (let k = 0; k * u * 13 < Math.max(W, H); k++) {
+    g.beginPath()
+    g.moveTo(k * u * 13, 0)
+    g.lineTo(k * u * 13, H)
+    g.moveTo(0, k * u * 13)
+    g.lineTo(W, k * u * 13)
+    g.stroke()
+  }
+  g.globalAlpha = 1
+
+  // Mitad clara.
+  const s = tall ? u * 105 : u * 80
+  const [cx, cy] = tall ? [W * 0.5, u * 78] : [u * 68, H * 0.52]
+  castle(g, cx, cy, s)
+  const corner = at(0, tall ? 0.02 : 0.1)
+  burst(g, corner[0], tall ? u * 22 : corner[1], u * 15, 26, 0.5, '#6d747e', 0.55)
+  if (!tall) {
+    clipping(g, r, u * 32, H * 0.17, u * 12, u * 12, 'mansion', false)
+    daisy(g, u * 45, H * 0.17, u * 5.4, 16, '#8c98bd', 0.85)
+    clipping(g, r, u * 27, H * 0.795, u * 25, u * 10, 'casa', false)
+    daisy(g, u * 27, H * 0.79, u * 4.4, 18, '#69718a', 0.8)
+    clipping(g, r, u * 77, H * 0.635, u * 7, u * 12, 'reloj', true)
+    daisy(g, u * 73, H * 0.8, u * 2.8, 8, '#2d3550', 0.95)
+    burst(g, u * 76, H * 0.14, u * 3, 16, 0.4, '#4466b0', 0.9)
+    g.fillStyle = '#5b626d'
+    for (const [a, b] of [[62, 64], [68, 64], [62, 69], [68, 69]]) g.fillRect(u * a, (H * b) / 100, u, u)
+  }
+  // Trébol en un disco.
+  const [tx, ty] = tall ? [W * 0.86, u * 104] : [u * 15.5, H * 0.62]
+  g.globalAlpha = 0.5
+  g.fillStyle = '#99a3b0'
+  g.beginPath()
+  g.arc(tx, ty, u * 7, 0, 7)
+  g.fill()
+  daisy(g, tx, ty, u * 6.6, 4, '#e6e8ea', 0.95)
+
+  // Ruinas al revés: columnas partidas debajo del castillo.
+  g.strokeStyle = '#a3adb8'
+  for (const [dx, dy, a, w, h] of [[-4, 27, 0.12, 4.5, 14], [27, 15, -0.24, 5, 10]]) {
+    g.save()
+    g.translate(cx + dx * u, cy + dy * u)
+    g.rotate(a)
+    g.globalAlpha = 0.75
+    g.fillStyle = '#f2f3f4'
+    g.fillRect((-w / 2) * u, (-h / 2) * u, w * u, h * u)
+    g.strokeRect((-w / 2) * u, (-h / 2) * u, w * u, h * u)
+    for (let i = 1; i < 6; i++) {
+      g.beginPath()
+      g.moveTo((-w / 2 + (w * i) / 6) * u, (-h / 2) * u)
+      g.lineTo((-w / 2 + (w * i) / 6) * u, (h / 2) * u)
+      g.stroke()
+    }
+    g.fillRect((-w / 2 - 0.8) * u, (-h / 2) * u, (w + 1.6) * u, 1.6 * u)
+    g.strokeRect((-w / 2 - 0.8) * u, (-h / 2) * u, (w + 1.6) * u, 1.6 * u)
+    g.restore()
+  }
+
+  // Cae la noche, a pinceladas.
+  const start = tall ? 0.46 : 0.56
+  const end = start + 0.2
+  const dusk = tall ? g.createLinearGradient(0, L * start, 0, L * end) : g.createLinearGradient(L * start, 0, L * end, 0)
+  dusk.addColorStop(0, 'rgba(18,24,46,0)')
+  dusk.addColorStop(0.55, 'rgba(18,24,46,.72)')
+  dusk.addColorStop(1, 'rgba(15,20,40,.98)')
+  for (let i = 0; i < 560; i++) {
+    const t = r()
+    const [x, y] = at(lerp(start - 0.05, end, t), r())
+    dab(g, r, x, y, u * (5 + r() * 11), u * (1.4 + r() * 4), tall ? (r() - 0.5) * 0.4 : Math.PI / 2 + (r() - 0.5) * 0.7, pick(r, ['#5b6684', '#39436a', '#1b2342']), 0.02 + t * t * 0.55)
+  }
+  g.fillStyle = dusk
+  g.fillRect(0, 0, W, H)
+
+  // Noche: nubes, estrellas y recortes azules.
+  for (let i = 0; i < 260; i++) {
+    const [x, y] = at(lerp(end - 0.03, 1, r()), r())
+    const n = noise(x / (u * 22), y / (u * 13) + 8)
+    dab(g, r, x, y, u * (8 + r() * 15), u * (2 + r() * 5), (r() - 0.5) * 0.4, n > 0.52 ? '#27326a' : '#0f1530', 0.22)
+  }
+  for (let i = 0; i < 150; i++) {
+    const [x, y] = at(lerp(end - 0.04, 1, r()), r())
+    g.globalAlpha = 0.25 + r() * 0.65
+    g.fillStyle = r() < 0.2 ? '#e9c06a' : '#cfd8ff'
+    const q = u * (0.12 + r() * 0.2)
+    g.fillRect(x, y, q, q)
+  }
+  g.globalAlpha = 1
+  for (const [t, c, w, h, id] of [[0.79, 0.2, 9, 9, 'castillo'], [0.87, 0.78, 20, 8, 'catedral'], [0.955, 0.3, 7, 11, 'observatorio']] as const) {
+    if (tall && t < 0.85) continue
+    const [x, y] = at(t, c)
+    clipping(g, r, x - (w * u) / 2, y - (h * u) / 2, w * u, h * u, id, true)
+  }
+  burst(g, ...at(start + 0.03, 0.1), u * 11, 28, 0.46, '#4c5674', 0.5)
+  daisy(g, ...at(0.83, 0.42), u * 4, 8, '#3f4d8c', 0.7)
+
+  // Bruma clara abajo (en horizontal), como arena iluminada.
+  if (!tall) {
+    const mist = g.createLinearGradient(0, H * 0.74, 0, H)
+    mist.addColorStop(0, 'rgba(190,198,220,0)')
+    mist.addColorStop(1, 'rgba(206,212,228,.8)')
+    g.fillStyle = mist
+    g.fillRect(0, H * 0.74, W, H * 0.26)
+  }
+
+  // Letras sueltas, píxeles y nombre recortado.
+  for (let i = 0; i < 13; i++) {
+    const t = r()
+    const [x, y] = at(t, 0.12 + r() * 0.8)
+    g.strokeStyle = t > start + 0.08 ? '#6b78ad' : '#7c8592'
+    g.globalAlpha = 0.45
+    for (let k = 0; k < 3; k++) glyphs(g, r, x, y + k * u * 1.5, u * 0.8, 9 + Math.floor(r() * 8))
+  }
+  for (let k = 0; k < 9; k++) {
+    const t = r()
+    const [x, y] = at(t, r())
+    const night = t > start + 0.08
+    for (let i = 0; i < 12; i++) {
+      g.globalAlpha = 0.16 + r() * 0.3
+      g.fillStyle = night ? pick(r, ['#33407c', '#1a2148', '#5565a8']) : pick(r, ['#8f969f', '#f7f8f8', '#6d7580'])
+      g.fillRect(x + Math.floor(r() * 5) * u * 1.7, y + Math.floor(r() * 4) * u * 1.7, u * 1.7, u * 1.7)
+    }
+  }
+  g.globalAlpha = 1
+
+  // Grano.
+  const grains = clamp((W * H) / 110, 0, 26000)
+  for (let i = 0; i < grains; i++) {
+    g.globalAlpha = 0.04 + r() * 0.12
+    g.fillStyle = r() < 0.5 ? '#1b2238' : '#ffffff'
+    g.fillRect(r() * W, r() * H, 1 + r() * 1.8, 1)
+  }
+  g.globalAlpha = 1
+}
+
+/** La flor gigante. */
+export function paintBloom(g: G, S: number) {
+  const r = rng(4)
+  const R = S / 2
+  const n = 14
+  g.translate(R, R)
+  for (let i = 0; i < n; i++) {
+    const [c, p] = sheet(R, R * 0.4)
+    const h = R * 0.4
+    const inner = R * 0.22, outer = R * 0.985
+    p.beginPath()
+    p.moveTo(inner, h / 2)
+    p.bezierCurveTo(R * 0.46, h * 0.16, R * 0.72, h * 0.08, outer - R * 0.02, h * 0.3)
+    p.lineTo(outer, h * 0.62)
+    p.bezierCurveTo(R * 0.78, h * 0.95, R * 0.46, h * 0.84, inner, h / 2)
+    p.closePath()
+    const f = p.createLinearGradient(inner, 0, outer, 0)
+    const tone = 0.5 + 0.5 * Math.sin((i / n) * Math.PI * 2 - 2.2)
+    f.addColorStop(0, tone > 0.5 ? '#59669c' : '#4d556e')
+    f.addColorStop(1, tone > 0.5 ? '#4a5585' : '#3d4356')
+    p.fillStyle = f
+    p.fill()
+    // Vetas, solo adentro del pétalo.
+    p.globalCompositeOperation = 'source-atop'
+    // Manchas grandes de acuarela, y arriba nervaduras finas que siguen la forma.
+    for (let k = 0; k < 130; k++) {
+      const x = lerp(inner, outer, r()), y = r() * h
+      const n = noise(x / (R * 0.12) + i * 7, y / (R * 0.07))
+      dab(p, r, x, y, R * (0.06 + r() * 0.1), R * (0.02 + r() * 0.04), (r() - 0.5) * 0.6, n > 0.52 ? '#93a0c8' : '#262c42', 0.09)
+    }
+    p.lineWidth = Math.max(0.6, R * 0.0016)
+    for (let k = 0; k < 34; k++) {
+      const v = (k + r()) / 34 - 0.5
+      const from = lerp(inner, outer, r() * 0.5), to = lerp(from, outer, 0.4 + r() * 0.6)
+      const bow = (x: number) => h / 2 + v * h * 0.86 * Math.sin(clamp((x - inner) / (outer - inner)) * Math.PI * 0.66)
+      p.globalAlpha = 0.1 + r() * 0.2
+      p.strokeStyle = pick(r, ['#c3cce8', '#1f2540', '#8794c4'])
+      p.beginPath()
+      for (let q = 0; q <= 12; q++) p.lineTo(lerp(from, to, q / 12), bow(lerp(from, to, q / 12)))
+      p.stroke()
+    }
+    // La base se oscurece y una orilla recibe luz.
+    const shade = p.createLinearGradient(inner, 0, outer, 0)
+    shade.addColorStop(0, 'rgba(18,22,44,.6)')
+    shade.addColorStop(0.45, 'rgba(18,22,44,0)')
+    p.globalAlpha = 1
+    p.fillStyle = shade
+    p.fillRect(0, 0, R, h)
+    const edge = p.createLinearGradient(0, 0, 0, h)
+    edge.addColorStop(0.08, 'rgba(190,202,236,.3)')
+    edge.addColorStop(0.45, 'rgba(190,202,236,0)')
+    p.fillStyle = edge
+    p.fillRect(0, 0, R, h)
+    if (i % 3 === 1) {
+      p.globalAlpha = 0.3
+      const s = (h * 1.05) / SPRITE.height
+      p.save()
+      p.translate(R * 0.66, h / 2)
+      p.rotate(-Math.PI / 2)
+      p.drawImage(building('catedral'), -SPRITE.cx * s, -SPRITE.cy * s * 0.75, SPRITE.width * s, SPRITE.height * s)
+      p.restore()
+    }
+    p.globalAlpha = 1
+    g.save()
+    g.rotate((i / n) * Math.PI * 2 + 0.05)
+    g.drawImage(c, 0, -h / 2)
+    g.restore()
+  }
+  burst(g, 0, 0, R * 0.2, 26, 0.55, '#3e4c85', 1)
+  burst(g, 0, 0, R * 0.09, 22, 0.4, '#7f90cf', 0.9)
+}

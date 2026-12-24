@@ -1,0 +1,118 @@
+/** Herramientas de pintura: azar con semilla, ruido y pinceladas. */
+
+export type G = CanvasRenderingContext2D
+export type Pt = { x: number; y: number }
+export type Rng = () => number
+
+export function rng(seed: number): Rng {
+  let a = seed
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+export const pick = <T,>(r: Rng, list: readonly T[]) => list[Math.floor(r() * list.length)]
+
+function hash(x: number, y: number) {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
+  return s - Math.floor(s)
+}
+
+/** Ruido suave en 0..1. */
+export function noise(x: number, y: number) {
+  const xi = Math.floor(x)
+  const yi = Math.floor(y)
+  const u = (x - xi) ** 2 * (3 - 2 * (x - xi))
+  const v = (y - yi) ** 2 * (3 - 2 * (y - yi))
+  return lerp(
+    lerp(hash(xi, yi), hash(xi + 1, yi), u),
+    lerp(hash(xi, yi + 1), hash(xi + 1, yi + 1), u),
+    v,
+  )
+}
+
+/** Pincelada corta: varias cerdas paralelas, desparejas, un poco curvas. */
+export function dab(
+  g: G, r: Rng, x: number, y: number, len: number, wid: number, ang: number, color: string, alpha: number,
+) {
+  const c = Math.cos(ang)
+  const s = Math.sin(ang)
+  const bristles = wid > 2.4 ? 4 : 2
+  const bend = (r() - 0.5) * len * 0.18
+  g.strokeStyle = color
+  g.lineCap = 'round'
+  for (let i = 0; i < bristles; i++) {
+    const off = ((i + 0.5) / bristles - 0.5) * wid
+    const a = -len * (0.35 + r() * 0.2)
+    const b = len * (0.35 + r() * 0.2)
+    g.globalAlpha = alpha * (0.55 + r() * 0.45)
+    g.lineWidth = (wid / bristles) * (0.8 + r() * 0.7)
+    g.beginPath()
+    g.moveTo(x + c * a - s * off, y + s * a + c * off)
+    g.quadraticCurveTo(x - s * (off + bend), y + c * (off + bend), x + c * b - s * off, y + s * b + c * off)
+    g.stroke()
+  }
+  g.globalAlpha = 1
+}
+
+export function line(g: G, pts: Pt[]) {
+  g.beginPath()
+  pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)))
+}
+
+/** Cinta que se afina hacia la punta, con rayitas cruzadas como un tejido. */
+export function ribbon(g: G, r: Rng, pts: Pt[], width: number, body: string, light: string, alpha: number) {
+  const left: Pt[] = []
+  const right: Pt[] = []
+  pts.forEach((p, i) => {
+    const q = pts[Math.min(i + 1, pts.length - 1)]
+    const o = pts[Math.max(i - 1, 0)]
+    const a = Math.atan2(q.y - o.y, q.x - o.x)
+    const w = width * (1 - i / pts.length) ** 0.8 * (0.75 + 0.5 * noise(i * 0.35, width * 9)) * 0.5 + 0.35
+    left.push({ x: p.x - Math.sin(a) * w, y: p.y + Math.cos(a) * w })
+    right.push({ x: p.x + Math.sin(a) * w, y: p.y - Math.cos(a) * w })
+  })
+  g.globalAlpha = alpha
+  g.fillStyle = body
+  line(g, [...left, ...right.reverse()])
+  g.fill()
+  right.reverse()
+  g.strokeStyle = light
+  g.lineWidth = 0.8
+  for (let i = 0; i < pts.length; i++) {
+    if (r() < 0.25) continue
+    g.globalAlpha = alpha * (0.25 + r() * 0.65)
+    g.beginPath()
+    g.moveTo(left[i].x, left[i].y)
+    g.lineTo(right[Math.min(i + 1, pts.length - 1)].x, right[Math.min(i + 1, pts.length - 1)].y)
+    g.stroke()
+  }
+  g.globalAlpha = alpha * 0.8
+  line(g, right)
+  g.stroke()
+  g.globalAlpha = 1
+}
+
+export function spiral(x: number, y: number, radius: number, turns: number, start: number, dir = 1): Pt[] {
+  const n = Math.ceil(turns * 26)
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n
+    const a = start + dir * t * turns * Math.PI * 2
+    const d = radius * (1 - t) ** 0.85
+    return { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d }
+  })
+}
+
+export function strokeSpiral(g: G, r: Rng, x: number, y: number, radius: number, color: string, alpha: number, w = 1.2) {
+  g.globalAlpha = alpha
+  g.strokeStyle = color
+  g.lineWidth = w
+  line(g, spiral(x, y, radius, 2.4 + r() * 1.4, r() * 6.28, r() < 0.5 ? 1 : -1))
+  g.stroke()
+  g.globalAlpha = 1
+}
