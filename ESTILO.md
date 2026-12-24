@@ -39,7 +39,7 @@ Notas tomadas del video de referencia (https://www.youtube.com/watch?v=aD3yeBNR-
 ## Cómo está aplicado
 
 - **Inicio: título.** Ciclo de 34 s: raíces doradas, después blancas, y ahí se arma y se deshace el castillo de partículas mientras la ciudad se apaga (`src/scene/castle.ts`).
-- **Menú.** Círculo del hechizo a los pies de Megumin, flores en el piso, plantas desenfocadas adelante y torres a lo lejos (`src/scene/garden.ts`); la aguja del rosetón apunta a la tarjeta señalada.
+- **Menú.** Cada sección es una miniatura de su página (`src/scene/tiles.ts`) y tiene un color (`color` en `src/data/portfolio.ts`). Al señalarla, el hechizo de Megumin toma ese color, la aguja la apunta y el rosetón muestra su número; en reposo lleva las iniciales. Contacto va aparte, en una fila fina. El cielo usa pocos motivos y agrupados; la luz del piso queda en el centro y las plantas son asimétricas (`src/scene/garden.ts`).
 - **Perfil: Hunter's Card.** Tarjeta y plano de la ciudad; el texto va en la esquina oscurecida.
 - **Habilidades: Detective Talents.** Un medallón por grupo, silueta en el centro, entrada de tinta y arco (`src/components/SkillsPage.tsx`, `src/scene/dial.ts`).
 - **Proyectos: Memory Vault.** Árbol de luz y un panel en relieve por proyecto. Entra con grietas de luz que bajan hasta el pie del árbol (`src/components/shatterWipe.ts`) (`src/components/ProjectsPage.tsx`, `src/scene/vault.ts`).

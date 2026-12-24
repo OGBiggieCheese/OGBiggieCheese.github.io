@@ -107,9 +107,11 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       palaceG = setup(canvas('castle'), palaceW, palaceH, 1)
       palace = new Castle(palaceW, palaceH, palaceS)
 
-      const discS = H * 0.62
+      // En una ventana casi cuadrada se achica, para no pisar el nombre.
+      const discS = W > H ? Math.min(H * 0.62, W * 0.41) : H * 0.62
       const disc = layer('disc')
       disc.style.width = disc.style.height = `${discS}px`
+      disc.style.marginLeft = `${-discS / 2}px`
       place('disc', T + H * 0.03 - discS / 2)
       paintDisc(setup(disc.querySelector('canvas')!, discS, discS, dpr), discS)
 

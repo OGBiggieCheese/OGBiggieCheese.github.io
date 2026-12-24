@@ -86,13 +86,13 @@ export function paintSky(g: G, W: number, SH: number, H: number) {
     dab(g, r, x, y, 26 + r() * 80, 2 + r() * 7, ang, pick(r, r() < low ? lower : upper), 0.05 + r() * 0.16)
   }
 
-  // Marcos cuadrados y espirales, casi borrados.
+  // Marcos cuadrados y espirales, casi borrados. Solo arriba: el cielo del menú va más limpio.
   for (let i = 0; i < 46; i++) {
     const side = r() < 0.5 ? -1 : 1
     const x = cx + side * (0.32 + r() * 0.75) * H
     const y = (0.16 + r() * 0.62) * H
     const s = H * (0.012 + r() * 0.028)
-    g.globalAlpha = 0.16 + r() * 0.38
+    g.globalAlpha = (0.16 + r() * 0.38) * (y < H * 0.46 ? 1 : 0)
     g.strokeStyle = pick(r, ['#3fb7d8', '#5a49c8', '#2f7de0', '#7d5bd0'])
     g.lineWidth = s * 0.26
     g.strokeRect(x, y, s, s)
@@ -101,11 +101,12 @@ export function paintSky(g: G, W: number, SH: number, H: number) {
   }
   for (let i = 0; i < 26; i++) {
     const x = cx + (r() < 0.5 ? -1 : 1) * (0.25 + r() * 0.7) * H
-    strokeSpiral(g, r, x, (0.15 + r() * 0.7) * H, H * (0.018 + r() * 0.045), pick(r, ['#0a1050', '#4d7df0', '#2b2f96']), 0.3 + r() * 0.3, 2.4)
+    const y = (0.15 + r() * 0.7) * H
+    strokeSpiral(g, r, x, y, H * (0.018 + r() * 0.045), pick(r, ['#0a1050', '#4d7df0', '#2b2f96']), y < H * 0.52 ? 0.3 + r() * 0.3 : 0.1, 2.4)
   }
 
   // Bandadas del cielo de abajo.
-  for (let b = 0; b < 7; b++) {
+  for (let b = 0; b < 3; b++) {
     const x0 = r() * W
     const y0 = H * (0.62 + r() * 0.62)
     const dir = r() * 0.9 - 0.45

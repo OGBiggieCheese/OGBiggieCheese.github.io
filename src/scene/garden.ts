@@ -51,7 +51,6 @@ export function paintSkyline(g: G, W: number, CH: number, H: number) {
   g.fillRect(0, H * 0.62, W, CH)
   g.globalCompositeOperation = 'source-over'
 
-  // Letras, barras corridas y flores tenues a los costados del rosetón.
   // Penumbra detrás de los textos de arriba: tapa los cuadraditos del cielo.
   g.globalAlpha = 1
   for (const side of [-1, 1]) {
@@ -66,24 +65,13 @@ export function paintSkyline(g: G, W: number, CH: number, H: number) {
     g.fillRect(-H * 0.27, -H * 0.27, H * 0.54, H * 0.54)
     g.restore()
   }
-  // Nunca detrás del nombre, la disponibilidad, el título ni la ayuda.
-  for (let i = 0; i < 14; i++) {
-    const side = i % 2 ? 1 : -1
-    const strip = i % 7 < 4
-    const x = cx + side * H * (strip ? 0.36 + r() * 0.28 : 0.84 + r() * 0.12)
-    const y = H * (strip ? r() * 0.035 : 0.23 + r() * 0.1)
-    g.strokeStyle = '#a9b9ff'
-    g.globalAlpha = 0.34
-    for (let k = 0; k < 3; k++) glyphs(g, r, x, y + k * H * 0.013, H * 0.007, 7 + Math.floor(r() * 9))
-    for (let k = 0; k < 4; k++) {
-      g.globalAlpha = 0.16 + r() * 0.3
-      g.fillStyle = pick(r, ['#4a63e0', '#8fa6ff', '#e9c06a', '#0a1258'])
-      g.fillRect(x + (r() - 0.3) * H * 0.1, y + H * (0.042 + r() * 0.012), H * (0.01 + r() * 0.05), H * 0.003)
-    }
-  }
-  for (const [x, y, s] of [[-0.86, 0.29, 0.03], [-0.4, 0.045, 0.02], [-0.4, 0.27, 0.024], [0.43, 0.25, 0.024], [0.85, 0.27, 0.032], [-0.94, 0.07, 0.036], [0.7, 0.045, 0.02]]) {
-    daisy(g, cx + x * H, y * H, s * H, 8, '#b9c6ff', 0.4)
-    burst(g, cx + x * H, y * H, s * H * 0.24, 8, 0.5, '#e9c06a', 0.7)
+  // Flores solo en dos grupos, en diagonal; el resto del cielo descansa.
+  for (const [x, y, z] of [
+    [-0.63, 0.045, 0.03], [-0.555, 0.03, 0.018], [-0.69, 0.02, 0.014],
+    [0.6, 0.275, 0.034], [0.68, 0.245, 0.02], [0.53, 0.3, 0.016], [0.715, 0.305, 0.013],
+  ]) {
+    daisy(g, cx + x * H, y * H, z * H, 8, '#b9c6ff', 0.55)
+    burst(g, cx + x * H, y * H, z * H * 0.24, 8, 0.5, '#e9c06a', 0.85)
   }
 }
 
@@ -146,14 +134,38 @@ export function paintNear(g: G, W: number, CH: number, screen: number) {
   // En pantallas angostas se achican, para no tapar las tarjetas.
   const H = Math.min(screen, W * 0.95)
   const tall = (CH * H) / screen
+  // Los bordes del piso se oscurecen y la luz queda alrededor de Megumin.
+  const cx = W / 2
+  const rx = Math.min(screen * 0.95, W * 0.62)
+  g.save()
+  g.translate(cx, CH * 0.72)
+  g.scale(rx, screen * 0.3)
+  const dusk = g.createRadialGradient(0, 0, 0.42, 0, 0, 1)
+  dusk.addColorStop(0, 'rgba(24,30,112,0)')
+  dusk.addColorStop(0.55, 'rgba(22,28,108,.5)')
+  dusk.addColorStop(1, 'rgba(10,14,66,.86)')
+  g.fillStyle = dusk
+  g.fillRect(-W, -9, W * 2, 18)
+  g.restore()
+  g.globalCompositeOperation = 'destination-in'
+  const veil = g.createLinearGradient(0, CH * 0.12, 0, CH * 0.5)
+  veil.addColorStop(0, 'rgba(0,0,0,0)')
+  veil.addColorStop(1, '#000')
+  g.fillStyle = veil
+  g.fillRect(0, 0, W, CH)
+  g.globalCompositeOperation = 'source-over'
+
   const r = rng(15)
   const dark = '#070a2e'
   const reach = Math.min(H * 0.3, W * 0.24)
   for (const side of [-1, 1]) {
     // El borde visible está a 40 px: el resto es margen para el paralaje.
     const X = (v: number) => (side < 0 ? 40 + v : W - 40 - v)
-    // Un ramo que se abre en abanico desde la esquina: las varas nacen juntas y se curvan hacia adentro.
-    const stems = [[0.02, 0.98, 0.1, 1], [0.1, 0.8, 0.32, 0], [0.16, 0.62, 0.56, 1], [0.3, 0.42, 0.78, 0], [0.4, 0.27, 0.98, 1], [-0.06, 0.74, 0.02, 0]]
+    // Las varas nacen juntas y se abren en abanico. A la izquierda, un ramo alto que
+    // pasa por delante del panel; a la derecha, apenas unas matas bajas.
+    const stems = side < 0
+      ? [[0.02, 1.02, 0.16, 1], [0.1, 0.84, 0.44, 0], [0.16, 0.66, 0.6, 1], [0.3, 0.46, 0.86, 0], [0.4, 0.3, 1.02, 1], [-0.06, 0.8, 0.02, 0], [0.24, 0.36, 0.5, 0]]
+      : [[0.02, 0.5, 0.06, 0], [0.12, 0.4, 0.34, 1], [0.3, 0.24, 0.6, 0], [0.2, 0.3, 0.1, 0]]
     for (const [root, height, lean, bloom] of stems) {
       // En el celular, la vara más abierta pisaría el círculo del hechizo.
       if (W < 600 && lean > 0.7) continue

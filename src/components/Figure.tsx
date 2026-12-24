@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import clip from '../assets/megumin.mp4'
 import still from '../assets/megumin.webp'
+import { sections } from '../data/portfolio'
 import { paintSigil } from '../scene/garden'
 import { Fog } from './Fog'
 
@@ -13,7 +14,7 @@ const VERTEX = `
 attribute vec2 p; varying vec2 uv;
 void main() { uv = vec2(p.x, 1. - p.y); gl_Position = vec4(p * 2. - 1., 0., 1.); }`
 const FRAGMENT = `
-precision highp float; uniform sampler2D t; varying vec2 uv;
+precision highp float; uniform sampler2D t; uniform vec4 spell; varying vec2 uv;
 
 float alphaAt(vec2 q) {
   float y = clamp(q.y, .001, .999) * .5 + .5;
@@ -55,10 +56,14 @@ void main() {
   /* El orbe ilumina lo que tiene cerca, sobre todo los bordes que lo miran. */
   vec2 toOrb = (vec2(.765, .145) - uv) * vec2(1.03, 1.);
   float near = exp(-dot(toOrb, toOrb) * 11.);
-  lit += vec3(1., .2, .13) * near * (.1 + .3 * L + .55 * rim(normalize(toOrb) * 6.)) * ORB;
+  lit += mix(vec3(1., .2, .13), spell.rgb, spell.a) * near * (.1 + .3 * L + .55 * rim(normalize(toOrb) * 6.)) * ORB;
 
   /* El rojo vivo del hechizo es luz propia y no se toca. */
   float magic = smoothstep(.5, .6, c.r - max(c.g, c.b));
+  /* Con una tarjeta señalada, ese rojo pasa al color de la sección (solo cerca del orbe). */
+  float cold = max(raw.g, raw.b);
+  float swap = spell.a * smoothstep(.34, .24, length(toOrb)) * smoothstep(.3, .5, c.r - max(c.g, c.b));
+  raw = mix(raw, min(vec3(cold) + spell.rgb * (raw.r - cold) * 1.15, vec3(a)), swap);
   magic = max(magic, 1. - smoothstep(.75, .98, a));
   /* Las botas se disuelven en la niebla: el video las trae cortadas. */
   float fade = 1. - smoothstep(.92, .995, uv.y);
@@ -93,7 +98,15 @@ function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement) {
     [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
     [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
   ]) gl.texParameteri(gl.TEXTURE_2D, name, value)
+  const spell = gl.getUniformLocation(program, 'spell')
+  const tint = [1, 0.2, 0.13, 0]
   return () => {
+    // El color del hechizo cambia de a poco, un paso por cuadro.
+    const id = canvas.closest<HTMLElement>('.scene')?.dataset.spell
+    const color = sections.find((s) => s.id === id)?.color
+    if (color) [1, 3, 5].forEach((at, i) => (tint[i] += (parseInt(color.slice(at, at + 2), 16) / 255 - tint[i]) * 0.3))
+    tint[3] += ((color ? 1 : 0) - tint[3]) * 0.22
+    gl.uniform4f(spell, tint[0], tint[1], tint[2], tint[3])
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
@@ -128,11 +141,17 @@ function drawShadow(g: CanvasRenderingContext2D, figure: HTMLCanvasElement) {
 /** Megumin de espaldas lanzando un hechizo, parada en la niebla. */
 /** El hechizo a los pies: un círculo que gira acostado en el piso y chispas que suben. */
 function Spell() {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => paintSigil(ref.current!.getContext('2d')!, ref.current!.width), [])
+  const ref = useRef<HTMLDivElement>(null)
+  // El dibujo es una máscara: así el color sale de --spell y puede cambiar.
+  useEffect(() => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 900
+    paintSigil(c.getContext('2d')!, c.width)
+    ref.current!.style.maskImage = `url(${c.toDataURL()})`
+  }, [])
   return (
     <div className="spell">
-      <div className="sigil"><canvas ref={ref} width={900} height={900} /></div>
+      <div className="sigil"><div className="sigil-ink" ref={ref} /></div>
       {Array.from({ length: 18 }, (_, i) => (
         <i key={i} style={{ ['--x' as string]: `${(i * 61) % 100}%`, ['--t' as string]: `${3.4 + ((i * 37) % 30) / 10}s`, ['--d' as string]: `${-((i * 53) % 60) / 10}s`, ['--s' as string]: 0.5 + ((i * 29) % 10) / 10 }} />
       ))}
