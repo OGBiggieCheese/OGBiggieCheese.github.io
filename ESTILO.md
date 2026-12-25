@@ -43,7 +43,7 @@ Notas tomadas del video de referencia (https://www.youtube.com/watch?v=aD3yeBNR-
 - **Perfil: Hunter's Card.** Tarjeta y plano de la ciudad; el texto va en la esquina oscurecida.
 - **Habilidades: Detective Talents.** Un medallón por grupo, silueta en el centro, entrada de tinta y arco (`src/components/SkillsPage.tsx`, `src/scene/dial.ts`).
 - **Proyectos: Memory Vault.** Árbol de luz y un panel en relieve por proyecto. Entra con grietas de luz que bajan hasta el pie del árbol (`src/components/shatterWipe.ts`) (`src/components/ProjectsPage.tsx`, `src/scene/vault.ts`).
-- **Trayectoria: árbol de habilidades.** Camino de hitos sobre papel claro.
+- **Trayectoria: árbol de habilidades.** El camino nace en un brote y termina en el corazón de la flor («Hoy»), que se abre a medida que uno llega. Los años están marcados en el papel y en la línea de abajo, que sirve para saltar. Dorado solo para los primeros puestos, «Hoy» y lo elegido; un aro que late marca lo que sigue en curso (`src/components/TrailPage.tsx`, `src/scene/silver.ts`).
 - **Detalle.** Habilidades, Proyectos y Trayectoria comparten `src/components/SidePanel.tsx`.
 
 Las portadas en gris recuperan el color al señalarlas o abrirlas. Los proyectos sin captura llevan un emblema; para ponerles una, agregar `cover` en `src/data/proyectos.ts`.

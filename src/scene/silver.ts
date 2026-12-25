@@ -209,15 +209,10 @@ export function paintPaper(g: G, W: number, H: number, u: number, tall: boolean)
   const corner = at(0, tall ? 0.02 : 0.1)
   burst(g, corner[0], tall ? u * 22 : corner[1], u * 15, 26, 0.5, '#6d747e', 0.55)
   if (!tall) {
-    clipping(g, r, u * 32, H * 0.17, u * 12, u * 12, 'mansion', false)
-    daisy(g, u * 45, H * 0.17, u * 5.4, 16, '#8c98bd', 0.85)
-    clipping(g, r, u * 27, H * 0.795, u * 25, u * 10, 'casa', false)
-    daisy(g, u * 27, H * 0.79, u * 4.4, 18, '#69718a', 0.8)
+    clipping(g, r, u * 19, H * 0.24, u * 12, u * 12, 'mansion', false)
+    daisy(g, u * 31.5, H * 0.26, u * 4.4, 16, '#8c98bd', 0.85)
     clipping(g, r, u * 77, H * 0.635, u * 7, u * 12, 'reloj', true)
     daisy(g, u * 73, H * 0.8, u * 2.8, 8, '#2d3550', 0.95)
-    burst(g, u * 76, H * 0.14, u * 3, 16, 0.4, '#4466b0', 0.9)
-    g.fillStyle = '#5b626d'
-    for (const [a, b] of [[62, 64], [68, 64], [62, 69], [68, 69]]) g.fillRect(u * a, (H * b) / 100, u, u)
   }
   // Trébol en un disco.
   const [tx, ty] = tall ? [W * 0.86, u * 104] : [u * 15.5, H * 0.62]
@@ -230,7 +225,7 @@ export function paintPaper(g: G, W: number, H: number, u: number, tall: boolean)
 
   // Ruinas al revés: columnas partidas debajo del castillo.
   g.strokeStyle = '#a3adb8'
-  for (const [dx, dy, a, w, h] of [[-4, 27, 0.12, 4.5, 14], [27, 15, -0.24, 5, 10]]) {
+  for (const [dx, dy, a, w, h] of [[27, 15, -0.24, 5, 10]]) {
     g.save()
     g.translate(cx + dx * u, cy + dy * u)
     g.rotate(a)
@@ -250,7 +245,7 @@ export function paintPaper(g: G, W: number, H: number, u: number, tall: boolean)
   }
 
   // Cae la noche, a pinceladas.
-  const start = tall ? 0.46 : 0.56
+  const start = tall ? 0.58 : 0.61
   const end = start + 0.2
   const dusk = tall ? g.createLinearGradient(0, L * start, 0, L * end) : g.createLinearGradient(L * start, 0, L * end, 0)
   dusk.addColorStop(0, 'rgba(18,24,46,0)')
@@ -296,14 +291,14 @@ export function paintPaper(g: G, W: number, H: number, u: number, tall: boolean)
   }
 
   // Letras sueltas, píxeles y nombre recortado.
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < 5; i++) {
     const t = r()
     const [x, y] = at(t, 0.12 + r() * 0.8)
     g.strokeStyle = t > start + 0.08 ? '#6b78ad' : '#7c8592'
     g.globalAlpha = 0.45
     for (let k = 0; k < 3; k++) glyphs(g, r, x, y + k * u * 1.5, u * 0.8, 9 + Math.floor(r() * 8))
   }
-  for (let k = 0; k < 9; k++) {
+  for (let k = 0; k < 4; k++) {
     const t = r()
     const [x, y] = at(t, r())
     const night = t > start + 0.08
@@ -325,8 +320,8 @@ export function paintPaper(g: G, W: number, H: number, u: number, tall: boolean)
   g.globalAlpha = 1
 }
 
-/** La flor gigante. */
-export function paintBloom(g: G, S: number) {
+/** La flor gigante. `heart`: con el estallido dorado; en la página lo lleva el hito «Hoy». */
+export function paintBloom(g: G, S: number, heart = true) {
   const r = rng(4)
   const R = S / 2
   const n = 14
@@ -335,18 +330,19 @@ export function paintBloom(g: G, S: number) {
     const [c, p] = sheet(R, R * 0.4)
     const h = R * 0.4
     const inner = R * 0.22, outer = R * 0.985
-    p.beginPath()
-    p.moveTo(inner, h / 2)
-    p.bezierCurveTo(R * 0.46, h * 0.16, R * 0.72, h * 0.08, outer - R * 0.02, h * 0.3)
-    p.lineTo(outer, h * 0.62)
-    p.bezierCurveTo(R * 0.78, h * 0.95, R * 0.46, h * 0.84, inner, h / 2)
-    p.closePath()
+    const shape = new Path2D()
+    shape.moveTo(inner, h / 2)
+    shape.bezierCurveTo(R * 0.46, h * 0.16, R * 0.72, h * 0.08, outer - R * 0.02, h * 0.3)
+    shape.lineTo(outer, h * 0.62)
+    shape.bezierCurveTo(R * 0.78, h * 0.95, R * 0.46, h * 0.84, inner, h / 2)
+    shape.closePath()
     const f = p.createLinearGradient(inner, 0, outer, 0)
     const tone = 0.5 + 0.5 * Math.sin((i / n) * Math.PI * 2 - 2.2)
-    f.addColorStop(0, tone > 0.5 ? '#59669c' : '#4d556e')
-    f.addColorStop(1, tone > 0.5 ? '#4a5585' : '#3d4356')
+    // Azul en todos: más claros arriba, para que se recorten tanto del papel como de la noche.
+    f.addColorStop(0, tone > 0.5 ? '#4f5fa8' : '#434f90')
+    f.addColorStop(1, tone > 0.5 ? '#6174c6' : '#4757a2')
     p.fillStyle = f
-    p.fill()
+    p.fill(shape)
     // Vetas, solo adentro del pétalo.
     p.globalCompositeOperation = 'source-atop'
     // Manchas grandes de acuarela, y arriba nervaduras finas que siguen la forma.
@@ -378,21 +374,24 @@ export function paintBloom(g: G, S: number) {
     edge.addColorStop(0.45, 'rgba(190,202,236,0)')
     p.fillStyle = edge
     p.fillRect(0, 0, R, h)
-    if (i % 3 === 1) {
-      p.globalAlpha = 0.3
-      const s = (h * 1.05) / SPRITE.height
-      p.save()
-      p.translate(R * 0.66, h / 2)
-      p.rotate(-Math.PI / 2)
-      p.drawImage(building('catedral'), -SPRITE.cx * s, -SPRITE.cy * s * 0.75, SPRITE.width * s, SPRITE.height * s)
-      p.restore()
-    }
+    p.strokeStyle = 'rgba(206,218,255,.55)'
+    p.lineWidth = Math.max(1, R * 0.005)
+    p.stroke(shape)
     p.globalAlpha = 1
     g.save()
     g.rotate((i / n) * Math.PI * 2 + 0.05)
     g.drawImage(c, 0, -h / 2)
     g.restore()
   }
-  burst(g, 0, 0, R * 0.2, 26, 0.55, '#3e4c85', 1)
-  burst(g, 0, 0, R * 0.09, 22, 0.4, '#7f90cf', 0.9)
+  // El corazón, dorado: ahí llega el camino.
+  const glow = g.createRadialGradient(0, 0, R * 0.12, 0, 0, R * 0.42)
+  glow.addColorStop(0, 'rgba(255,238,196,.95)')
+  glow.addColorStop(0.35, 'rgba(208,204,250,.5)')
+  glow.addColorStop(1, 'rgba(150,166,240,0)')
+  g.fillStyle = glow
+  g.fillRect(-R / 2, -R / 2, R, R)
+  burst(g, 0, 0, R * 0.25, 26, 0.6, '#2c3774', 1)
+  if (!heart) return
+  burst(g, 0, 0, R * 0.19, 26, 0.62, '#e2b95c', 1)
+  burst(g, 0, 0, R * 0.14, 22, 0.6, '#fff1c4', 0.95)
 }

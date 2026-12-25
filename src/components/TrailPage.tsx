@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { paths, stops, type Stop } from '../data/trayectoria'
+import { paths, stops, yearAt, years, type Stop } from '../data/trayectoria'
 import { paintBloom, paintPaper } from '../scene/silver'
 import { Icon } from './Icon'
 import { SidePanel } from './SidePanel'
@@ -11,13 +11,21 @@ const WIDE = { step: 29, lane: 21, lead: 30, tail: 64 }
 const TALL = { step: 34, lane: 25, lead: 34, tail: 40 }
 const LAST = Math.max(...stops.map((s) => s.at))
 /** Cuánto se mueve cada capa del fondo por cada píxel del camino. */
-const DEPTH = { paper: 0.42, bloom: 0.68 }
+const DEPTH = { paper: 0.42, bloom: 0.55 }
 
 const lanes = [
   { lane: -1, label: 'Trabajo' },
   { lane: 0, label: 'Game jams' },
   { lane: 1, label: 'Estudios' },
 ]
+
+/** Estallido dorado de «Hoy»: 26 puntas, con el nodo de 100 de ancho. */
+const rays = (r: number, inner: number, n: number) =>
+  Array.from({ length: n * 2 }, (_, i) => {
+    const d = i % 2 ? r * inner : r * (i % 4 ? 0.82 : 1)
+    const a = (i / n) * Math.PI
+    return `${(Math.cos(a) * d).toFixed(1)},${(Math.sin(a) * d).toFixed(1)}`
+  }).join(' ')
 
 export function TrailPage(props: PageProps) {
   const tall = useTall()
@@ -29,6 +37,8 @@ export function TrailPage(props: PageProps) {
   const view = useRef<HTMLDivElement>(null)
   const paper = useRef<HTMLCanvasElement>(null)
   const bloom = useRef<HTMLCanvasElement>(null)
+  /** Año que se está recorriendo. */
+  const [year, setYear] = useState(0)
   /** Hacia dónde va el desplazamiento suave; null si lo maneja el usuario. */
   const goal = useRef<number | null>(null)
   const dragged = useRef(false)
@@ -58,7 +68,7 @@ export function TrailPage(props: PageProps) {
       paintPaper(g, W, H, unit, tall)
       const b = bloom.current!
       b.width = b.height = Math.min(1500, Math.round(b.clientWidth * dpr))
-      paintBloom(b.getContext('2d')!, b.width)
+      paintBloom(b.getContext('2d')!, b.width, false)
     }
     paint()
     const observer = new ResizeObserver(() => {
@@ -79,10 +89,26 @@ export function TrailPage(props: PageProps) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
     const limit = () => (tall ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth)
+    const track = el.firstElementChild as HTMLElement
+    const today = el.querySelector<HTMLElement>('[data-stop="hoy"]')!
     const sync = () => {
-      root.current!.style.setProperty('--s', el[key].toFixed(1))
-      if (el[key] > 60) root.current!.dataset.moved = ''
+      const css = root.current!.style
+      const at = el[key]
+      const span = tall ? el.clientHeight : el.clientWidth
+      const full = Math.max(1, (tall ? track.offsetHeight : track.offsetWidth) - span)
+      const near = Math.min(1, at / full)
+      css.setProperty('--s', at.toFixed(1))
+      // La flor va más lento que el camino y lo alcanza justo al final, con «Hoy» en su centro.
+      const heart = (tall ? today.offsetTop : today.offsetLeft) - full * (1 - DEPTH.bloom)
+      css.setProperty('--b', (heart - DEPTH.bloom * Math.min(at, full) - Math.max(0, at - full)).toFixed(1))
+      css.setProperty('--near', near.toFixed(4))
+      // La mirada va del borde de entrada al de salida: arranca en «Inicio» y termina en «Hoy».
+      const n = track.offsetHeight && (tall ? track.offsetHeight : track.offsetWidth) / length
+      setYear(near > 0.985 ? years.length - 1 : yearAt(((at + near * span) / n - m.lead) / m.step))
+      if (at > 60) root.current!.dataset.moved = ''
     }
+    const resized = new ResizeObserver(sync)
+    resized.observe(el)
     let last = 0
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop)
@@ -137,6 +163,7 @@ export function TrailPage(props: PageProps) {
     sync()
     return () => {
       cancelAnimationFrame(raf)
+      resized.disconnect()
       el.removeEventListener('scroll', sync)
       el.removeEventListener('wheel', onWheel)
       el.removeEventListener('pointerdown', onDown)
@@ -144,7 +171,7 @@ export function TrailPage(props: PageProps) {
       removeEventListener('pointerup', onUp)
       removeEventListener('pointercancel', onUp)
     }
-  }, [tall])
+  }, [tall, length, m])
 
   /* ---------- Hitos ---------- */
   const visit = useCallback((s: Stop) => {
@@ -156,9 +183,23 @@ export function TrailPage(props: PageProps) {
     goal.current = tall ? node.offsetTop - el.clientHeight * 0.34 : node.offsetLeft - el.clientWidth * 0.36
   }, [tall])
 
+  /** Lleva la mirada al comienzo de un año (la cuenta inversa de la que hace `sync`). */
+  const travel = (i: number) => {
+    const el = view.current!
+    const track = el.firstElementChild as HTMLElement
+    const [size, span] = tall ? [track.offsetHeight, el.clientHeight] : [track.offsetWidth, el.clientWidth]
+    const full = Math.max(1, size - span)
+    const x = ((m.lead + (years[i].at + 0.06) * m.step) * size) / length
+    setOpen(null)
+    goal.current = i === years.length - 1 ? full : i ? x / (1 + span / full) : 0
+  }
+
   const index = open ? stops.indexOf(open) : -1
+  const now = open ? yearAt(open.at) : year
   const along = (at: number) => m.lead + at * m.step
-  const point = ([at, lane]: [number, number]) => (tall ? `${lane * m.lane},${along(at)}` : `${along(at)},${lane * m.lane}`)
+  const point = ([at, lane]: [number, number]) => (tall ? `${lane * m.lane} ${along(at)}` : `${along(at)} ${lane * m.lane}`)
+  const trace = (p: (typeof paths)[number]) =>
+    `M${point(p.from)}${p.legs.map((leg) => (leg.length > 1 ? 'C' : 'L') + leg.map(point).join(' ')).join('')}`
   const place = (at: number, lane: number): CSSProperties =>
     tall
       ? { top: `calc(var(--n) * ${along(at)})`, left: `calc(50% + var(--n) * ${lane * m.lane})` }
@@ -168,7 +209,7 @@ export function TrailPage(props: PageProps) {
     <div className="trail" ref={root} data-open={open ? '' : undefined}>
       <div className="trail-back" aria-hidden="true">
         <canvas className="trail-paper" ref={paper} style={{ ['--d' as string]: DEPTH.paper }} />
-        <div className="bloom" style={{ ['--d' as string]: DEPTH.bloom }}><canvas ref={bloom} /></div>
+        <div className="bloom"><canvas ref={bloom} /></div>
       </div>
 
       {/* Como en el juego: tocar el fondo cierra el panel. Con teclado, Escape o el botón. */}
@@ -178,6 +219,15 @@ export function TrailPage(props: PageProps) {
         onClick={(e) => !dragged.current && !(e.target as Element).closest('.stop') && setOpen(null)}
       >
         <div className="trail-track" style={{ ['--length' as string]: length }}>
+          {years.slice(1, -1).map((y) => (
+            <span
+              key={y.label}
+              className="year"
+              data-y={y.label}
+              style={{ [tall ? 'top' : 'left']: `calc(var(--n) * ${along(y.at)})` }}
+              aria-hidden="true"
+            >{y.label}</span>
+          ))}
           <svg
             className="trail-lines"
             viewBox={tall ? `-50 0 100 ${length}` : `0 -50 ${length} 100`}
@@ -186,13 +236,13 @@ export function TrailPage(props: PageProps) {
             {paths.map((p, i) => (
               <g key={i} style={{ ['--i' as string]: i }}>
                 {['halo', 'core', 'glint'].map((k) => (
-                  <polyline key={k} className={k} points={p.map(point).join(' ')} pathLength={100} />
+                  <path key={k} className={k} d={trace(p)} pathLength={100} />
                 ))}
               </g>
             ))}
           </svg>
           {lanes.map((l) => (
-            <span key={l.lane} className="lane" style={place(4.5, l.lane)} aria-hidden="true">{l.label}</span>
+            <span key={l.lane} className="lane" style={place(tall ? 4.7 : 4.5, l.lane)} aria-hidden="true">{l.label}</span>
           ))}
           <ol>
             {stops.map((s) => (
@@ -201,6 +251,7 @@ export function TrailPage(props: PageProps) {
                   type="button"
                   className={`stop ${s.size}`}
                   data-stop={s.id}
+                  data-ongoing={s.ongoing}
                   data-seen={seen.has(s.id) || undefined}
                   aria-pressed={open?.id === s.id}
                   style={{ ...place(s.at, s.lane), ['--i' as string]: s.at }}
@@ -209,18 +260,23 @@ export function TrailPage(props: PageProps) {
                   <span className="orb">
                     {s.size === 'start' && (
                       <svg className="petals" viewBox="-50 -50 100 100">
-                        {Array.from({ length: 8 }, (_, i) => (
-                          <path key={i} d="M0-18C15-24 12-38 0-50-12-38-15-24 0-18z" transform={`rotate(${i * 45})`} />
+                        {Array.from({ length: 4 }, (_, i) => (
+                          <path key={i} d="M0-18C15-24 12-38 0-50-12-38-15-24 0-18z" transform={`rotate(${i * 90})`} />
                         ))}
                       </svg>
                     )}
                     <span className="disc-face"><Icon name={s.icon} /></span>
-                    {s.size === 'big' && (
-                      <svg className="sprig" viewBox="0 0 30 50">
-                        <path d="M22 48C8 40 6 24 12 4" fill="none" stroke="currentColor" strokeWidth="1.500" />
-                        {[[12, 6], [7, 16], [13, 24], [7, 32]].map(([x, y]) => (
-                          <path key={y} transform={`translate(${x} ${y})`} fill="currentColor" d="M0-5 2-2 5 0 2 2 0 5-2 2-5 0-2-2z" />
-                        ))}
+                    {s.size === 'now' && (
+                      <svg className="rays" viewBox="-50 -50 100 100">
+                        <polygon points={rays(87, 0.62, 26)} fill="#e2b95c" />
+                        <polygon points={rays(66, 0.6, 22)} fill="#fff1c4" />
+                      </svg>
+                    )}
+                    {s.size === 'prize' && (
+                      <svg className="laurel" viewBox="-50 -50 100 100">
+                        {[-1, 1].flatMap((side) => [28, 52, 76, 100, 124].map((a) => (
+                          <path key={side * a} d="M-7 0C-3-6 5-6 9 0 5 4-3 4-7 0z" transform={`scale(${side} 1) rotate(${90 - a}) translate(42 0) rotate(${-66})`} />
+                        )))}
                       </svg>
                     )}
                   </span>
@@ -235,6 +291,11 @@ export function TrailPage(props: PageProps) {
       <TopBar {...props} current="trayectoria" subtitle="El camino hasta hoy" />
 
       <p className="found"><b>{seen.size}</b><span>Hitos descubiertos<i>/{stops.length}</i></span></p>
+      <nav className="rail" aria-label="Años" style={{ ['--at' as string]: now / (years.length - 1) }}>
+        {years.map((y, i) => (
+          <button key={y.label} type="button" data-past={i <= now || undefined} aria-current={i === now || undefined} onClick={() => travel(i)}>{y.label}</button>
+        ))}
+      </nav>
       <p className="trail-tip" data-off={open ? '' : undefined}>{tall ? 'Tocá un hito para abrirlo' : 'Tocá un hito, o avanzá con la rueda'}</p>
 
       <SidePanel index={index} total={stops.length} noun="hito" title={open?.title} kind={open?.kind} onGo={(i) => visit(stops[i])} onClose={() => setOpen(null)}>
@@ -243,6 +304,8 @@ export function TrailPage(props: PageProps) {
             <p className="chapter-date">{open.date}{open.place && <span>{open.place}</span>}</p>
             <p>{open.body}</p>
             {open.tags && <ul className="tags">{open.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
+            {open.project && <button type="button" className="to-project" onClick={() => props.onGo('proyectos')}>Verlo en Proyectos <Icon name="next" /></button>}
+            <span className="chapter-year" aria-hidden="true">{years[yearAt(open.at)].label}</span>
           </>
         )}
       </SidePanel>

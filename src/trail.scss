@@ -23,22 +23,25 @@
   position: absolute;
   width: calc(var(--u) * 128);
   aspect-ratio: 1;
-  left: calc(var(--u) * 163);
-  top: 50vh;
-  margin: calc(var(--u) * -66) 0 0 calc(var(--u) * -64);
-  transform: translateX(calc(var(--s, 0) * var(--d) * -1px));
+  /* El centro cae en el carril del medio; `--b` lo lleva hasta «Hoy». */
+  left: 0;
+  top: 51vh;
+  margin: calc(var(--u) * -64) 0 0 calc(var(--u) * -64);
+  transform: translateX(calc(var(--b, 0) * 1px));
   will-change: transform;
   canvas {
     display: block;
     width: 100%;
     height: 100%;
-    rotate: calc(var(--s, 0) * .022deg);
+    /* Se abre a medida que uno llega. */
+    rotate: calc((1 - var(--near, 0)) * -55deg);
+    scale: calc(.8 + var(--near, 0) * .2);
     /* Los pétalos se pintan desde el centro hacia afuera. */
     mask-image: radial-gradient(closest-side, #000 calc(var(--open) - 12%), transparent var(--open));
     animation: bloom 1.5s .25s cubic-bezier(.2, .75, .25, 1) backwards;
   }
 }
-@keyframes bloom { from { --open: 0%; rotate: -50deg; } }
+@keyframes bloom { from { --open: 0%; rotate: -100deg; } }
 
 /* Camino */
 .trail-view {
@@ -61,10 +64,10 @@
   height: calc(var(--n) * 100);
   overflow: visible;
   pointer-events: none;
-  polyline { fill: none; stroke-linejoin: round; stroke-dasharray: 100; animation: trace 2s calc(.9s + var(--i) * .16s) cubic-bezier(.4, .1, .3, 1) backwards; }
+  path { fill: none; stroke-linejoin: round; stroke-dasharray: 100; animation: trace 2s calc(.9s + var(--i) * .16s) cubic-bezier(.4, .1, .3, 1) backwards; }
   .halo { stroke: rgb(104 100 240 / .3); stroke-width: 1.3; }
   .core { stroke: #dcdcff; stroke-width: .42; }
-  .glint { stroke: #fff; stroke-width: .75; stroke-linecap: round; stroke-dasharray: 2 98; animation: glint 7s calc(3s + var(--i) * 1.4s) linear infinite backwards; }
+  .glint { stroke: #fff; stroke-width: .5; stroke-linecap: round; stroke-dasharray: 1.2 98.8; animation: glint 7s calc(3s + var(--i) * 1.4s) linear infinite backwards; }
 }
 @keyframes trace { from { stroke-dashoffset: 100; } }
 @keyframes glint { from { stroke-dashoffset: 2; opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } to { stroke-dashoffset: -98; opacity: 0; } }
@@ -76,6 +79,20 @@
   color: #f0f0ff;
   background: #5a5fb4;
   animation: appear .6s 1.9s backwards;
+}
+/* Comienzo de cada año: una línea finísima y el número. */
+.year {
+  position: absolute;
+  top: 14.5vh;
+  bottom: 0;
+  padding-left: .22em;
+  font: 500 max(26px, calc(var(--u) * 5.4))/1 var(--serif);
+  letter-spacing: .02em;
+  color: rgb(38 50 104 / .8);
+  text-shadow: 0 0 .5em rgb(232 236 246 / .9);
+  border-left: 1px solid rgb(62 76 140 / .4);
+  pointer-events: none;
+  animation: appear .8s 1.6s backwards;
 }
 
 .stop {
@@ -97,7 +114,9 @@
   top: calc(var(--n) * var(--size) / -2);
   transition: scale .3s cubic-bezier(.2, .9, .3, 1.5);
   .big & { --size: 11; }
-  .start & { --size: 12; }
+  .start & { --size: 11; }
+  .prize & { --size: 8.6; }
+  .now & { --size: 14; }
   .stop:hover &, .stop:focus-visible & { scale: 1.1; }
 }
 .disc-face {
@@ -118,8 +137,21 @@
     border-width: calc(var(--n) * .3);
   }
   .start & { inset: 19%; background: radial-gradient(#4359b4, #1a2350); border-width: 0; box-shadow: 0 0 calc(var(--n) * 3) rgb(80 170 255 / .8); .icon { width: 68%; } }
+  /* Primer puesto: lo único dorado del camino, además de «Hoy» y lo elegido. */
+  .prize & { color: #ffe6a0; border-color: #ecca78; background: radial-gradient(circle at 40% 30%, #5a4a3c, #221d33 78%); box-shadow: 0 0 calc(var(--n) * 2.4) rgb(240 200 100 / .55); .icon { width: 60%; } }
+  .now & { color: #3b2a08; background: radial-gradient(circle at 42% 32%, #fffbe9, #f6da8c 55%, #c9983a); border-color: #fff6d8; box-shadow: 0 0 0 calc(var(--n) * .9) rgb(255 240 196 / .22), 0 0 calc(var(--n) * 6) rgb(255 220 130 / .95); .icon { width: 62%; } }
   .stop:focus-visible & { outline: 2px solid #fff; outline-offset: 3px; }
 }
+/* En curso: un aro que late. */
+[data-ongoing] .orb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: calc(var(--n) * .3) solid #7f8dff;
+  animation: beat 3s ease-out infinite;
+}
+@keyframes beat { from { scale: 1; opacity: .9; } 70%, to { scale: 1.5; opacity: 0; } }
 /* Elegido: un aro dorado. Ya visto: un rombo celeste debajo. */
 .orb::before {
   content: '';
@@ -131,7 +163,9 @@
   opacity: 0;
   scale: 1.35;
   transition: opacity .25s, scale .45s cubic-bezier(.2, .9, .3, 1.3);
-  .start & { inset: calc(var(--n) * -3.4); }
+  .start & { inset: calc(var(--n) * -2.6); }
+  .now & { inset: calc(var(--n) * -1.6); }
+  .prize & { inset: calc(var(--n) * -2.4); }
   [aria-pressed='true'] & { opacity: 1; scale: 1; }
 }
 .stop-label::before {
@@ -157,30 +191,34 @@
   fill: #34468f;
   stroke: #a9bdf5;
   stroke-width: 1;
-  filter: drop-shadow(0 0 6px rgb(90 170 255 / .7));
-  animation: turn-petals 50s linear infinite;
 }
-@keyframes turn-petals { to { rotate: 360deg; } }
-.sprig { position: absolute; left: -13%; top: -4%; width: 34%; color: #5568d6; filter: drop-shadow(0 0 1px #fff); overflow: visible; }
+.rays { position: absolute; z-index: -1; inset: 0; overflow: visible; }
+.laurel { position: absolute; inset: -30%; overflow: visible; fill: #d9ab45; stroke: #59401a; stroke-width: 1; }
 .stop-label {
   position: absolute;
   left: 0;
   top: calc(var(--n) * 4.9);
   translate: -50%;
   width: max-content;
-  max-width: calc(var(--n) * 25);
-  padding: .2em .8em .3em;
+  max-width: calc(var(--n) * 30);
+  padding: .2em 1.9em .3em;
   font-size: max(13px, calc(var(--u) * 1.75));
   line-height: 1.2;
   color: #c3caea;
-  background: rgb(22 27 54 / .9);
-  border-bottom: 1px solid #8087d8;
-  transition: background .2s, color .2s;
+  /* Franja que se desvanece a los costados, como los rótulos del juego. */
+  --ink: 20 25 52;
+  background: linear-gradient(90deg, transparent, rgb(var(--ink) / .92) 1.7em calc(100% - 1.7em), transparent);
+  border: solid #8087d8;
+  border-width: 0 0 1px;
+  border-image: linear-gradient(90deg, transparent, #8087d8 25% 75%, transparent) 1;
   b { display: block; font-size: 1.17em; font-weight: 500; color: #fff; }
   .big > & { top: calc(var(--n) * 6.6); }
-  .start > & { top: calc(var(--n) * 9.4); }
-  .stop:hover > & { background: rgb(50 58 120 / .96); }
-  [aria-pressed='true'] > & { border-color: #f2d583; b { color: #f9e6ab; } }
+  .start > & { top: calc(var(--n) * 8.6); }
+  .prize > & { top: calc(var(--n) * 6.6); }
+  .now > & { top: calc(var(--n) * 10.4); font-size: max(15px, calc(var(--u) * 2.2)); }
+  .stop:hover > & { --ink: 50 58 120; }
+  .prize > &, .now > & { b { color: #ffe9ad; } }
+  [aria-pressed='true'] > & { border-image: linear-gradient(90deg, transparent, #f2d583 25% 75%, transparent) 1; b { color: #f9e6ab; } }
 }
 
 /* Contador */
@@ -209,10 +247,66 @@
   span { margin-left: calc(var(--u) * -3); padding: .15em 1.4em .15em calc(var(--u) * 4); background: linear-gradient(90deg, #12204c, #14141a 45%); }
   i { margin-left: .5em; font: 500 1.6em/1 var(--serif); color: #fff; }
 }
+.rail {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 2.4vh;
+  width: calc(var(--u) * 66);
+  max-width: 38vw;
+  translate: -50%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: .5em calc(var(--u) * 2);
+  font-size: max(13px, calc(var(--u) * 1.75));
+  background: linear-gradient(90deg, transparent, rgb(16 19 40 / .92) 7% 93%, transparent);
+  animation: appear .8s 1.5s backwards;
+  transition: translate .5s cubic-bezier(.2, .8, .2, 1);
+  /* Que «Hoy» no quede en la sombra del panel. */
+  [data-open] > & { translate: -70%; }
+  /* Línea entera y, encima, lo recorrido. */
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    top: calc(.5em + 9px);
+    left: calc(var(--u) * 2 + (100% - var(--u) * 4) / 14);
+    width: calc((100% - var(--u) * 4) * 6 / 7);
+    height: 1px;
+    background: #5d679f;
+  }
+  &::after { height: 2px; background: #ecca78; transform-origin: 0 50%; scale: var(--at) 1; transition: scale .45s cubic-bezier(.2, .8, .2, 1); }
+  button {
+    position: relative;
+    z-index: 1;
+    min-height: 44px;
+    padding: 24px 0 0;
+    line-height: 1;
+    color: #a9b1d6;
+    transition: color .25s;
+    &::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 5px;
+      width: 9px;
+      aspect-ratio: 1;
+      translate: -50%;
+      rotate: 45deg;
+      background: #262d58;
+      border: 1px solid #7d88c4;
+      transition: scale .25s, background .25s, border-color .25s;
+    }
+    &:hover { color: #fff; }
+    &[data-past]::before { background: #ecca78; border-color: #ecca78; }
+    &[aria-current] { color: #ffe9ad; &::before { scale: 1.5; } }
+    &:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+  }
+}
 .trail-tip {
   position: absolute;
   left: 50%;
-  bottom: 4.6vh;
+  bottom: 13.5vh;
   translate: -50%;
   padding: .3em 1.2em;
   font-size: max(14px, calc(var(--u) * 1.95));
@@ -264,6 +358,27 @@
   @for $i from 2 through 4 { > :nth-child(#{$i}) { animation-delay: #{($i - 1) * .06}s; } }
   .tags li { background: #333c78; }
 }
+/* Acá hay líneas y rótulos detrás del texto: se apagan más que en las otras secciones. */
+.trail .chapter { background: linear-gradient(90deg, transparent, rgb(15 16 32 / .95) 19vw, rgb(12 13 26 / .98) 60%); }
+.to-project {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  min-height: 44px;
+  color: #f6e58d;
+  border-bottom: 1px solid rgb(246 229 141 / .4);
+  &:hover { color: #fff; border-color: #fff; }
+  .icon { width: 1em; }
+}
+.chapter-year {
+  position: absolute;
+  right: calc(var(--u) * 4.4);
+  bottom: calc(5vh + var(--u) * 10);
+  font: italic 500 calc(var(--u) * 19)/1 var(--serif);
+  color: rgb(152 164 226 / .13);
+  pointer-events: none !important;
+}
 .chapter-count { flex: none; color: #efe3b4; b { font: 500 1.5em/1 var(--serif); color: #f6e58d; } }
 .chapter-date { color: #fff; span { display: block; color: #a8b2e2; } }
 .chapter-nav {
@@ -297,10 +412,18 @@
   .trail[data-open] .trail-track { margin: 0 0 46vh; }
   .trail-lines { left: calc(50% - var(--n) * 50); top: 0; width: calc(var(--n) * 100); height: calc(var(--n) * var(--length)); }
   .trail-paper { transform: translateY(calc(var(--s, 0) * var(--d) * -1px)); }
-  .bloom { left: 62%; top: 150vw; width: 150vw; margin: -75vw 0 0 -75vw; transform: translateY(calc(var(--s, 0) * var(--d) * -1px)); }
-  .stop-label { max-width: calc(var(--n) * 24); padding-inline: .4em; font-size: max(12.5px, calc(var(--n) * 2)); }
-  .found { left: 12px; bottom: 12px; i { font-size: 1.3em; } span { margin-left: -16px; padding-left: 24px; } }
-  .trail-tip { bottom: 70px; }
+  .bloom { left: 50%; top: 0; width: 150vw; margin: -75vw 0 0 -75vw; transform: translateY(calc(var(--b, 0) * 1px)); }
+  .year { inset: auto 0 auto 0; padding: .15em 0 0 3vw; font-size: calc(var(--n) * 5.4); border: solid rgb(62 76 140 / .4); border-width: 1px 0 0; }
+  /* A esta altura el costado lo ocupa un rótulo. */
+  .year[data-y='2026'] { padding-left: 34vw; }
+  .trail .chapter { background: linear-gradient(transparent, rgb(15 16 32 / .93) 80px, rgb(12 13 26 / .98) 50%); }
+  /* Las columnas son angostas: el rótulo se desvanece apenas en el borde. */
+  .stop-label { max-width: calc(var(--n) * 24); padding-inline: .6em; background: linear-gradient(90deg, transparent, rgb(var(--ink) / .92) .5em calc(100% - .5em), transparent); font-size: max(12.5px, calc(var(--n) * 2)); }
+  /* Angosto, los años ocupan todo el pie y el contador ya está en el panel. */
+  .found, .chapter-year { display: none; }
+  .rail, .trail[data-open] > .rail { translate: -50%; }
+  .rail { bottom: 0; width: 100%; max-width: none; padding: 8px 8px 6px; background: rgb(13 15 32 / .94); font-size: 13px; &::before, &::after { top: 17px; left: calc(8px + (100% - 16px) / 14); width: calc((100% - 16px) * 6 / 7); } }
+  .trail-tip { bottom: 78px; }
   .chapter {
     inset: auto 0 0;
     width: auto;
@@ -324,7 +447,13 @@
   }
   .chapter-page { min-height: 0; margin-bottom: 12px; }
   .chapter-nav { margin-top: auto; }
-  .bloom { top: 70vw; width: 90vw; margin: -45vw 0 0 -45vw; }
+  .bloom { width: 90vw; margin: -45vw 0 0 -45vw; transition: translate .5s cubic-bezier(.2, .8, .2, 1); }
+  .trail[data-open] .bloom { translate: -23vw; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .trail .chapter { background: linear-gradient(90deg, transparent, rgb(15 16 32 / .94) 10vw, rgb(12 13 26 / .98) 50%); }
+  .trail-tip, .trail[data-open] > .rail { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
