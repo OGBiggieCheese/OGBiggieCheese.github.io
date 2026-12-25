@@ -129,8 +129,6 @@
 @keyframes flash { from { stroke-dashoffset: 22; } to { stroke-dashoffset: -100; } }
 .needle { stroke: #cfd6ea; stroke-width: 1; opacity: .75; transition: rotate .7s cubic-bezier(.3, 1.4, .5, 1); animation: needle 1.5s .9s cubic-bezier(.2, .8, .25, 1) backwards; &.slow { rotate: 90deg; opacity: .45; animation-duration: 1.9s; } }
 .dial-lines .needle-tip { fill: #f2d583; stroke: none; }
-/* Las áreas, como grabadas en el borde del reloj. */
-.zone { fill: #cdd6f5; font: italic 500 3.5px var(--serif); letter-spacing: .12em; text-anchor: middle; transition: fill .3s; animation: appear .6s 1.8s backwards; &[data-on] { fill: #f6dd95; } }
 @keyframes needle { from { rotate: -150deg; opacity: 0; } }
 .dial-figure {
   position: absolute;
@@ -178,17 +176,21 @@
   left: 0;
   top: calc(var(--n) * 6.1);
   translate: -50%;
-  width: calc(var(--n) * 21);
+  width: calc(var(--n) * 28);
   text-align: center;
 }
-/* Lo que importa de un vistazo: qué tecnologías hay en cada grupo. */
+/* Aparecen solo en el grupo que señala la aguja; así el dibujo respira. */
 .skill-tags {
   display: block;
-  margin-top: .1em;
-  font-size: max(12.5px, calc(var(--u) * 1.72));
+  margin-top: .15em;
+  font-size: max(13px, calc(var(--u) * 1.85));
   line-height: 1.25;
   text-wrap: balance;
-  color: #f0d79a;
+  color: #e3e8fa;
+  opacity: 0;
+  translate: 0 -.4em;
+  transition: opacity .3s, translate .3s;
+  [data-aim] & { opacity: 1; translate: 0; }
   text-shadow: 0 0 5px #05070f, 0 1px 3px #05070f, 0 0 10px #05070f;
   span { white-space: nowrap; }
   span:not(:last-child)::after { content: ' ·'; color: #9fabd8; }
@@ -199,7 +201,8 @@
   line-height: 1.2;
   text-shadow: 0 0 6px #05070f, 0 1px 3px #05070f, 0 0 12px #05070f;
   .skill:hover &, .skill:focus-visible & { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: .2em; }
-  [aria-pressed='true'] & { color: #f9e6ab; }
+  transition: color .3s;
+  [data-aim] &, [aria-pressed='true'] & { color: #f9e6ab; }
 }
 /* Las dos de abajo son placas. */
 .plate {
@@ -211,6 +214,9 @@
   box-shadow: calc(var(--n) * -1) calc(var(--n) * 1) 0 calc(var(--n) * -.6) #05060a, inset calc(var(--n) * -.8) 0 0 #b9bfd0;
   .skill-disc { left: calc(var(--n) * 2); top: calc(var(--n) * 1.7); background: #0a0b12; }
   .skill-text { left: calc(var(--n) * 20); top: 50%; translate: -50% -50%; width: calc(var(--n) * 13); }
+  .skill-name { transition: translate .3s, color .3s; }
+  .skill-tags { position: absolute; inset: 50% 0 auto; margin: 0; }
+  &[data-aim] .skill-name { translate: 0 -.55em; }
   &[aria-pressed='true'] { outline: calc(var(--n) * .3) solid #f2d583; }
   &:focus-visible { outline: 2px solid #fff; }
 }
@@ -235,13 +241,16 @@
   .skill-disc { --size: 14; }
   .skill-text { left: calc(var(--n) * 10); top: 0; width: max-content; max-width: calc(50vw - var(--n) * (var(--px) + 11)); translate: 0 -50%; padding: .2em .8em .25em .5em; text-align: left; background: linear-gradient(90deg, rgb(10 14 32 / .85) 60%, transparent); }
   .skill-name { font-size: max(16px, calc(var(--n) * 3.3)); }
-  .skill-tags { font-size: max(12.5px, calc(var(--n) * 2.5)); }
+  /* En el celular hay un costado libre y no se puede señalar: van siempre. */
+  .skill-tags { font-size: max(12.5px, calc(var(--n) * 2.5)); color: #b9c4ea; opacity: 1; translate: 0; }
   .plate {
     width: calc(var(--n) * 72);
     height: calc(var(--n) * 17);
     margin: calc(var(--n) * -8.500) 0 0 calc(var(--n) * -36);
     .skill-disc { --size: 13; left: calc(var(--n) * 4); top: calc(var(--n) * 2); }
     .skill-text { left: calc(var(--n) * 21); width: auto; max-width: none; translate: 0 -50%; background: none; }
+    .skill-tags { position: static; }
+    &[data-aim] .skill-name { translate: 0; }
   }
 }
 /* Apaisado: el detalle va al costado y la escena se corre. */

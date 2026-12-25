@@ -25,13 +25,6 @@ const place = (i: number, tall: boolean) => {
     : { x: -Math.cos(a) * WIDE.R * 0.86, y: WIDE.y - Math.sin(a) * WIDE.R * 0.8 }
 }
 
-/** Áreas grabadas sobre el arco; `at`: en qué parte del recorrido, de 0 a 100. */
-const ZONES = [
-  { name: 'Frontend', at: 15.7 },
-  { name: 'Backend', at: 61.5 },
-  { name: '3D y videojuegos', at: 84.3 },
-]
-
 /** Giro de la aguja para señalar un grupo. Las placas están bajo el horizonte: se acuesta. */
 const bearing = (i: number, tall: boolean) => {
   if (i >= ARC) return tall || i > ARC ? 180 : 0
@@ -134,12 +127,6 @@ export function SkillsPage(props: PageProps) {
               </g>
               <path className="needle slow" d="M6 0H-96" />
             </g>
-            {!tall && <path id="zones" d="M-107 0A107 107 0 0 1 107 0" />}
-            {!tall && ZONES.map((z) => (
-              <text key={z.name} className="zone" data-on={s?.kind === z.name || undefined}>
-                <textPath href="#zones" startOffset={`${z.at}%`}>{z.name}</textPath>
-              </text>
-            ))}
           </svg>
           <img
             className="dial-figure"
@@ -156,6 +143,7 @@ export function SkillsPage(props: PageProps) {
                     type="button"
                     className={i < ARC ? 'skill' : 'skill plate'}
                     aria-pressed={open === i}
+                    data-aim={aim === i || undefined}
                     style={{ ['--px' as string]: p.x, ['--py' as string]: y(p.y), ['--i' as string]: i } as CSSProperties}
                     onPointerEnter={() => setAim(i)}
                     onFocus={() => setAim(i)}
