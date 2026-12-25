@@ -105,25 +105,6 @@ export function paintSky(g: G, W: number, SH: number, H: number) {
     strokeSpiral(g, r, x, y, H * (0.018 + r() * 0.045), pick(r, ['#0a1050', '#4d7df0', '#2b2f96']), y < H * 0.52 ? 0.3 + r() * 0.3 : 0.1, 2.4)
   }
 
-  // Bandadas del cielo de abajo.
-  for (let b = 0; b < 3; b++) {
-    const x0 = r() * W
-    const y0 = H * (0.62 + r() * 0.62)
-    const dir = r() * 0.9 - 0.45
-    for (let i = 0; i < 15; i++) {
-      const x = x0 + i * H * 0.02
-      const y = y0 + Math.sin(i * 0.35 + b) * H * 0.012 + i * dir * H * 0.012
-      const s = H * 0.011 * (1 - i / 22)
-      g.globalAlpha = 0.34
-      g.fillStyle = b % 2 ? '#7fa8e8' : '#060b26'
-      g.beginPath()
-      g.moveTo(x - s * 1.5, y - s)
-      g.quadraticCurveTo(x, y - s * 0.2, x + s, y)
-      g.quadraticCurveTo(x, y + s * 0.2, x - s * 1.1, y + s * 1.2)
-      g.quadraticCurveTo(x - s * 0.2, y + s * 0.1, x - s * 1.5, y - s)
-      g.fill()
-    }
-  }
   g.globalAlpha = 1
   for (const side of [0, W]) {
     const v = g.createLinearGradient(side, 0, side ? W - H * 0.45 : H * 0.45, 0)

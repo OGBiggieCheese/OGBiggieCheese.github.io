@@ -285,11 +285,12 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
         <canvas className="wide" data-layer="skyline" />
         <canvas className="wide" data-layer="clouds" />
         <canvas className="wide" data-layer="birds" />
-        <div className="round disc" data-layer="disc"><canvas /><i className="pointer" /></div>
         <canvas className="wide" data-layer="vortex" />
         <canvas className="wide gilt" data-layer="gilt" />
         <canvas className="wide" data-layer="live" />
         <div className="round hole" data-layer="hole"><canvas /></div>
+        {/* Delante del rayo del eclipse, que si no lo cruza a mitad del viaje. */}
+        <div className="round disc" data-layer="disc"><canvas /><i className="pointer" /></div>
         <canvas className="wide" data-layer="city" />
         <canvas data-layer="castle" />
         <div className="mist" data-layer="mist" />
