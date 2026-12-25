@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     clip-path: polygon(50% 100%, 100% 32%, 50% 0, 0 32%);
   }
 }
-.near { pointer-events: none; }
+.near, .bank { pointer-events: none; }
 .soft { filter: blur(3px); }
 @keyframes spin { to { transform: rotate(-360deg); } }
 .mist {
@@ -180,15 +180,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .menu {
   position: absolute;
   inset: 0;
-  > * { opacity: 0; transition: opacity .5s; }
-  .tile, .link { opacity: 0; translate: 0 18px; transition: opacity .5s, translate .6s cubic-bezier(.2, .8, .2, 1), color .2s, box-shadow .25s; }
-  &.open > * { opacity: 1; transition: opacity .7s 1.05s; }
-  &.open .tile, &.open .link {
-    --t: calc(1.42s + var(--i) * .08s);
-    opacity: 1;
-    translate: 0;
-    transition-delay: var(--t), var(--t), 0s, 0s;
-  }
 }
 
 .stats {

@@ -73,9 +73,9 @@ function Painted({ className, delay = 0, paint }: { className: string; delay?: n
   return <canvas className={className} ref={ref} aria-hidden="true" />
 }
 
-type Props = { active: boolean; open: boolean; onBack: () => void; onSelect: (id: SectionId) => void }
+type Props = { active: boolean; onBack: () => void; onSelect: (id: SectionId) => void }
 
-export function MenuScreen({ active, open, onBack, onSelect }: Props) {
+export function MenuScreen({ active, onBack, onSelect }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const [shown, setShown] = useState<SectionId>()
 
@@ -98,7 +98,7 @@ export function MenuScreen({ active, open, onBack, onSelect }: Props) {
   const place = (i: number) => ({ ['--col' as string]: i < 2 ? i + 1 : i + 2, ['--i' as string]: i })
 
   return (
-    <div className={open ? 'menu open' : 'menu'}>
+    <div className="menu">
       <header className="stats">
         <div className="who">
           <span className="portrait"><img src={portrait} alt="" /></span>

@@ -6,6 +6,7 @@ import { paintSouthSky } from './southSky'
 import { paintGarden, paintNear, paintSkyline } from './garden'
 import { Live } from './live'
 import { Flock } from './birds'
+import { BANK, paintBank } from './bank'
 import { Castle, goldAt, paintGilt } from './castle'
 
 export type View = 'title' | 'menu'
@@ -15,6 +16,8 @@ const TRAVEL = 1.12
 /** Margen a los costados para que el paralaje del mouse no muestre bordes. */
 const PAD = 40
 const DURATION = 2200
+/** El disco asomaría detrás de la ciudad: aparece recién cuando las nubes ya lo tapan. */
+const BEHIND = 0.34
 
 /** Cada capa sube `f` veces lo que baja la cámara; `m` es cuánto la mueve el mouse. */
 const DEPTH = {
@@ -35,6 +38,8 @@ const DEPTH = {
   near: { f: 1.5, m: 38 },
   title: { f: 1, m: 0 },
   menu: { f: 1, m: 0 },
+  // Arranca debajo de la pantalla y termina arriba: en el medio la tapa entera.
+  bank: { f: (1 + BANK + 0.04) / TRAVEL, m: 0 },
 } as const
 type Layer = keyof typeof DEPTH
 
@@ -171,6 +176,8 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
         g.drawImage(sharp, 0, 0)
         g.filter = 'none'
       })
+      place('bank', H * 1.02)
+      jobs.push(...paintBank(setup(canvas('bank'), W, H * BANK, 1), W, H))
       place('figure', T * DEPTH.figure.f)
       place('menu', T)
 
@@ -233,11 +240,9 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
           // Lo que quedó fuera de la pantalla no se compone. Los textos no: tienen que poder recibir el foco.
           if (l.name === 'title' || l.name === 'menu') continue
           const top = l.box[0] + y
-          const seen = top < H + 40 && top + l.box[1] > -40 && !(l.name === 'disc' && cam === 0)
+          const seen = top < H + 40 && top + l.box[1] > -40 && !(l.name === 'disc' && cam < BEHIND)
           l.el.style.visibility = seen ? '' : 'hidden'
         }
-        // Hasta que la cámara baja, el disco del menú no asoma detrás de la ciudad.
-        at.disc.style.opacity = Math.min(1, cam * 5).toFixed(3)
         liveEl.style.transform = `translate3d(${(-mx * DEPTH.vortex.m).toFixed(2)}px, 0, 0)`
       }
       if (still.matches || (cam === goal && now - drawn < TICK)) return
@@ -301,6 +306,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       <div className="screen" data-layer="menu" inert={view !== 'menu'}>{menu}</div>
       <div className="screen figure-layer" data-layer="figure" aria-hidden="true">{figure}</div>
       <canvas className={canBlur ? 'wide near' : 'wide near soft'} data-layer="near" aria-hidden="true" />
+      <canvas className="wide bank" data-layer="bank" aria-hidden="true" />
     </div>
   )
 }
