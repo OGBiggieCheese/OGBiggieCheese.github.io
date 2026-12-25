@@ -54,7 +54,7 @@ function Ink({ x, y, tall }: { x: number; y: number; tall: boolean }) {
     }).sort((p, q) => p.at - q.at)
     let next = 0
     let raf = 0
-    const start = performance.now() + 380
+    const start = performance.now() + 90
     const step = (now: number) => {
       const t = clamp((now - start) / 1000)
       for (; next < drops.length && drops[next].at <= t; next++) {

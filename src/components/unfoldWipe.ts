@@ -1,10 +1,10 @@
 /** Entrada a Perfil: un plano doblado cae sobre el menú, se despliega y queda siendo el fondo de la página. */
-import { clamp, dab, lerp, rng, type G } from '../scene/brush'
+import { clamp, lerp, type G } from '../scene/brush'
 import { folds, sheet, sheetBack, sheetCover } from '../scene/mapSheet'
 import { TALL } from './useTall'
 import { animate, nextFrame, wait, type Point } from './wipeKit'
 
-const OPEN = 1350
+const OPEN = 1210
 const part = (ms: number, from: number, to: number) => clamp((ms - from) / (to - from))
 
 /** Cae, pasa apenas de largo y se asienta: el papel tiene resorte. */
@@ -99,9 +99,9 @@ export function unfolding(g: G, W: number, H: number, from: Point, tall: boolean
     }
     // 2. Se abre como un libro; 3. salen las puntas; 4. cae la mitad de abajo, que estaba plegada atrás.
     const book = settle(part(ms, 300, 620))
-    const ends = settle(part(ms, 560, 900))
-    const late = settle(part(ms, 620, 960))
-    const drop = settle(part(ms + (tall ? 290 : 0), 860, 1290))
+    const ends = settle(part(ms, 480, 820))
+    const late = settle(part(ms, 620, 930))
+    const drop = settle(part(ms + (tall ? 220 : 0), 790, 1200))
     const right = tall ? 1 : 2
     const opened = book > 0.5
     shadow(first * w, 0, w * (opened ? 2 : 1), h, 0.6)
@@ -126,29 +126,22 @@ export async function unfoldWipe(g: G, W: number, H: number, from: Point, swap: 
   const tall = matchMedia(TALL).matches
   const draw = unfolding(g, W, H, from, tall)
   // En vertical hay un doblez menos.
-  const ms = tall ? OPEN - 290 : OPEN
+  const ms = tall ? OPEN - 220 : OPEN
   await animate(ms, (t) => draw(t * ms))
   swap()
   await wait(60)
   await nextFrame()
-  // El plano de la página es el mismo y está en el mismo lugar. La hoja se quema
-  // desde los bordes: afuera aparece la mesa oscura y al medio no se nota el cambio.
-  const r = rng(52)
-  const near = Math.min(W, H) / 2
-  const burns = Array.from({ length: 900 }, () => {
-    const x = r() * W, y = r() * H
-    const edge = Math.min(x, W - x, y, H - y) / near
-    return { x, y, at: clamp(edge * 0.72 + r() * 0.16), a: r() * 6.3 }
-  }).sort((a, b) => a.at - b.at)
-  const big = Math.max(W, H)
-  let next = 0
-  await animate(720, (t) => {
-    g.globalCompositeOperation = 'destination-out'
-    for (; next < burns.length && burns[next].at <= t; next++) {
-      const b = burns[next]
-      dab(g, r, b.x, b.y, big * (0.05 + r() * 0.08), big * (0.025 + r() * 0.03), b.a, '#000', 1)
-    }
-    g.globalCompositeOperation = 'source-over'
+  // El plano de la página es el mismo y está en el mismo lugar: al irse la hoja, lo único
+  // que cambia es la luz, que se cierra sobre la mesa.
+  const last = document.createElement('canvas')
+  last.width = W
+  last.height = H
+  last.getContext('2d')!.drawImage(g.canvas, 0, 0)
+  await animate(420, (t) => {
+    g.clearRect(0, 0, W, H)
+    g.globalAlpha = 1 - t * t * (3 - 2 * t)
+    g.drawImage(last, 0, 0)
+    g.globalAlpha = 1
   })
   g.clearRect(0, 0, W, H)
 }

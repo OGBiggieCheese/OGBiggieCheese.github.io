@@ -59,7 +59,7 @@ Las portadas en gris recuperan el color al señalarlas o abrirlas. Los proyectos
 
 ## Que no parezca hecho con plantilla
 
-- **Una transición es un objeto, no un efecto.** A Perfil se entra desplegando un plano (`unfoldWipe.ts`), y ese mismo plano queda de fondo (`src/scene/mapSheet.ts`). Al menú se vuelve con la capa de Megumin (`capeWipe.ts`).
+- **Una transición es un objeto, no un efecto.** A Perfil se entra desplegando un plano (`unfoldWipe.ts`), y ese mismo plano queda de fondo (`src/scene/mapSheet.ts`). Al menú se vuelve con la capa de Megumin (`capeWipe.ts`). Mientras se arma la página nueva tiene que quedar algo dibujado a la vista (la pintura, el plano), nunca un color liso.
 - Nada de números que suben desde cero, motas sueltas, luces desenfocadas ni listas que aparecen a intervalos iguales.
 - Si algo se mueve, tiene que venir de algún lado: del pliegue, del viento, de la flor.
 

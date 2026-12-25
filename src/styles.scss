@@ -23,8 +23,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   height: 100%;
   overflow: clip;
   background: #0b1260;
-  opacity: 0;
-  &[data-ready] { opacity: 1; transition: opacity 1s; }
+  /* El nombre está desde el primer momento; el dibujo aparece detrás apenas se termina de pintar. */
+  > :not([data-layer='title']) { opacity: 0; }
+  &[data-ready] > * { opacity: 1; transition: opacity .7s; }
   &[data-paused] { position: absolute; inset: 0; visibility: hidden; * { animation-play-state: paused !important; visibility: hidden !important; } }
 }
 .scene[data-view='title'] :is(.figure-layer, .disc) *, .scene[data-view='menu'] .hole canvas { animation-play-state: paused; }
@@ -181,9 +182,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   inset: 0;
   > * { opacity: 0; transition: opacity .5s; }
   .tile, .link { opacity: 0; translate: 0 18px; transition: opacity .5s, translate .6s cubic-bezier(.2, .8, .2, 1), color .2s, box-shadow .25s; }
-  &.open > * { opacity: 1; transition: opacity .8s 1.3s; }
+  &.open > * { opacity: 1; transition: opacity .7s 1.05s; }
   &.open .tile, &.open .link {
-    --t: calc(1.7s + var(--i) * .09s);
+    --t: calc(1.42s + var(--i) * .08s);
     opacity: 1;
     translate: 0;
     transition-delay: var(--t), var(--t), 0s, 0s;

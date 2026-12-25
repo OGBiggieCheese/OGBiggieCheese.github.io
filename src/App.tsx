@@ -145,6 +145,8 @@ export default function App() {
           menu={
             <MenuScreen
               active={view === 'menu'}
+              // Sigue armado mientras hay una sección encima: al volver ya está todo en su lugar.
+              open={camera === 'menu'}
               onBack={() => go('title')}
               onSelect={go}
             />

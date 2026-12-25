@@ -12,7 +12,7 @@ export type View = 'title' | 'menu'
 const TRAVEL = 1.12
 /** Margen a los costados para que el paralaje del mouse no muestre bordes. */
 const PAD = 40
-const DURATION = 2600
+const DURATION = 2200
 
 /** Cada capa sube `f` veces lo que baja la cámara; `m` es cuánto la mueve el mouse. */
 const DEPTH = {
@@ -35,7 +35,7 @@ const DEPTH = {
 } as const
 type Layer = keyof typeof DEPTH
 
-const ease = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2)
+const ease = (t: number) => (t < 0.42 ? 0.42 * (t / 0.42) ** 3 : 1 - 0.58 * ((1 - t) / 0.58) ** 3)
 
 function setup(canvas: HTMLCanvasElement, w: number, h: number, dpr: number): G {
   canvas.width = Math.round(w * dpr)

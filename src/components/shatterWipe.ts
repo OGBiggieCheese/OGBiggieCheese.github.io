@@ -77,7 +77,7 @@ export async function shatterWipe(g: G, W: number, H: number, from: Point, swap:
   g.lineCap = g.lineJoin = 'round'
 
   /* ---------- 1. Se raja desde el clic y los pedazos se apagan ---------- */
-  await animate(900, (t) => {
+  await animate(780, (t) => {
     g.clearRect(0, 0, W, H)
     for (const f of facets) {
       const k = clamp((t - f.at) / 0.24)
@@ -123,7 +123,7 @@ export async function shatterWipe(g: G, W: number, H: number, from: Point, swap:
       y: m * m * f.start.y + 2 * m * t * f.bend.y + t * t * foot.y,
     }
   }
-  await animate(780, (t) => {
+  await animate(680, (t) => {
     g.fillStyle = DARK
     g.fillRect(0, 0, W, H)
     for (const f of falls) {

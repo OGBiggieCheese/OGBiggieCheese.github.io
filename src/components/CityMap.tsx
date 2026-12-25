@@ -80,7 +80,7 @@ export function CityMap({ tall, selected, onSelect }: Props) {
                 width: `${s.size / 10}em`, aspectRatio: `${SPRITE.width} / ${SPRITE.height}`,
                 translate: `-50% ${(-SPRITE.cy / SPRITE.height) * 100}%`,
                 // Como en un libro troquelado: se levanta primero lo que está cerca del pliegue del medio.
-                ['--at' as string]: `${(0.5 + (Math.abs(s.x - 50) / 50) ** 0.7 * 0.6).toFixed(2)}s`,
+                ['--at' as string]: `${(0.28 + (Math.abs(s.x - 50) / 50) ** 0.7 * 0.6).toFixed(2)}s`,
               }}
             >
               <Sprite id={p.id} />

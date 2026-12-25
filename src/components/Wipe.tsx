@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react'
-import { clamp, dab, pick, rng, type G } from '../scene/brush'
+import { clamp, dab, noise, pick, rng, type G } from '../scene/brush'
 import { capeWipe } from './capeWipe'
 import { shatterWipe } from './shatterWipe'
 import { unfoldWipe } from './unfoldWipe'
@@ -30,34 +30,26 @@ async function paintWipe(g: G, W: number, H: number, swap: () => void) {
       const s = strokes[next]
       dab(g, r, s.x, s.y, s.len, s.wid, (r() - 0.5) * 0.5, pick(r, ['#ffffff', '#e3e5e7', '#cfd9e0', '#e9ebed']), 1)
     }
-    if (t > 0.7) {
-      g.globalAlpha = (t - 0.7) * 0.9
-      g.fillStyle = '#e3e5e7'
-      g.fillRect(0, 0, W, H)
-      g.globalAlpha = 1
-    }
+    // Por detrás se tapan los huecos donde el pincel ya pasó: no queda nada del menú a rayas.
+    const done = W * 1.1 * (1 - clamp((t - 0.3) / 0.62))
+    g.globalCompositeOperation = 'destination-over'
+    g.fillStyle = '#d6dde3'
+    g.fillRect(done, 0, W, H)
+    g.globalCompositeOperation = 'source-over'
   })
-  g.fillStyle = '#e3e5e7'
-  g.fillRect(0, 0, W, H)
+  // La pintura queda a la vista mientras se arma la página: nunca hay un gris vacío.
+  const paint = document.createElement('canvas')
+  paint.width = W
+  paint.height = H
+  paint.getContext('2d')!.drawImage(g.canvas, 0, 0)
   swap()
   await wait(60)
   await nextFrame()
-  await animate(1000, (t) => {
+  // La pintura se seca y deja ver el papel de la página.
+  await animate(480, (t) => {
     g.clearRect(0, 0, W, H)
-    const cover = 1 - clamp(t / 0.55)
-    if (cover > 0) {
-      g.globalAlpha = cover
-      g.fillStyle = '#e3e5e7'
-      g.fillRect(0, 0, W, H)
-    }
-    // El anillo sale de la flor, a la derecha, y se afina al alejarse.
-    const e = 1 - (1 - t) ** 2.2
-    g.globalAlpha = (1 - t) * 0.8
-    g.strokeStyle = '#f4fbff'
-    g.lineWidth = big * 0.055 * (1 - e * 0.75)
-    g.beginPath()
-    g.arc(W * 0.92, H * 0.5, big * 1.05 * e, 0, 7)
-    g.stroke()
+    g.globalAlpha = 1 - t * t * (3 - 2 * t)
+    g.drawImage(paint, 0, 0)
     g.globalAlpha = 1
   })
   g.clearRect(0, 0, W, H)
@@ -77,19 +69,24 @@ async function inkWipe(g: G, W: number, H: number, from: Point, swap: () => void
       const { a, d } = drops[next]
       dab(g, r, from.x + Math.cos(a) * d, from.y + Math.sin(a) * d, far * (0.08 + r() * 0.13), far * (0.03 + r() * 0.05), a + 1.4 + r() * 0.5, '#000', 1)
     }
-    if (t > 0.75) {
-      g.globalAlpha = (t - 0.75) * 0.8
-      g.fillStyle = '#000'
-      g.fillRect(0, 0, W, H)
-      g.globalAlpha = 1
+    // Por detrás, el centro de la mancha se llena parejo; las pinceladas solo dibujan el borde.
+    g.globalCompositeOperation = 'destination-over'
+    g.fillStyle = '#000'
+    g.beginPath()
+    const size = far * 1.12 * clamp((t - 0.08) / 0.76)
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2
+      const R = size * (0.8 + 0.2 * noise(9 + Math.cos(a) * 2.6 + t, 9 + Math.sin(a) * 2.6))
+      g.lineTo(from.x + Math.cos(a) * R, from.y + Math.sin(a) * R)
     }
+    g.fill()
+    g.globalCompositeOperation = 'source-over'
   })
   g.fillStyle = '#000'
   g.fillRect(0, 0, W, H)
   swap()
-  await wait(60)
   await nextFrame()
-  await animate(380, (t) => {
+  await animate(100, (t) => {
     g.clearRect(0, 0, W, H)
     g.globalAlpha = 1 - t
     g.fillStyle = '#000'
