@@ -17,7 +17,7 @@ export type Note = {
 
 export const about: Note = {
   id: 'about',
-  kicker: 'Expediente',
+  kicker: 'Quién soy',
   title: 'Sobre mí',
   body: '¡Hola! Soy Manuel. Hace unos 9 años, en primaria, hice mi primer juego en Unity. Después pasé a la web. Hoy trabajo con MERN y MEAN, y para videojuegos uso Godot. Busco un puesto full-time como desarrollador full stack.',
   tags: ['Remoto', 'Full-time', 'Freelance'],
@@ -44,7 +44,6 @@ export const places: (Note & { id: BuildingId })[] = [
     kicker: 'En curso',
     title: 'Estudios',
     body: 'Estudio Ingeniería Informática en la UBA y Ciberdefensa en la UNDEF.',
-    tags: ['UBA', 'UNDEF'],
   },
   {
     id: 'castillo',
@@ -105,4 +104,4 @@ export const awards: Note = {
 }
 
 /** Datos de la tarjeta. Proyectos y tecnologías salen de portfolioZZZ/src/data. */
-export const stats = { years: 9, projects: 8, tech: skills.flatMap((s) => s.tags).length, web: 3, games: 2, gold: 2, silver: 1 }
+export const stats = { years: 9, projects: 8, tech: skills.flatMap((s) => s.tags).length }

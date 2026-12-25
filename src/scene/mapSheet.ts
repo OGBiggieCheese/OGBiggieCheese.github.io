@@ -9,19 +9,19 @@ type Spot = { x: number; y: number; size: number; ring: number }
 const NONE = { x: 0, y: 0, size: 0, ring: 0 }
 export const SPOTS: Record<'wide' | 'tall', Record<BuildingId, Spot>> = {
   wide: {
-    catedral: { x: 46, y: 72, size: 54, ring: 23 },
+    catedral: { x: 44.5, y: 72, size: 54, ring: 23 },
     mansion: { x: 47, y: 29, size: 32, ring: 15 },
-    reloj: { x: 70, y: 32, size: 46, ring: 25 },
+    reloj: { x: 69.5, y: 33, size: 43, ring: 25 },
     castillo: { x: 90, y: 33, size: 34, ring: 14 },
-    observatorio: { x: 61, y: 60, size: 25, ring: 12 },
+    observatorio: { x: 58.5, y: 59, size: 25, ring: 12 },
     casa: NONE,
   },
   tall: {
-    catedral: { x: 27, y: 88, size: 48, ring: 21 },
+    catedral: { x: 27, y: 81, size: 48, ring: 21 },
     mansion: { x: 24, y: 33, size: 36, ring: 17 },
     reloj: { x: 73, y: 42, size: 46, ring: 24 },
-    castillo: { x: 80, y: 87, size: 35, ring: 15 },
-    observatorio: { x: 53, y: 62, size: 26, ring: 11 },
+    castillo: { x: 79, y: 80, size: 35, ring: 15 },
+    observatorio: { x: 53, y: 59, size: 26, ring: 11 },
     casa: NONE,
   },
 }
