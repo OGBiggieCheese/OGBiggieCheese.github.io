@@ -1,6 +1,5 @@
-/** Vuelta al menú: la capa de Megumin barre la pantalla. */
+/** La tela de la capa de Megumin, fondo del contacto. */
 import { rng, type G } from '../scene/brush'
-import { animate, nextFrame, wait } from './wipeKit'
 
 const CLOTH = ['#14163a', '#1b1e4c', '#23285f', '#191b44']
 
@@ -80,14 +79,4 @@ export function drawCape(g: G, W: number, H: number, head: number, tail: number,
     g.setLineDash([])
   }
   g.restore()
-}
-
-export async function capeWipe(g: G, W: number, H: number, swap: () => void) {
-  // Entra con impulso y se frena apenas tapando todo; después el resto de la tela sigue de largo.
-  await animate(520, (t) => drawCape(g, W, H, -0.25 + 1.5 * (1 - (1 - t) ** 1.7), -0.35, t * 0.52))
-  swap()
-  await wait(60)
-  await nextFrame()
-  await animate(620, (t) => drawCape(g, W, H, 1.3, -0.3 + 1.55 * t ** 1.6, 0.52 + t * 0.62))
-  g.clearRect(0, 0, W, H)
 }

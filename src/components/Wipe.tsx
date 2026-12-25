@@ -1,14 +1,14 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react'
 import { clamp, dab, noise, pick, rng, type G } from '../scene/brush'
-import { capeWipe } from './capeWipe'
+import { cloudWipe } from './cloudWipe'
 import { shatterWipe } from './shatterWipe'
 import { unfoldWipe } from './unfoldWipe'
 import { animate, nextFrame, wait, type Point } from './wipeKit'
 
 /** Cada pantalla entra a su manera. `unfold`: el plano doblado que se abre (Perfil). `ink`: tinta negra desde el clic (Habilidades).
  *  `shatter`: grietas de luz que bajan hasta el pie del árbol (Proyectos). `paint`: brochazos blancos y un anillo (Trayectoria).
- *  `cape`: la capa de Megumin, para volver al menú. */
-export type WipeStyle = 'unfold' | 'ink' | 'shatter' | 'paint' | 'cape'
+ *  `clouds`: las nubes de la portada, para volver al menú. */
+export type WipeStyle = 'unfold' | 'ink' | 'shatter' | 'paint' | 'clouds'
 
 export type WipeHandle = {
   /** Tapa la pantalla desde `origin`, llama a `swap` cuando no se ve nada y vuelve a abrir. */
@@ -109,14 +109,14 @@ export const Wipe = forwardRef<WipeHandle>(function Wipe(_, ref) {
     el.style.visibility = 'visible'
 
     const from = origin ?? { x: W / 2, y: H / 2 }
-    if (style === 'cape') await capeWipe(g, W, H, swap)
+    if (style === 'clouds') await cloudWipe(g, W, H, swap)
     else if (style === 'paint') await paintWipe(g, W, H, swap)
     else await { ink: inkWipe, shatter: shatterWipe, unfold: unfoldWipe }[style](g, W, H, from, swap)
     el.style.visibility = 'hidden'
   }
 
   useImperativeHandle(ref, () => ({
-    run: (origin, swap, style = 'cape') => {
+    run: (origin, swap, style = 'clouds') => {
       queue.current = queue.current.then(() => play(origin, swap, style))
     },
   }))

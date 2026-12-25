@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { email, links } from '../data/portfolio'
 import { TICK } from '../scene/brush'
-import { drawCape } from './capeWipe'
+import { drawCape } from './cape'
 import { Icon } from './Icon'
 
 /** Por dónde cae el borde de la capa, en anchos de pantalla. */

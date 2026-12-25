@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Scene, type View as Camera } from './scene/Scene'
 import { building, buildingIds } from './scene/buildings'
+import { prepareBank } from './scene/bank'
 import { TitleScreen } from './components/TitleScreen'
 import { MenuScreen } from './components/MenuScreen'
 import { Figure } from './components/Figure'
@@ -17,7 +18,7 @@ import { listen, sound } from './sound'
 import { Wipe, type WipeHandle, type WipeStyle } from './components/Wipe'
 
 type View = Camera | PageId
-/** Cada sección entra a su manera; al menú se vuelve con la capa. */
+/** Cada sección entra a su manera; al menú se vuelve con las nubes. */
 const entrance: Partial<Record<View, WipeStyle>> = { perfil: 'unfold', trayectoria: 'paint', habilidades: 'ink', proyectos: 'shatter' }
 const readView = (): View => {
   // Puede venir con algo para abrir: #proyectos/cattus
@@ -93,6 +94,10 @@ export default function App() {
     const name = `${profile.firstName} ${profile.lastName}`
     document.title = here ? `${here} | ${name}` : `${name} | ${profile.role}`
   }, [view])
+
+  useEffect(() => {
+    if (!sceneNeeded) return prepareBank()
+  }, [sceneNeeded])
 
   // Con el menú quieto se van dibujando los edificios del Perfil, de a uno, para entrar sin espera.
   useEffect(() => {

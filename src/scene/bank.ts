@@ -70,3 +70,38 @@ export function paintBank(g: G, W: number, H: number): (() => void)[] {
   }
   return [ground, ...Array.from({ length: PARTS }, (_, i) => layer(i))]
 }
+
+let shared: HTMLCanvasElement | undefined
+/** La escena avisa cuándo sus nubes están listas (o cuándo las borra para repintarlas). */
+export const shareBank = (c?: HTMLCanvasElement) => (shared = c)
+
+function ownBank(W: number, H: number) {
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = Math.round(H * BANK)
+  return { c, jobs: paintBank(c.getContext('2d')!, W, H) }
+}
+
+/** Las nubes ya pintadas, para la vuelta al menú. */
+export function bankArt(W: number, H: number) {
+  if (!shared) {
+    const { c, jobs } = ownBank(W, H)
+    jobs.forEach((job) => job())
+    shared = c
+  }
+  return shared
+}
+
+/** Entrando directo a una sección no hay escena: se pintan de a poco, con la página ya quieta. */
+export function prepareBank() {
+  let id = 0
+  const { c, jobs } = ownBank(innerWidth, innerHeight)
+  const next = () => {
+    if (shared) return
+    jobs.shift()!()
+    if (jobs.length) id = window.setTimeout(next, 120)
+    else shared = c
+  }
+  id = window.setTimeout(next, 2500)
+  return () => clearTimeout(id)
+}

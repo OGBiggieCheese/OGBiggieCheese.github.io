@@ -6,7 +6,7 @@ import { paintSouthSky } from './southSky'
 import { paintGarden, paintNear, paintSkyline } from './garden'
 import { Live } from './live'
 import { Flock } from './birds'
-import { BANK, paintBank } from './bank'
+import { BANK, paintBank, shareBank } from './bank'
 import { Castle, goldAt, paintGilt } from './castle'
 
 export type View = 'title' | 'menu'
@@ -177,7 +177,8 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
         g.filter = 'none'
       })
       place('bank', H * 1.02)
-      jobs.push(...paintBank(setup(canvas('bank'), W, H * BANK, 1), W, H))
+      shareBank()
+      jobs.push(...paintBank(setup(canvas('bank'), W, H * BANK, 1), W, H), () => shareBank(canvas('bank')))
       place('figure', T * DEPTH.figure.f)
       place('menu', T)
 
@@ -208,20 +209,35 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
     let mouse = 0
     let raf = 0
 
+    let slept = false
+    const flush = () => {
+      if (!jobs.length) return
+      jobs.splice(0).forEach((job) => job())
+      measure()
+    }
+
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       // Tapada por otra página: no gasta nada.
-      if (asleep.current) return
+      if (asleep.current) {
+        slept = true
+        return
+      }
+      if (slept) {
+        slept = false
+        // Desde una sección se vuelve directo: el viaje de la cámara ya lo hicieron las nubes.
+        if (goal !== target.current) {
+          cam = goal = target.current
+          flush()
+        }
+      }
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       if (goal !== target.current) {
         goal = target.current
         from = cam
         // Por si alguien baja antes de que termine de pintarse.
-        if (jobs.length) {
-          jobs.splice(0).forEach((job) => job())
-          measure()
-        }
+        flush()
         start = performance.now()
       }
       if (cam !== goal) {
@@ -280,6 +296,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       clearTimeout(idle)
       observer.disconnect()
       removeEventListener('pointermove', onMove)
+      shareBank()
     }
   }, [])
 
