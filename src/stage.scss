@@ -43,6 +43,8 @@
   animation: grow 1.7s .35s cubic-bezier(.3, .5, .3, 1) backwards;
 }
 @keyframes grow { from { --grow: 0%; } }
+/* Mismo momento que SETTLED en ProjectsPage. */
+.vault-air { animation: appear 1.6s 2.6s backwards; }
 .vault-figure {
   position: absolute;
   height: calc(var(--n) * 12);

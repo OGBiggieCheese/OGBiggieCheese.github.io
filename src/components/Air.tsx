@@ -4,11 +4,10 @@ import type { SectionId } from '../data/portfolio'
 
 type Mote = { x: number; y: number; z: number; s: number; a: number; spin: number; color: string }
 
-/** Qué vuela en cada sección, y solo si sale de algo que está dibujado ahí: los trazos de la bóveda y los pétalos de la flor.
+/** Qué vuela en cada sección, y solo si sale de algo que está dibujado ahí: los pétalos de la flor.
  *  `vx, vy`: deriva, en altos de pantalla por segundo. */
-const KINDS: Partial<Record<SectionId, { n: number; vx: number; vy: number; size: number; shape: 'dash' | 'petal'; colors: string[] }>> = {
-  proyectos: { n: 26, vx: 0.022, vy: 0, size: 9, shape: 'dash', colors: ['#3f50c0', '#5b6fdc', '#c8a04a'] },
-  trayectoria: { n: 26, vx: -0.03, vy: 0.028, size: 13, shape: 'petal', colors: ['#3346b4', '#5b6fdc', '#8d9cf0'] },
+const KINDS: Partial<Record<SectionId, { n: number; vx: number; vy: number; size: number; colors: string[] }>> = {
+  trayectoria: { n: 26, vx: -0.03, vy: 0.028, size: 13, colors: ['#3346b4', '#5b6fdc', '#8d9cf0'] },
 }
 
 /**
@@ -21,7 +20,7 @@ export function Air({ kind }: { kind: SectionId }) {
     const c = ref.current!
     const page = c.parentElement!
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const k = KINDS[kind] ?? { n: 0, vx: 0, vy: 0, size: 0, shape: 'dash' as const, colors: ['#fff'] }
+    const k = KINDS[kind] ?? { n: 0, vx: 0, vy: 0, size: 0, colors: ['#fff'] }
     const g = c.getContext('2d')!
     const r = rng(17)
     let W = 0, H = 0, raf = 0, last = performance.now()
@@ -66,19 +65,16 @@ export function Air({ kind }: { kind: SectionId }) {
         const d = k.size * m.s * (0.5 + m.z * 0.7) * Math.max(0.75, H / 1000)
         g.save()
         g.translate(x, y)
-        g.globalAlpha = (k.shape === 'petal' ? 0.75 : 0.6) * m.z * (0.75 + 0.25 * Math.sin(now / 900 + m.s * 40))
+        g.globalAlpha = 0.75 * m.z * (0.75 + 0.25 * Math.sin(now / 900 + m.s * 40))
         g.fillStyle = m.color
-        if (k.shape === 'dash') g.fillRect(-d, -d * 0.09, d * 2, d * 0.18)
-        else {
-          g.rotate(m.a)
-          // Pétalo que gira en el aire: se afina al ponerse de canto.
-          g.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(now / 1500 + m.s * 30)))
-          g.beginPath()
-          g.moveTo(-d, 0)
-          g.quadraticCurveTo(-d * 0.1, -d * 0.62, d, 0)
-          g.quadraticCurveTo(-d * 0.1, d * 0.62, -d, 0)
-          g.fill()
-        }
+        g.rotate(m.a)
+        // Pétalo que gira en el aire: se afina al ponerse de canto.
+        g.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(now / 1500 + m.s * 30)))
+        g.beginPath()
+        g.moveTo(-d, 0)
+        g.quadraticCurveTo(-d * 0.1, -d * 0.62, d, 0)
+        g.quadraticCurveTo(-d * 0.1, d * 0.62, -d, 0)
+        g.fill()
         g.restore()
       }
     }

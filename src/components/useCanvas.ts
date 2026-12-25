@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import type { G } from '../scene/brush'
+import { TICK, type G } from '../scene/brush'
 
 /** Pinta los lienzos de una pantalla y los rehace si cambia de tamaño. `u`: la unidad --n en píxeles. */
 export function usePainter(root: RefObject<HTMLElement | null>, paint: (w: number, h: number, u: number) => void, key: unknown) {
@@ -38,4 +38,27 @@ export function fit(canvas: HTMLCanvasElement, w: number, h: number, max = 1.25)
   const g = canvas.getContext('2d')!
   g.scale(dpr, dpr)
   return g
+}
+
+export type Live = (g: G, dt: number, time: number) => void
+
+/** Redibuja un lienzo vivo en cada cuadro, desde `wait` ms después de entrar. Sin animaciones, lo pinta una sola vez. */
+export function useLive(canvas: RefObject<HTMLCanvasElement | null>, live: RefObject<Live | null>, wait = 0) {
+  useEffect(() => {
+    const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0
+    let last = performance.now()
+    const from = last + (quiet ? 0 : wait)
+    const frame = (now: number) => {
+      if (!quiet) raf = requestAnimationFrame(frame)
+      if (!quiet && (now < from || now - last < TICK)) return
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000))
+      last = now
+      // Al salir puede llegar un último cuadro con el lienzo ya quitado.
+      const g = canvas.current?.getContext('2d')
+      if (g) live.current?.(g, dt, now / 1000)
+    }
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
+  }, [canvas, live, wait])
 }

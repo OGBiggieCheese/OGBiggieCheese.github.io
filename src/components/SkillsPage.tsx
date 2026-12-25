@@ -1,14 +1,14 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { skills, usedIn } from '../data/habilidades'
-import { clamp, dab, rng, TICK } from '../scene/brush'
+import { clamp, dab, rng } from '../scene/brush'
 import { paintDial, plateArt } from '../scene/dial'
-import { DialSky, paintWheel, WHEEL } from '../scene/dialSky'
+import { dialSky, paintWheel, WHEEL } from '../scene/dialSky'
 import { Air } from './Air'
 import { Icon } from './Icon'
 import { Shade } from './Shade'
 import { SidePanel } from './SidePanel'
 import { TopBar, type PageProps } from './TopBar'
-import { fit, usePainter } from './useCanvas'
+import { fit, useLive, usePainter, type Live } from './useCanvas'
 import { useTall } from './useTall'
 
 const ARC = 7
@@ -86,7 +86,7 @@ export function SkillsPage(props: PageProps) {
   const front = useRef<HTMLCanvasElement>(null)
   const wheel = useRef<HTMLCanvasElement>(null)
   const sky = useRef<HTMLCanvasElement>(null)
-  const wind = useRef<DialSky>(null)
+  const wind = useRef<Live>(null)
 
   usePainter(root, (w, h, u) => {
     const H = tall ? Math.max(h, LENGTH * u + 62) : h
@@ -98,26 +98,10 @@ export function SkillsPage(props: PageProps) {
     const S = Math.round(spec.R * WHEEL * 2)
     paintWheel(fit(wheel.current!, S, S, 1), S)
     fit(sky.current!, W, H, 1)
-    wind.current = new DialSky(spec)
+    wind.current = dialSky(spec)
   }, tall)
 
-  // El viento y las estrellas.
-  useEffect(() => {
-    const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let raf = 0
-    let last = performance.now()
-    const frame = (now: number) => {
-      if (!quiet) raf = requestAnimationFrame(frame)
-      if (now - last < TICK && !quiet) return
-      const dt = Math.min(0.05, (now - last) / 1000)
-      last = now
-      // Al salir puede llegar un último cuadro con el lienzo ya quitado.
-      const g = sky.current?.getContext('2d')
-      if (g) wind.current?.draw(g, dt, now / 1000)
-    }
-    raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
-  }, [])
+  useLive(sky, wind)
 
   const go = (i: number) => {
     setOpen(i)

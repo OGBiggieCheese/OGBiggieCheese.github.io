@@ -5,8 +5,9 @@ import { nextFrame } from './wipeKit'
 
 const W = 370, H = 360
 
-/** Megumin en silueta, con la capa al viento: usa la mitad de abajo del video, que es su transparencia (ver Figure.tsx). */
-export function Shade({ className, style }: { className: string; style: CSSProperties }) {
+/** Megumin con la capa al viento: arriba el video trae el color y abajo la transparencia (ver Figure.tsx). Sin `color`, en silueta.
+ *  `wait`: ms que espera antes de moverse. */
+export function Shade({ className, style, color = false, wait = 0 }: { className: string; style?: CSSProperties; color?: boolean; wait?: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const g = ref.current!.getContext('2d', { willReadFrequently: true })!
@@ -29,26 +30,32 @@ export function Shade({ className, style }: { className: string; style: CSSPrope
         shown = video.currentTime
         const half = video.videoHeight / 2
         g.globalCompositeOperation = 'copy'
-        g.drawImage(video, 0, half, video.videoWidth, half, 0, 0, W, H)
-        const frame = g.getImageData(0, 0, W, H)
+        const read = (from: number) => {
+          g.drawImage(video, 0, from, video.videoWidth, half, 0, 0, W, H)
+          return g.getImageData(0, 0, W, H)
+        }
+        const tint = color ? read(0).data : null
+        const frame = read(half)
         const px = frame.data
         // El gris pasa a ser la transparencia.
         for (let i = 0; i < px.length; i += 4) {
           px[i + 3] = Math.max(0, (px[i + 1] - 4) * 1.03)
-          px[i] = px[i + 1] = px[i + 2] = 0
+          // El color viene multiplicado por la transparencia: se lo devuelve a su valor.
+          for (let k = 0; k < 3; k++) px[i + k] = tint && px[i + 3] ? (tint[i + k] * 255) / px[i + 3] : 0
         }
         g.putImageData(frame, 0, 0)
         moving = true
       }
     }
     // Si el navegador no deja reproducir, queda la imagen fija.
-    run().catch(() => {})
+    const timer = setTimeout(() => void run().catch(() => {}), wait)
     return () => {
       live = false
+      clearTimeout(timer)
       video.pause()
       video.removeAttribute('src')
       video.load()
     }
-  }, [])
+  }, [color, wait])
   return <canvas className={className} style={style} ref={ref} width={W} height={H} data-parallax="" aria-hidden="true" />
 }

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import still from '../assets/megumin.webp'
 import { projects, type Project } from '../data/proyectos'
+import { hallSky } from '../scene/hallSky'
 import { paintHall, paintTree } from '../scene/vault'
 import { Air } from './Air'
 import { Relic } from './Relic'
+import { Shade } from './Shade'
 import { SidePanel } from './SidePanel'
 import { TopBar, type PageProps } from './TopBar'
-import { fit, usePainter } from './useCanvas'
+import { fit, useLive, usePainter, type Live } from './useCanvas'
 import { useTall } from './useTall'
 
 /** Centro y tamaño de cada panel, en unidades --n. x desde el centro; y desde arriba (0 a 100 en horizontal). */
@@ -34,6 +35,8 @@ const TALL: Spot[] = [
 /** Dónde nace el árbol, y largo total del recorrido en vertical. */
 const ROOT = { wide: 88, tall: 330 }
 const LENGTH = 352
+/** Cuándo terminó la entrada, en ms. */
+const SETTLED = 2600
 
 /** Siluetas irregulares, en fracciones del panel. */
 const CUTS = [
@@ -92,6 +95,8 @@ export function ProjectsPage(props: PageProps) {
   const root = useRef<HTMLDivElement>(null)
   const view = useRef<HTMLDivElement>(null)
   const hall = useRef<HTMLCanvasElement>(null)
+  const sky = useRef<HTMLCanvasElement>(null)
+  const wind = useRef<Live>(null)
   const tree = useRef<HTMLCanvasElement>(null)
 
   usePainter(root, (w, h, u) => {
@@ -102,9 +107,13 @@ export function ProjectsPage(props: PageProps) {
     const cx = w / 2
     const base = { x: cx, y: top + (tall ? ROOT.tall : ROOT.wide) * u }
     paintHall(fit(hall.current!, W, H, 1), W, H, cx, base.y - u * 3, u)
+    fit(sky.current!, W, H, 1)
+    wind.current = hallSky(W, H, cx, base.y - u * 3, u)
     const tips = spots.map((s) => ({ x: cx + (s.x - Math.sign(s.x) * s.w * 0.3) * u, y: top + (s.y + s.h * 0.1) * u }))
     paintTree(fit(tree.current!, w, H), base, top + (tall ? 60 : 40) * u, tips, u)
   }, tall)
+  // El aire arranca cuando el árbol ya creció: la entrada queda sola.
+  useLive(sky, wind, SETTLED)
 
   const go = (i: number) => {
     setOpen(i)
@@ -141,8 +150,9 @@ export function ProjectsPage(props: PageProps) {
       <div className="stage-view" ref={view} onClick={(e) => !(e.target as Element).closest('button') && setOpen(-1)}>
         <div className="stage-track">
           <canvas className="stage-art far" data-parallax="" ref={hall} aria-hidden="true" />
+          <canvas className="stage-art far vault-air" data-parallax="" ref={sky} aria-hidden="true" />
           <canvas className="stage-art vault-tree" ref={tree} aria-hidden="true" />
-          <img className="vault-figure" data-parallax="" src={still} alt="" />
+          <Shade className="vault-figure" color wait={SETTLED} />
           <ul>
             {projects.map((item, i) => {
               const s = spots[i]

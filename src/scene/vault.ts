@@ -1,7 +1,8 @@
 /** Fondo de Proyectos: un salón a oscuras con el piso iluminado, y el árbol de luz. */
 import { glyphs } from './cityMap'
 import { clamp, dab, lerp, line, noise, pick, rng, type G, type Pt } from './brush'
-import { current, halo, stroke } from './oil'
+import { halo, stroke } from './oil'
+import { hallStars, hallWind } from './hallSky'
 import { spire } from './silver'
 
 export function paintHall(g: G, W: number, H: number, cx: number, floor: number, u: number) {
@@ -14,14 +15,8 @@ export function paintHall(g: G, W: number, H: number, cx: number, floor: number,
   glow.addColorStop(1, 'rgba(8,8,20,0)')
   g.fillStyle = glow
   g.fillRect(0, 0, W, H)
-  // El aire del salón gira alrededor de la copa, y a los costados se enrosca en remolinos.
   const crown = floor - u * 46
-  const eyes = [{ x: cx, y: crown, r: u * 34, dir: 1 as const }]
-  for (let y = crown - u * 8, side = 1; y > -u * 20; y -= u * 44, side = -side) {
-    eyes.push({ x: cx - side * u * 66, y, r: u * 20, dir: 1 }, { x: cx + side * u * 72, y: y + u * 22, r: u * 17, dir: 1 })
-    if (y < crown - u * 30) eyes.push({ x: cx + side * u * 24, y, r: u * 20, dir: 1 })
-  }
-  const air = current((x, y) => (noise(x / (u * 30), y / (u * 22)) - 0.5) * 1.6, eyes)
+  const air = hallWind(cx, floor, u)
   const n = clamp((W * H) / 420, 700, 5200)
   for (let i = 0; i < n; i++) {
     const x = r() * W, y = r() * H
@@ -31,11 +26,9 @@ export function paintHall(g: G, W: number, H: number, cx: number, floor: number,
   }
   // Faroles de luz en el fondo.
   const stars: { x: number; y: number }[] = []
-  for (const [dx, dy, s] of [[-41, -36, 5], [40, -44, 6], [-84, -4, 4.5], [88, 6, 5], [-20, -48, 3.4], [63, -14, 3.6]]) {
-    for (let y = crown + dy * u; y > -u * 10; y -= u * 96) {
-      halo(g, r, cx + dx * u, y, u * s, ['#f6e3a6', '#e9c06a', '#fff4d2'], ['#5468d8', '#7f92f0', '#c9a65a'], 0.6)
-      stars.push({ x: cx + dx * u, y })
-    }
+  for (const { x, y, s } of hallStars(cx, floor, u)) {
+    halo(g, r, x, y, s, ['#f6e3a6', '#e9c06a', '#fff4d2'], ['#5468d8', '#7f92f0', '#c9a65a'], 0.6)
+    stars.push({ x, y })
   }
 
   // Arcos ojivales del salón, apenas marcados.

@@ -1,6 +1,7 @@
 /** Lo que se mueve en Habilidades: la rueda del día y la noche, el viento pintado y las estrellas. */
 import { clamp, lerp, noise, rng, type G } from './brush'
 import { current, halo, stroke, type Field } from './oil'
+import { Stars, Wind } from './wind'
 
 export type Dial = { W: number; H: number; cx: number; cy: number; R: number; u: number; tall: boolean }
 /** Radio de la rueda, en radios del reloj. */
@@ -65,82 +66,27 @@ export function paintWheel(g: G, S: number) {
   g.fillRect(0, 0, S, S)
 }
 
-type Gust = { pts: { x: number; y: number }[]; age: number; life: number; v: number; w: number; color: string }
-
-/** Pinceladas que avanzan con el viento y estrellas que giran despacio. */
-export class DialSky {
-  private gusts: Gust[] = []
-  private stars: { x: number; y: number; s: number; art: HTMLCanvasElement; dir: number }[] = []
-  private wind: Field
-  private r = rng(90)
-  private d: Dial
-
-  constructor(d: Dial) {
-    this.d = d
-    this.wind = dialWind(d)
-    this.stars = dialStars(d.tall).map(([dx, dy, s], i) => {
-      const art = document.createElement('canvas')
-      const size = Math.ceil(s * d.u * 2.8)
-      art.width = art.height = size
-      halo(art.getContext('2d')!, rng(20 + i), size / 2, size / 2, s * d.u, ['#f6e3a6', '#e9c06a', '#fff4d2'], ['#4a68d8', '#7f98f0', '#c9a65a'], 0.75)
-      return { x: d.cx + dx * d.u, y: d.cy + dy * d.u, s: size, art, dir: i % 2 ? 1 : -1 }
-    })
-    const n = Math.min(300, Math.round((d.W * d.H) / (d.u * d.u * 60)))
-    this.gusts = Array.from({ length: n }, () => this.born(this.r()))
-  }
-
-  /** Nace en cualquier lugar del cielo, nunca sobre el reloj. */
-  private born(head = 0): Gust {
-    const { W, H, cx, cy, R, u, tall } = this.d
-    const r = this.r
-    const spot = () => ({ x: r() * W, y: r() * (tall ? H : cy + u * 4) })
-    let p = spot()
-    while (Math.hypot(p.x - cx, p.y - cy) < R * 1.02) p = spot()
-    const { x, y } = p
-    const k = noise(x / (u * 15), y / (u * 10) + 2)
-    const tones = k > 0.55 ? ['#5f82f2', '#8fa9ff', '#3c5ed0'] : ['#2f4cb8', '#3c5ed0', '#263d9c']
-    const life = 3.5 + r() * 4
-    return { pts: [{ x, y }], age: head * life, life, v: u * (2.6 + r() * 3.6), w: u * (0.22 + r() * 0.3), color: tones[Math.floor(r() * 3)] }
-  }
-
-  draw(g: G, dt: number, time: number) {
-    const { W, H, cx, cy, R, u } = this.d
+/** El cielo vivo de Habilidades. Nunca pasa sobre el reloj. */
+export function dialSky(d: Dial) {
+  const { W, H, cx, cy, R, u, tall } = d
+  const inside = (p: { x: number; y: number }, k: number) => Math.hypot(p.x - cx, p.y - cy) < R * k
+  const wind = new Wind({
+    n: Math.min(300, Math.round((W * H) / (u * u * 60))),
+    u,
+    field: dialWind(d),
+    spot: (r) => {
+      const spot = () => ({ x: r() * W, y: r() * (tall ? H : cy + u * 4) })
+      let p = spot()
+      while (inside(p, 1.02)) p = spot()
+      return p
+    },
+    out: (p) => inside(p, 1.005),
+    tones: (p) => (noise(p.x / (u * 15), p.y / (u * 10) + 2) > 0.55 ? ['#5f82f2', '#8fa9ff', '#3c5ed0'] : ['#2f4cb8', '#3c5ed0', '#263d9c']),
+  })
+  const stars = new Stars(dialStars(tall).map(([dx, dy, s]) => ({ x: cx + dx * u, y: cy + dy * u, s: s * u })), ['#4a68d8', '#7f98f0', '#c9a65a'])
+  return (g: G, dt: number, time: number) => {
     g.clearRect(0, 0, W, H)
-    g.lineCap = g.lineJoin = 'round'
-    this.gusts.forEach((s, i) => {
-      s.age += dt
-      const tip = s.pts[s.pts.length - 1]
-      const a = this.wind(tip.x, tip.y)
-      const next = { x: tip.x + Math.cos(a) * s.v * dt, y: tip.y + Math.sin(a) * s.v * dt }
-      // La punta avanza en cada cuadro; el resto del trazo guarda por dónde pasó.
-      const prev = s.pts[s.pts.length - 2]
-      if (prev && Math.hypot(tip.x - prev.x, tip.y - prev.y) < u * 0.8) s.pts[s.pts.length - 1] = next
-      else s.pts.push(next)
-      if (s.pts.length > 13) s.pts.shift()
-      if (s.age > s.life || Math.hypot(next.x - cx, next.y - cy) < R * 1.005) return void (this.gusts[i] = this.born())
-      g.globalAlpha = 0.6 * Math.min(1, s.age / 0.9, (s.life - s.age) / 0.9)
-      g.strokeStyle = s.color
-      g.lineWidth = s.w
-      g.beginPath()
-      for (const p of s.pts) g.lineTo(p.x, p.y)
-      g.stroke()
-      // Segunda cerda, al lado y más corta.
-      const ox = -Math.sin(a) * s.w * 1.3, oy = Math.cos(a) * s.w * 1.3
-      g.globalAlpha *= 0.6
-      g.beginPath()
-      for (let k = 2; k < s.pts.length - 1; k++) g.lineTo(s.pts[k].x + ox, s.pts[k].y + oy)
-      g.stroke()
-    })
-    this.stars.forEach((s, i) => {
-      g.save()
-      g.translate(s.x, s.y)
-      g.rotate(time * 0.13 * s.dir + i)
-      const breath = 1 + Math.sin(time * 0.9 + i * 2.1) * 0.06
-      g.scale(breath, breath)
-      g.globalAlpha = 1
-      g.drawImage(s.art, -s.s / 2, -s.s / 2)
-      g.restore()
-    })
-    g.globalAlpha = 1
+    wind.draw(g, dt)
+    stars.draw(g, time)
   }
 }
