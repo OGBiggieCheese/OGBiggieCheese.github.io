@@ -52,7 +52,7 @@ Las portadas en gris recuperan el color al señalarlas o abrirlas. Los proyectos
 
 - **Aire** (`src/components/Air.tsx`): solo donde sale de algo dibujado ahí: los trazos de la bóveda en Proyectos y los pétalos de la flor en Trayectoria. Publica `--mx` y `--my` para el paralaje de las figuras.
 - **Sonido** (`src/sound.ts`): caja de música y efectos hechos con Web Audio, sin archivos. Arranca apagado y recuerda la elección.
-- **La carta** (`src/components/Letter.tsx`): el contacto y el cierre del recorrido. Cualquier enlace `mailto:` la abre; también está en la barra y en el panel de «Hoy».
+- **El contacto** (`src/components/Contact.tsx`): va escrito sobre la capa de Megumin, con el correo como protagonista. Sin tarjeta, íconos ni botones. Cualquier enlace `mailto:` lo abre; también está en la barra y en el panel de «Hoy».
 - **Saltos exactos:** `#proyectos/<id>` abre ese proyecto. Lo usan «Lo usé en» (Habilidades) y Cattus Manga (Trayectoria).
 - **Todo el texto va en serif**, también rótulos y botones. El cursor es una punta de aguja dorada (`src/extras.scss`).
 - **Al publicar:** poner la dirección en `VITE_SITE_URL` (`.env`) para que se vea `public/og.jpg` al compartir.

@@ -9,7 +9,7 @@ import { ProjectsPage } from './components/ProjectsPage'
 import { SkillsPage } from './components/SkillsPage'
 import { TrailPage } from './components/TrailPage'
 import { isPage, type PageId } from './components/TopBar'
-import { Letter } from './components/Letter'
+import { Contact } from './components/Contact'
 import { SoundButton } from './components/SoundButton'
 import { profile, sections } from './data/portfolio'
 import { listen, sound } from './sound'
@@ -73,14 +73,14 @@ export default function App() {
 
   useEffect(listen, [])
 
-  // Cualquier enlace al correo abre la carta; adentro de ella, abre el programa de correo.
-  const [letter, setLetter] = useState(false)
+  // Cualquier enlace al correo abre el contacto; adentro de él, abre el programa de correo.
+  const [contact, setContact] = useState(false)
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element).closest('a[href^="mailto:"]')
       if (!a || a.closest('dialog')) return
       e.preventDefault()
-      setLetter(true)
+      setContact(true)
     }
     addEventListener('click', onClick)
     return () => removeEventListener('click', onClick)
@@ -157,7 +157,7 @@ export default function App() {
       {view === 'proyectos' && <ProjectsPage {...exits} />}
       {view === 'trayectoria' && <TrailPage {...exits} />}
       {!page && <SoundButton className="sound" />}
-      <Letter open={letter} onClose={() => setLetter(false)} />
+      <Contact open={contact} onClose={() => setContact(false)} />
       <Wipe ref={wipe} />
     </>
   )
