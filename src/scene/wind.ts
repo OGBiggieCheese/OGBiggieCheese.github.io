@@ -2,7 +2,9 @@
 import { rng, type G, type Pt, type Rng } from './brush'
 import { halo, type Field } from './oil'
 
-type Gust = { pts: Pt[]; age: number; life: number; v: number; w: number; color: string }
+type Gust = { pts: Pt[]; age: number; life: number; v: number; w: number; color: string; /** Cuánto lleva recogiendo la cola, si ya llegó al borde. */ end?: number }
+/** Puntos que guarda cada pincelada. */
+const LONG = 13
 type Spec = {
   n: number
   u: number
@@ -15,6 +17,8 @@ type Spec = {
   /** Cuánto crece y se apura según el lugar: para el piso en perspectiva. */
   near?: (p: Pt) => number
   alpha?: number
+  /** Segundos que vive, como mínimo. */
+  life?: number
 }
 
 export class Wind {
@@ -30,7 +34,7 @@ export class Wind {
   private born(head = 0): Gust {
     const { r, s } = this
     const p = s.spot(r), tones = s.tones(p)
-    const life = 3.5 + r() * 4
+    const life = (s.life ?? 3.5) + r() * 4
     return { pts: [p], age: head * life, life, v: s.u * (2.6 + r() * 3.6), w: s.u * (0.22 + r() * 0.3), color: tones[Math.floor(r() * tones.length)] }
   }
 
@@ -41,29 +45,42 @@ export class Wind {
       s.age += dt
       const tip = s.pts[s.pts.length - 1]
       const a = field(tip.x, tip.y), k = near ? near(tip) : 1
-      const next = { x: tip.x + Math.cos(a) * s.v * k * dt, y: tip.y + Math.sin(a) * s.v * k * dt }
-      // La punta avanza en cada cuadro; el resto del trazo guarda por dónde pasó.
-      const prev = s.pts[s.pts.length - 2]
-      if (prev && Math.hypot(tip.x - prev.x, tip.y - prev.y) < u * 0.8 * k) s.pts[s.pts.length - 1] = next
-      else s.pts.push(next)
-      if (s.pts.length > 13) {
-        s.pts.shift()
+      const gap = u * 0.8 * k
+      if (s.end || out(tip)) {
+        // Llegó al borde: la punta se queda y la cola la alcanza, así nunca se corta de golpe.
+        s.end = (s.end ?? 0) + (s.v * k * dt) / gap
+        while (s.end >= 1 && s.pts.length) {
+          s.pts.shift()
+          s.end -= 1
+        }
+        s.end = Math.max(s.end, 1e-6)
+      } else {
+        const next = { x: tip.x + Math.cos(a) * s.v * k * dt, y: tip.y + Math.sin(a) * s.v * k * dt }
+        // La punta avanza en cada cuadro; el resto del trazo guarda por dónde pasó.
+        const prev = s.pts[s.pts.length - 2]
+        if (prev && Math.hypot(tip.x - prev.x, tip.y - prev.y) < gap) s.pts[s.pts.length - 1] = next
+        else s.pts.push(next)
+        if (s.pts.length > LONG) s.pts.shift()
         // Si quedó girando en el ojo de un remolino, se apaga antes de cerrar un anillo.
-        if (Math.hypot(next.x - s.pts[0].x, next.y - s.pts[0].y) < u * 6 * k) s.age = Math.max(s.age, s.life - 0.9)
+        if (s.pts.length === LONG && Math.hypot(next.x - s.pts[0].x, next.y - s.pts[0].y) < u * 4 * k) s.age = Math.max(s.age, s.life - 0.9)
       }
-      if (s.age > s.life || out(next)) return void (this.gusts[i] = this.born())
+      if (s.age > s.life || (s.end && s.pts.length < 2)) return void (this.gusts[i] = this.born())
+      // La cola se acorta de a poco y no de a un punto por vez.
+      const [p0, p1] = s.pts, last = s.pts[s.pts.length - 1], before = s.pts[s.pts.length - 2]
+      const f = s.end ?? (s.pts.length === LONG ? Math.min(1, Math.hypot(last.x - before.x, last.y - before.y) / gap) : 0)
+      const line = f && p1 ? [{ x: p0.x + (p1.x - p0.x) * f, y: p0.y + (p1.y - p0.y) * f }, ...s.pts.slice(1)] : s.pts
       const w = s.w * k
       g.globalAlpha = alpha * Math.min(1, s.age / 0.9, (s.life - s.age) / 0.9)
       g.strokeStyle = s.color
       g.lineWidth = w
       g.beginPath()
-      for (const p of s.pts) g.lineTo(p.x, p.y)
+      for (const p of line) g.lineTo(p.x, p.y)
       g.stroke()
-      // Segunda cerda, al lado y más corta.
+      // Segunda cerda, al lado.
       const ox = -Math.sin(a) * w * 1.3, oy = Math.cos(a) * w * 1.3
       g.globalAlpha *= 0.6
       g.beginPath()
-      for (let j = 2; j < s.pts.length - 1; j++) g.lineTo(s.pts[j].x + ox, s.pts[j].y + oy)
+      for (let j = 0; j < line.length - 1; j++) g.lineTo(line[j].x + ox, line[j].y + oy)
       g.stroke()
     })
     g.globalAlpha = 1

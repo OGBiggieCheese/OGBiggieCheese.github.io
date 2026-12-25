@@ -40,7 +40,9 @@ export function hallSky(W: number, H: number, cx: number, floor: number, u: numb
     u,
     field: (x, y) => Math.atan2(y - floor + u * 8, (x - cx) * 0.75),
     spot: (r) => ({ x: cx + (r() - 0.5) * Math.min(W, u * 190), y: floor + u * lerp(1, 13, r() ** 1.5) }),
-    out: (p) => p.y > floor + u * 24,
+    // Salen de la pantalla: no se apagan a mitad de camino.
+    out: (p) => p.y > H + u * 3 || p.x < -u * 3 || p.x > W + u * 3,
+    life: 40,
     tones: () => ['#f7f4ea', '#dfe5ff', '#b3c0f6'],
     near: (p) => lerp(0.5, 2, depth(p.y)),
     alpha: 0.5,
