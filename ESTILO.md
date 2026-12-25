@@ -43,10 +43,10 @@ Notas tomadas del video de referencia (https://www.youtube.com/watch?v=aD3yeBNR-
 - **Perfil: Hunter's Card.** Tarjeta y plano de la ciudad; el texto va en la esquina oscurecida. La sombra del texto no puede apagar los rótulos del plano. Cada dato aparece una sola vez y con su nombre; los enlaces son palabras subrayadas, no botones redondos.
 - **Habilidades: Detective Talents.** Un medallón por grupo y una aguja que señala uno: solo ese muestra sus tecnologías (en el celular se ven todas); el destello sale del bastón. Silueta en el centro, entrada de tinta y arco (`src/components/SkillsPage.tsx`, `src/scene/dial.ts`).
 - **Proyectos: Memory Vault.** Árbol de luz y un panel en relieve por proyecto. Entra con grietas de luz que bajan hasta el pie del árbol (`src/components/shatterWipe.ts`) (`src/components/ProjectsPage.tsx`, `src/scene/vault.ts`).
-- **Trayectoria: árbol de habilidades.** El camino nace en un brote y termina en el corazón de la flor («Hoy»), que se abre a medida que uno llega. Los años están marcados en el papel y en la línea de abajo, que sirve para saltar. Dorado solo para los primeros puestos, «Hoy» y lo elegido; un aro que late marca lo que sigue en curso (`src/components/TrailPage.tsx`, `src/scene/silver.ts`).
+- **Trayectoria: árbol de habilidades.** El camino nace en un brote y termina en el corazón de la flor («Hoy»), que se abre a medida que uno llega. Los años están marcados en el papel y en la línea de abajo, que sirve para saltar. Dorado solo para los primeros puestos, «Hoy» y lo elegido; un aro a medio trazar marca lo que sigue en curso. Los hitos son discos de papel pintado y recortado (`src/scene/cutout.ts`), sin brillo ni degradado (`src/components/TrailPage.tsx`, `src/scene/silver.ts`).
 - **Detalle.** Habilidades, Proyectos y Trayectoria comparten `src/components/SidePanel.tsx`.
 
-Las portadas en gris recuperan el color al señalarlas o abrirlas. Los proyectos sin captura llevan un emblema; para ponerles una, agregar `cover` en `src/data/proyectos.ts`.
+Las portadas en gris recuperan el color al señalarlas o abrirlas. Para sumar una portada, agregar `cover` en `src/data/proyectos.ts`.
 
 ## Lo que une a todas las pantallas
 
@@ -74,6 +74,6 @@ Las portadas en gris recuperan el color al señalarlas o abrirlas. Los proyectos
 ## Premios, objetos y bandada
 
 - **Premios** (`Awards.tsx`, `scene/stone.ts`, `scene/hall.ts`): cada podio es una losa tallada. El motivo se dibuja como mapa de alturas y la luz se calcula encima; para un premio nuevo se agrega un motivo en `stone.ts` y su entrada en `data/perfil.ts`. Se abre desde Perfil y desde los hitos premiados de Trayectoria; no es una sección del menú.
-- **Objetos de Proyectos** (`Relic.tsx`): cada panel lleva un objeto que rompe el marco y cuenta qué hace el proyecto. Tinta azul noche, yeso, dorado y sombra rayada; nada de íconos genéricos.
+- **Objetos de Proyectos** (`Relic.tsx`): cada panel lleva un objeto que rompe el marco y cuenta qué hace el proyecto. Se pintan al óleo en `herramientas/reliquias.ts` (abrir `/herramientas/reliquias.html` con `npm run dev`) y se guardan en `src/assets/reliquias`. Nada de íconos con contorno grueso ni objetos de catálogo; no flotan en bucle.
 - **Bandada del menú** (`scene/birds.ts`): cruza en fila detrás del rosetón, descansa y vuelve. Plateada, porque en negro se pierde contra el azul.
 - **Piso y horizonte del menú**: vetas de tinta que se afinan en las puntas y rosa cálido solo cerca del horizonte.

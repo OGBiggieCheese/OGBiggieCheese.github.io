@@ -1,4 +1,5 @@
 /** Ilustraciones de las tarjetas del menú: una miniatura de cada página. */
+import { paintCutout } from './cutout'
 import type { SectionId } from '../data/portfolio'
 import { clamp, dab, lerp, pick, rng, strokeSpiral, type G, type Pt } from './brush'
 import { building, SPRITE, type BuildingId } from './buildings'
@@ -167,29 +168,25 @@ function trail(g: G, { W, H, cx, S }: Box) {
   c.width = c.height = size * 2
   paintBloom(c.getContext('2d')!, size * 2)
   g.drawImage(c, cx + S * 0.12 - size / 2, H * 0.4 - size / 2, size, size)
-  // El camino, con un rombo por hito.
+  // El camino, con un disco por hito.
   const path = Array.from({ length: 31 }, (_, i) => {
     const t = i / 30
     return { x: cx + S * lerp(-0.56, 0.52, t), y: H * (lerp(0.74, 0.14, t) + Math.sin(t * 8) * 0.07) }
   })
-  for (const [color, w] of [['#1d2a55', S * 0.034], ['#7df0e4', S * 0.013]] as const) {
+  for (const [color, w] of [['#2b3a63', S * 0.034], ['#e9ebe8', S * 0.012]] as const) {
     g.strokeStyle = color
     g.lineWidth = w
     g.beginPath()
     path.forEach((p) => g.lineTo(p.x, p.y))
     g.stroke()
   }
-  for (const i of [3, 10, 17, 24, 30]) {
-    const s = S * (i === 17 ? 0.075 : 0.05)
-    for (const [k, color] of [[1, '#16224c'], [0.66, i === 17 ? '#c9fff8' : '#46d3c6']] as const) {
-      g.fillStyle = color
-      g.beginPath()
-      g.moveTo(path[i].x, path[i].y - s * k)
-      g.lineTo(path[i].x + s * k, path[i].y)
-      g.lineTo(path[i].x, path[i].y + s * k)
-      g.lineTo(path[i].x - s * k, path[i].y)
-      g.fill()
-    }
+  // Los mismos discos de papel que en la página.
+  for (const [i, kind] of [[3, 'small'], [10, 'big'], [17, 'prize'], [24, 'small'], [30, 'big']] as const) {
+    const d = Math.round(S * (kind === 'small' ? 0.13 : 0.18))
+    const disc = document.createElement('canvas')
+    disc.width = disc.height = d * 3
+    paintCutout(disc.getContext('2d')!, d * 3, kind, i)
+    g.drawImage(disc, path[i].x - d / 2, path[i].y - d / 2, d, d)
   }
 }
 

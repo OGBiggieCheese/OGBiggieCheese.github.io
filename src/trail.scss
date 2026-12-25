@@ -65,19 +65,19 @@
   overflow: visible;
   pointer-events: none;
   path { fill: none; stroke-linejoin: round; stroke-dasharray: 100; animation: trace 2s calc(.9s + var(--i) * .16s) cubic-bezier(.4, .1, .3, 1) backwards; }
-  .halo { stroke: rgb(104 100 240 / .3); stroke-width: 1.3; }
-  .core { stroke: #dcdcff; stroke-width: .42; }
-  .glint { stroke: #fff; stroke-width: .5; stroke-linecap: round; stroke-dasharray: 1.2 98.8; animation: glint 7s calc(3s + var(--i) * 1.4s) linear infinite backwards; }
+  /* Un cordón de tinta con filo claro: se lee sobre el papel y sobre la noche. */
+  .halo { stroke: #2b3a63; stroke-width: .95; }
+  .core { stroke: #e9ebe8; stroke-width: .3; }
 }
 @keyframes trace { from { stroke-dashoffset: 100; } }
-@keyframes glint { from { stroke-dashoffset: 2; opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } to { stroke-dashoffset: -98; opacity: 0; } }
 .lane {
   position: absolute;
   translate: -50% -50%;
   padding: 0 .7em;
   font-size: max(13px, calc(var(--u) * 1.8));
-  color: #f0f0ff;
-  background: #5a5fb4;
+  color: #1d2748;
+  background: #eceeec;
+  border: 1px solid #2b3a63;
   animation: appear .6s 1.9s backwards;
 }
 /* Comienzo de cada año: una línea finísima y el número. */
@@ -119,47 +119,39 @@
   .now & { --size: 14; }
   .stop:hover &, .stop:focus-visible & { scale: 1.1; }
 }
+/* Papel pintado y recortado (scene/cutout.ts). La sombra es corta y dura: está pegado, no flota. */
 .disc-face {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  color: #eceffd;
-  background: radial-gradient(circle at 40% 30%, #4a568c, #222a4c 78%);
-  border: calc(var(--n) * .42) solid #cbd0e6;
-  box-shadow: 0 0 0 1px #565f92, 0 0 calc(var(--n) * 2) rgb(110 112 245 / .5), inset 0 0 calc(var(--n) * 1.4) rgb(140 160 255 / .5);
-  transition: background .3s, box-shadow .3s, color .3s, border-color .3s;
-  .icon { width: 56%; }
-  .big & {
-    color: #161c3c;
-    background: linear-gradient(150deg, #eef1ff 8%, #93a0ea 52%, #5563c4);
-    border-width: calc(var(--n) * .3);
-  }
-  .start & { inset: 19%; background: radial-gradient(#4359b4, #1a2350); border-width: 0; box-shadow: 0 0 calc(var(--n) * 3) rgb(80 170 255 / .8); .icon { width: 68%; } }
+  color: #f1f2ec;
+  filter: drop-shadow(calc(var(--n) * .14) calc(var(--n) * .3) 0 rgb(15 20 42 / .38));
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .icon { position: relative; width: 52%; }
+  .big & { color: #1d2a50; }
+  .start & { inset: 17%; .icon { width: 62%; } }
   /* Primer puesto: lo único dorado del camino, además de «Hoy» y lo elegido. */
-  .prize & { color: #ffe6a0; border-color: #ecca78; background: radial-gradient(circle at 40% 30%, #5a4a3c, #221d33 78%); box-shadow: 0 0 calc(var(--n) * 2.4) rgb(240 200 100 / .55); .icon { width: 60%; } }
-  .now & { color: #3b2a08; background: radial-gradient(circle at 42% 32%, #fffbe9, #f6da8c 55%, #c9983a); border-color: #fff6d8; box-shadow: 0 0 0 calc(var(--n) * .9) rgb(255 240 196 / .22), 0 0 calc(var(--n) * 6) rgb(255 220 130 / .95); .icon { width: 62%; } }
-  .stop:focus-visible & { outline: 2px solid #fff; outline-offset: 3px; }
+  .prize & { color: #2f2008; .icon { width: 56%; } }
+  .now & { color: #3b2a08; .icon { width: 58%; } }
 }
-/* En curso: un aro que late. */
+/* En curso: un aro a medio trazar. */
 [data-ongoing] .orb::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: calc(var(--n) * -.7);
   border-radius: 50%;
-  border: calc(var(--n) * .3) solid #7f8dff;
-  animation: beat 3s ease-out infinite;
+  border: calc(var(--n) * .34) solid #2b3a63;
+  border-color: #2b3a63 #2b3a63 #2b3a63 transparent;
+  rotate: 14deg;
 }
-@keyframes beat { from { scale: 1; opacity: .9; } 70%, to { scale: 1.5; opacity: 0; } }
-/* Elegido: un aro dorado. Ya visto: un rombo celeste debajo. */
+/* Elegido: un aro dorado. Ya visto: un rombo blanco debajo. */
 .orb::before {
   content: '';
   position: absolute;
   inset: calc(var(--n) * -.95);
   border-radius: 50%;
   border: calc(var(--n) * .3) solid #f2d583;
-  box-shadow: 0 0 calc(var(--n) * 1.6) rgb(240 205 110 / .9), inset 0 0 calc(var(--n) * 1) rgb(240 205 110 / .7);
   opacity: 0;
   scale: 1.35;
   transition: opacity .25s, scale .45s cubic-bezier(.2, .9, .3, 1.3);
@@ -177,9 +169,8 @@
   aspect-ratio: 1;
   translate: -50%;
   rotate: 45deg;
-  background: #b9fbff;
-  border: 1px solid #2f9fb4;
-  box-shadow: 0 0 calc(var(--n) * .9) #54e4f5;
+  background: #f4f4ee;
+  border: 1px solid #1d2748;
   opacity: 0;
   transition: opacity .4s .2s;
   [data-seen] & { opacity: 1; }
@@ -208,9 +199,9 @@
   /* Franja que se desvanece a los costados, como los rótulos del juego. */
   --ink: 20 25 52;
   background: linear-gradient(90deg, transparent, rgb(var(--ink) / .92) 1.7em calc(100% - 1.7em), transparent);
-  border: solid #8087d8;
+  border: solid #8c9ac4;
   border-width: 0 0 1px;
-  border-image: linear-gradient(90deg, transparent, #8087d8 25% 75%, transparent) 1;
+  border-image: linear-gradient(90deg, transparent, #8c9ac4 25% 75%, transparent) 1;
   b { display: block; font-size: 1.17em; font-weight: 500; color: #fff; }
   .big > & { top: calc(var(--n) * 6.6); }
   .start > & { top: calc(var(--n) * 8.6); }
@@ -242,7 +233,7 @@
     border-radius: 50%;
     font: 500 max(24px, calc(var(--u) * 5.2))/1 var(--serif);
     color: #f6e58d;
-    background: radial-gradient(circle at 40% 30%, #2b4fa3, #12265c);
+    background: #22315a;
   }
   span { margin-left: calc(var(--u) * -3); padding: .15em 1.4em .15em calc(var(--u) * 4); background: linear-gradient(90deg, #12204c, #14141a 45%); }
   i { margin-left: .5em; font: 500 1.6em/1 var(--serif); color: #fff; }
@@ -311,8 +302,8 @@
   padding: .3em 1.2em;
   font-size: max(14px, calc(var(--u) * 1.95));
   white-space: nowrap;
-  border: 1px solid #d8cfae;
-  border-radius: 99px;
+  border: solid #d8cfae;
+  border-width: 0 0 1px;
   background: rgb(20 19 34 / .9);
   pointer-events: none;
   transition: opacity .3s;

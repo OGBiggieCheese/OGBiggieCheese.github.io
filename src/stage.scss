@@ -64,9 +64,7 @@
 .vault-float {
   display: block;
   height: calc(var(--n) * var(--ph));
-  animation: hover 7s calc(var(--i) * -1.7s) ease-in-out infinite alternate;
 }
-@keyframes hover { from { translate: 0 calc(var(--n) * -.45); } to { translate: 0 calc(var(--n) * .45); } }
 .slab {
   display: block;
   width: 100%;
@@ -74,7 +72,6 @@
   overflow: visible;
   transition: scale .45s cubic-bezier(.2, .9, .3, 1.3), filter .3s;
   .vault-item:hover &, .vault-item:focus-visible & { scale: 1.05; }
-  [aria-pressed='true'] & { filter: drop-shadow(0 0 calc(var(--n) * 1.1) #f2d583); }
 }
 /* En reposo las portadas son parte del relieve; el color aparece al señalarlas. */
 .slab-art { filter: grayscale(.75) sepia(.12) brightness(.94); transition: filter .4s; .vault-item:hover &, .vault-item:focus-visible &, [aria-pressed='true'] & { filter: none; } }
@@ -83,7 +80,6 @@
   filter: drop-shadow(3px 6px 3px rgb(5 6 14 / .5));
   transform-origin: 100px 58px;
   transition: transform .5s cubic-bezier(.2, .9, .3, 1.3);
-  text { font: 600 20px var(--serif); }
   .vault-item:hover &, .vault-item:focus-visible &, [aria-pressed='true'] & { transform: translateY(-5px) rotate(-2deg) scale(1.05); }
 }
 .vault-pill {

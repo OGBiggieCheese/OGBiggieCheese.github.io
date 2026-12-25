@@ -5,6 +5,7 @@ import { paintBloom, paintPaper } from '../scene/silver'
 import { Air } from './Air'
 import { Icon } from './Icon'
 import { SidePanel } from './SidePanel'
+import { Cutout } from './Cutout'
 import { TopBar, type PageProps } from './TopBar'
 import { useTall } from './useTall'
 
@@ -237,7 +238,7 @@ export function TrailPage(props: PageProps) {
           >
             {paths.map((p, i) => (
               <g key={i} style={{ ['--i' as string]: i }}>
-                {['halo', 'core', 'glint'].map((k) => (
+                {['halo', 'core'].map((k) => (
                   <path key={k} className={k} d={trace(p)} pathLength={100} />
                 ))}
               </g>
@@ -247,7 +248,7 @@ export function TrailPage(props: PageProps) {
             <span key={l.lane} className="lane" style={place(tall ? 4.7 : 4.5, l.lane)} aria-hidden="true">{l.label}</span>
           ))}
           <ol>
-            {stops.map((s) => (
+            {stops.map((s, i) => (
               <li key={s.id}>
                 <button
                   type="button"
@@ -267,7 +268,7 @@ export function TrailPage(props: PageProps) {
                         ))}
                       </svg>
                     )}
-                    <span className="disc-face"><Icon name={s.icon} /></span>
+                    <span className="disc-face"><Cutout kind={s.size} seed={i + 1} /><Icon name={s.icon} /></span>
                     {s.size === 'now' && (
                       <svg className="rays" viewBox="-50 -50 100 100">
                         <polygon points={rays(87, 0.62, 26)} fill="#e2b95c" />

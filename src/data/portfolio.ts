@@ -25,5 +25,5 @@ export const sections: { id: SectionId; label: string; hint: string; icon: IconN
   { id: 'perfil', label: 'Perfil', hint: 'Quién soy y qué hago', icon: 'perfil', color: '#4f9dff' },
   { id: 'habilidades', label: 'Habilidades', hint: 'Lenguajes y herramientas', icon: 'habilidades', color: '#ffae2e' },
   { id: 'proyectos', label: 'Proyectos', hint: 'Webs, videojuegos y más', icon: 'proyectos', color: '#a673ff' },
-  { id: 'trayectoria', label: 'Trayectoria', hint: 'Empleos, estudios y aportes', icon: 'trayectoria', color: '#35dccb' },
+  { id: 'trayectoria', label: 'Trayectoria', hint: 'Empleos, estudios y jams', icon: 'trayectoria', color: '#35dccb' },
 ]

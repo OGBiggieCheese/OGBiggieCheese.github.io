@@ -3,7 +3,7 @@ import still from '../assets/megumin.webp'
 import { projects, type Project } from '../data/proyectos'
 import { paintHall, paintTree } from '../scene/vault'
 import { Air } from './Air'
-import { relics } from './Relic'
+import { Relic } from './Relic'
 import { SidePanel } from './SidePanel'
 import { TopBar, type PageProps } from './TopBar'
 import { fit, usePainter } from './useCanvas'
@@ -50,7 +50,6 @@ function Slab({ p, spot, cut }: { p: Project; spot: Spot; cut: number[][] }) {
   const poly = (dx = 0, dy = 0, k = 1) =>
     cut.map(([x, y]) => `${((x - 0.5) * k + 0.5) * W + dx},${((y - 0.5) * k + 0.5) * H + dy}`).join(' ')
   const id = `slab-${p.id}`
-  const { art, at } = relics[p.id]
   // La portada, si hay, es una franja inclinada.
   const pane = `M${W * 0.42} ${-H * 0.1}L${W * 1.02} ${-H * 0.1} ${W * 0.88} ${H * 1.1} ${W * 0.28} ${H * 1.1}z`
   return (
@@ -81,7 +80,7 @@ function Slab({ p, spot, cut }: { p: Project; spot: Spot; cut: number[][] }) {
       </g>
       <polygon points={poly()} fill="none" stroke="url(#gilt)" strokeWidth="3" strokeLinejoin="round" />
       {/* El objeto va por afuera del recorte: rompe el marco. */}
-      <g transform={`translate(${W * at[0]} ${H * at[1]}) scale(${at[2]}) translate(-100 -58)`}><g className="relic">{art}</g></g>
+      <Relic id={p.id} w={W} h={H} />
     </svg>
   )
 }
@@ -138,8 +137,6 @@ export function ProjectsPage(props: PageProps) {
         <linearGradient id="plaster" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fbf8f0" /><stop offset=".55" stopColor="#dcd7ca" /><stop offset="1" stopColor="#a9a598" /></linearGradient>
         <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff3cf" /><stop offset=".45" stopColor="#d2a650" /><stop offset=".7" stopColor="#f6dc9a" /><stop offset="1" stopColor="#8b6728" /></linearGradient>
         <linearGradient id="sheen" x1="0" y1="0" x2="1" y2=".7"><stop offset=".3" stopColor="#fff" stopOpacity="0" /><stop offset=".42" stopColor="#fff" stopOpacity=".28" /><stop offset=".44" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#0a0e2c" stopOpacity=".4" /></linearGradient>
-        <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7d849c" /><stop offset=".16" stopColor="#fbfcff" /><stop offset=".34" stopColor="#c3c9da" /><stop offset=".62" stopColor="#5d647e" /><stop offset=".86" stopColor="#2b3150" /><stop offset="1" stopColor="#8890ab" /></linearGradient>
-        <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 1h4" stroke="#10153c" strokeWidth="1.300" /></pattern>
       </svg>
       <div className="stage-view" ref={view} onClick={(e) => !(e.target as Element).closest('button') && setOpen(-1)}>
         <div className="stage-track">
