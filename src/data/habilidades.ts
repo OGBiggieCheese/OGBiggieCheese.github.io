@@ -3,22 +3,22 @@ import { projects } from './proyectos'
 
 export type Skill = { id: string; title: string; kind: string; icon: IconName; body: string; tags: string[] }
 
-/** Las siete del arco, de izquierda a derecha, y las dos placas de abajo. */
+/** Las siete del arco, de izquierda a derecha (Lenguajes une frontend y backend), y las dos placas de abajo. */
 export const skills: Skill[] = [
   {
     id: 'interfaces', title: 'Interfaces', kind: 'Frontend', icon: 'layout',
     body: 'Lo que se ve y se toca. React y Angular son la base de mis dos stacks, MERN y MEAN.',
-    tags: ['React', 'Angular'],
-  },
-  {
-    id: 'lenguajes', title: 'Lenguajes', kind: 'Frontend y backend', icon: 'code',
-    body: 'TypeScript es el que más se repite en mis proyectos, tanto en la web como en los juegos.',
-    tags: ['TypeScript', 'JavaScript'],
+    tags: ['React', 'Next.js', 'Angular'],
   },
   {
     id: 'maquetado', title: 'Maquetado', kind: 'Frontend', icon: 'brush',
     body: 'HTML y SCSS a mano, y Vite para compilar. Este portfolio está hecho así.',
-    tags: ['HTML', 'CSS / SCSS', 'Vite'],
+    tags: ['HTML', 'CSS / SCSS', 'Tailwind', 'Vite'],
+  },
+  {
+    id: 'lenguajes', title: 'Lenguajes', kind: 'Frontend y backend', icon: 'code',
+    body: 'TypeScript es el que más se repite en mis proyectos, tanto en la web como en los juegos. Python lo uso en Kirei.',
+    tags: ['TypeScript', 'JavaScript', 'Python'],
   },
   {
     id: 'servidor', title: 'Servidor', kind: 'Backend', icon: 'server',
@@ -27,8 +27,8 @@ export const skills: Skill[] = [
   },
   {
     id: 'datos', title: 'Datos', kind: 'Backend', icon: 'database',
-    body: 'La base de datos de mis dos stacks.',
-    tags: ['MongoDB'],
+    body: 'MongoDB es la base de mis dos stacks. En mis proyectos también usé SQLite y Supabase.',
+    tags: ['MongoDB', 'SQLite', 'Supabase'],
   },
   {
     id: '3d', title: '3D en la web', kind: '3D y videojuegos', icon: 'cube',
@@ -37,8 +37,8 @@ export const skills: Skill[] = [
   },
   {
     id: 'juegos', title: 'Videojuegos', kind: '3D y videojuegos', icon: 'game',
-    body: 'Empecé en Unity, en primaria. Hoy los hago en Godot.',
-    tags: ['Godot 4', 'GDScript'],
+    body: 'Empecé en Unity, en primaria. Hoy los hago en Godot, y también programé para Roblox.',
+    tags: ['Godot 4', 'GDScript', 'Roblox'],
   },
   {
     id: 'diseno', title: 'Diseño', kind: 'Herramientas', icon: 'pen',

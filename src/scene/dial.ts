@@ -118,7 +118,7 @@ export function paintDial(g: G, W: number, H: number, cx: number, cy: number, R:
     photo(9, -6.500, 13, 6.500, '#565c6c', '#1a1c25', 'mansion')
   }
   // Flores grises, un sol azul y papeles de color.
-  const at = tall ? [[2, -26], [16, -8], [18, 12], [3, 34], [12, -44]] : [[-13, -20], [-8, -27], [-20, -12], [17, -20], [22, -10], [-4, -31], [12, -29]]
+  const at = tall ? [[2, -26], [16, -8], [18, 12], [3, 34], [12, -44]] : [[-13, -20], [-8, -27], [-20, -12], [17, -20], [22, -10], [-4, -31], [12.5, -26.5]]
   for (const [x, y] of at) {
     daisy(g, X(x), Y(y), u * (2.2 + r() * 2), 9 + Math.floor(r() * 6), pick(r, ['#c9cdd8', '#8f96a8', '#e6e4dc']), 0.9)
     burst(g, X(x), Y(y), u * 0.8, 10, 0.5, '#3a3f50', 1)
@@ -130,11 +130,12 @@ export function paintDial(g: G, W: number, H: number, cx: number, cy: number, R:
     g.stroke()
     g.globalAlpha = 1
   }
-  const [sx, sy] = tall ? [6, -2] : [2.5, -13]
+  // El destello sale de la punta del bastón.
+  const [sx, sy] = tall ? [36, -6.5] : [7.4, -17.4]
   burst(g, X(sx), Y(sy), u * 8, 13, 0.3, '#2746e8', 0.95)
   daisy(g, X(sx), Y(sy), u * 2.6, 14, '#dfe3f0', 1)
   for (let i = 0; i < 46; i++) {
-    const a = a0 + r() * Math.PI, d = R * 0.68 * Math.sqrt(r())
+    const a = a0 + r() * Math.PI, d = R * 0.52 * Math.sqrt(r())
     const s = u * pick(r, [0.6, 0.9, 1.3])
     g.globalAlpha = 0.5 + r() * 0.5
     g.fillStyle = g.strokeStyle = pick(r, ['#0a0b12', '#0a0b12', '#3a56d8', '#d9b566', '#cfd4e4'])
@@ -146,9 +147,12 @@ export function paintDial(g: G, W: number, H: number, cx: number, cy: number, R:
 
   // Debajo de la línea: banda gris y una escalera que baja.
   if (!tall) {
-    g.fillStyle = 'rgba(20,22,30,.82)'
-    g.fillRect(X(-66), Y(0), u * 132, u * 17)
-    for (let i = 0; i < 300; i++) dab(g, r, X(-66 + r() * 132), Y(r() * 17), u * (3 + r() * 8), u * (0.6 + r() * 2), (r() - 0.5) * 0.5, pick(r, ['#3a3f52', '#12131a', '#2a3466', '#4a4038']), 0.16)
+    // Se deshace a los costados, sin borde.
+    const band = g.createLinearGradient(X(-72), 0, X(72), 0)
+    for (const [at, a] of [[0, 0], [0.22, 0.82], [0.78, 0.82], [1, 0]]) band.addColorStop(at, `rgba(20,22,30,${a})`)
+    g.fillStyle = band
+    g.fillRect(X(-72), Y(0), u * 144, u * 17)
+    for (let i = 0; i < 300; i++) dab(g, r, X((r() + r() - 1) * 66), Y(r() * 17), u * (3 + r() * 8), u * (0.6 + r() * 2), (r() - 0.5) * 0.5, pick(r, ['#3a3f52', '#12131a', '#2a3466', '#4a4038']), 0.16)
     for (let i = 0; i < 13; i++) {
       const x = lerp(-24, 1, 1 - i / 12), y = lerp(1, 27, i / 12)
       g.fillStyle = i % 2 ? '#2a2c31' : '#383a3c'
@@ -179,7 +183,9 @@ export function paintDial(g: G, W: number, H: number, cx: number, cy: number, R:
   for (let i = 0; i < 9; i++) {
     g.strokeStyle = '#7f89ab'
     g.globalAlpha = 0.4
-    const x = r() * W, y = r() * H
+    let x = r() * W, y = r() * H
+    // Los apuntes van en el cielo: nunca sobre el reloj ni las placas.
+    for (let k = 0; k < 40 && (Math.hypot(x + u * 5 - cx, y - cy) < R * 1.2 || (!tall && y > cy - u * 4) || y < u * 14); k++) [x, y] = [r() * W, r() * H]
     for (let k = 0; k < 3; k++) glyphs(g, r, x, y + k * u * 1.4, u * 0.75, 8 + Math.floor(r() * 8))
   }
   if (tall) {

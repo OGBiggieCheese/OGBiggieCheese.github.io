@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import still from '../assets/megumin.webp'
 import { skills, usedIn } from '../data/habilidades'
 import { clamp, dab, rng } from '../scene/brush'
@@ -19,10 +19,24 @@ const LENGTH = 212
 const place = (i: number, tall: boolean) => {
   if (i >= ARC) return tall ? { x: 0, y: 172 + (i - ARC) * 20 } : { x: i === ARC ? -29 : 29, y: 80.5 }
   // El ángulo recorre la media luna sin tocar las puntas.
-  const a = ((14 + i * (152 / (ARC - 1))) * Math.PI) / 180
+  const a = ((16 + i * (148 / (ARC - 1))) * Math.PI) / 180
   return tall
     ? { x: TALL.x + Math.sin(a) * 54, y: TALL.y - Math.cos(a) * TALL.R * 0.9 }
     : { x: -Math.cos(a) * WIDE.R * 0.86, y: WIDE.y - Math.sin(a) * WIDE.R * 0.8 }
+}
+
+/** Áreas grabadas sobre el arco; `at`: en qué parte del recorrido, de 0 a 100. */
+const ZONES = [
+  { name: 'Frontend', at: 15.7 },
+  { name: 'Backend', at: 61.5 },
+  { name: '3D y videojuegos', at: 84.3 },
+]
+
+/** Giro de la aguja para señalar un grupo. Las placas están bajo el horizonte: se acuesta. */
+const bearing = (i: number, tall: boolean) => {
+  if (i >= ARC) return tall || i > ARC ? 180 : 0
+  const p = place(i, tall), c = tall ? TALL : WIDE
+  return (Math.atan2(c.y - p.y, c.x - p.x) * 180) / Math.PI + (tall ? -90 : 0)
 }
 
 /** Tinta que se corre desde la silueta y deja ver el collage. */
@@ -69,6 +83,8 @@ export function SkillsPage(props: PageProps) {
   const tall = useTall()
   const dial = tall ? TALL : WIDE
   const [open, setOpen] = useState(-1)
+  /** El grupo que señala la aguja: el último que se tocó o se señaló. */
+  const [aim, setAim] = useState(0)
   const root = useRef<HTMLDivElement>(null)
   const view = useRef<HTMLDivElement>(null)
   const art = useRef<HTMLCanvasElement>(null)
@@ -82,6 +98,7 @@ export function SkillsPage(props: PageProps) {
 
   const go = (i: number) => {
     setOpen(i)
+    setAim(i)
     if (!tall) return
     const el = view.current!
     const node = el.querySelectorAll<HTMLElement>('.skill')[i]
@@ -111,9 +128,18 @@ export function SkillsPage(props: PageProps) {
             <g transform={tall ? 'rotate(90)' : undefined}>
               <path className="arc" d="M-100 0A100 100 0 0 1 100 0" pathLength={100} />
               <path className="flash" d="M-100 0A100 100 0 0 1 100 0" pathLength={100} />
-              <path className="needle" d="M12 0H-128" />
+              <g className="needle" style={{ rotate: `${bearing(aim, tall)}deg` }}>
+                <path d="M12 0H-96" />
+                <path className="needle-tip" d="M-96 0L-100 -1.4L-104 0L-100 1.4z" />
+              </g>
               <path className="needle slow" d="M6 0H-96" />
             </g>
+            {!tall && <path id="zones" d="M-107 0A107 107 0 0 1 107 0" />}
+            {!tall && ZONES.map((z) => (
+              <text key={z.name} className="zone" data-on={s?.kind === z.name || undefined}>
+                <textPath href="#zones" startOffset={`${z.at}%`}>{z.name}</textPath>
+              </text>
+            ))}
           </svg>
           <img
             className="dial-figure"
@@ -131,11 +157,15 @@ export function SkillsPage(props: PageProps) {
                     className={i < ARC ? 'skill' : 'skill plate'}
                     aria-pressed={open === i}
                     style={{ ['--px' as string]: p.x, ['--py' as string]: y(p.y), ['--i' as string]: i } as CSSProperties}
+                    onPointerEnter={() => setAim(i)}
+                    onFocus={() => setAim(i)}
                     onClick={() => go(i)}
                   >
                     <span className="skill-disc"><Icon name={item.icon} /></span>
-                    <span className="skill-count" aria-hidden="true">{item.tags.length}</span>
-                    <span className="skill-name">{item.title}</span>
+                    <span className="skill-text">
+                      <span className="skill-name">{item.title}</span>
+                      <span className="skill-tags">{item.tags.map((t) => <Fragment key={t}><span>{t.split(' / ').pop()}</span> </Fragment>)}</span>
+                    </span>
                   </button>
                 </li>
               )
@@ -151,7 +181,12 @@ export function SkillsPage(props: PageProps) {
           <>
             <ul className="skill-list">{s.tags.map((t) => <li key={t}>{t}</li>)}</ul>
             <p>{s.body}</p>
-            {uses.length > 0 && <p className="skill-uses"><span>Lo usé en</span>{uses.join(', ')}</p>}
+            {uses.length > 0 && (
+              <div className="skill-uses">
+                <p><span>Lo usé en</span>{uses.join(', ')}</p>
+                <button type="button" className="to-project" onClick={() => props.onGo('proyectos')}>Ir a Proyectos <Icon name="next" /></button>
+              </div>
+            )}
           </>
         )}
       </SidePanel>

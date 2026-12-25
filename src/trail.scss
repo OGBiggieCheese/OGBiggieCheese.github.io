@@ -359,8 +359,9 @@
   .tags li { background: #333c78; }
 }
 /* Acá hay líneas y rótulos detrás del texto: se apagan más que en las otras secciones. */
-.trail .chapter { background: linear-gradient(90deg, transparent, rgb(15 16 32 / .95) 19vw, rgb(12 13 26 / .98) 60%); }
+:is(.trail, .dial) .chapter { background: linear-gradient(90deg, transparent, rgb(15 16 32 / .95) 19vw, rgb(12 13 26 / .98) 60%); }
 .to-project {
+  padding: 0;
   align-self: start;
   display: flex;
   align-items: center;
@@ -416,7 +417,7 @@
   .year { inset: auto 0 auto 0; padding: .15em 0 0 3vw; font-size: calc(var(--n) * 5.4); border: solid rgb(62 76 140 / .4); border-width: 1px 0 0; }
   /* A esta altura el costado lo ocupa un rótulo. */
   .year[data-y='2026'] { padding-left: 34vw; }
-  .trail .chapter { background: linear-gradient(transparent, rgb(15 16 32 / .93) 80px, rgb(12 13 26 / .98) 50%); }
+  :is(.trail, .dial) .chapter { background: linear-gradient(transparent, rgb(15 16 32 / .93) 80px, rgb(12 13 26 / .98) 50%); }
   /* Las columnas son angostas: el rótulo se desvanece apenas en el borde. */
   .stop-label { max-width: calc(var(--n) * 24); padding-inline: .6em; background: linear-gradient(90deg, transparent, rgb(var(--ink) / .92) .5em calc(100% - .5em), transparent); font-size: max(12.5px, calc(var(--n) * 2)); }
   /* Angosto, los años ocupan todo el pie y el contador ya está en el panel. */
@@ -452,7 +453,7 @@
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
-  .trail .chapter { background: linear-gradient(90deg, transparent, rgb(15 16 32 / .94) 10vw, rgb(12 13 26 / .98) 50%); }
+  :is(.trail, .dial) .chapter { background: linear-gradient(90deg, transparent, rgb(15 16 32 / .94) 10vw, rgb(12 13 26 / .98) 50%); }
   .trail-tip, .trail[data-open] > .rail { display: none; }
 }
 

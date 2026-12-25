@@ -1,3 +1,4 @@
+import { skills } from './habilidades'
 import kirei from '../assets/perfil/kirei.webp'
 import cattus from '../assets/perfil/cattus.webp'
 import yourfitcoach from '../assets/perfil/yourfitcoach.webp'
@@ -104,4 +105,4 @@ export const awards: Note = {
 }
 
 /** Datos de la tarjeta. Proyectos y tecnologías salen de portfolioZZZ/src/data. */
-export const stats = { years: 9, projects: 8, tech: 18, web: 3, games: 2, gold: 2, silver: 1 }
+export const stats = { years: 9, projects: 8, tech: skills.flatMap((s) => s.tags).length, web: 3, games: 2, gold: 2, silver: 1 }
