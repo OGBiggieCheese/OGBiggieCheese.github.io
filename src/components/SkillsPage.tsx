@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
-import still from '../assets/megumin.webp'
 import { skills, usedIn } from '../data/habilidades'
-import { clamp, dab, rng } from '../scene/brush'
+import { clamp, dab, rng, TICK } from '../scene/brush'
 import { paintDial, plateArt } from '../scene/dial'
+import { DialSky, paintWheel, WHEEL } from '../scene/dialSky'
 import { Air } from './Air'
 import { Icon } from './Icon'
+import { Shade } from './Shade'
 import { SidePanel } from './SidePanel'
 import { TopBar, type PageProps } from './TopBar'
 import { fit, usePainter } from './useCanvas'
@@ -82,14 +83,41 @@ export function SkillsPage(props: PageProps) {
   const root = useRef<HTMLDivElement>(null)
   const view = useRef<HTMLDivElement>(null)
   const art = useRef<HTMLCanvasElement>(null)
+  const front = useRef<HTMLCanvasElement>(null)
+  const wheel = useRef<HTMLCanvasElement>(null)
+  const sky = useRef<HTMLCanvasElement>(null)
+  const wind = useRef<DialSky>(null)
 
   usePainter(root, (w, h, u) => {
     const H = tall ? Math.max(h, LENGTH * u + 62) : h
     const W = tall ? w : w * 1.45
     const top = tall ? 62 : h / 2 - 50 * u
     root.current!.style.setProperty('--plate', `url(${plateArt()})`)
-    paintDial(fit(art.current!, W, H), W, H, w / 2 + dial.x * u, top + dial.y * u, dial.R * u, u, tall)
+    const spec = { W, H, cx: w / 2 + dial.x * u, cy: top + dial.y * u, R: dial.R * u, u, tall }
+    paintDial(fit(art.current!, W, H), fit(front.current!, W, H), W, H, spec.cx, spec.cy, spec.R, u, tall)
+    const S = Math.round(spec.R * WHEEL * 2)
+    paintWheel(fit(wheel.current!, S, S, 1), S)
+    fit(sky.current!, W, H, 1)
+    wind.current = new DialSky(spec)
   }, tall)
+
+  // El viento y las estrellas.
+  useEffect(() => {
+    const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0
+    let last = performance.now()
+    const frame = (now: number) => {
+      if (!quiet) raf = requestAnimationFrame(frame)
+      if (now - last < TICK && !quiet) return
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      // Al salir puede llegar un último cuadro con el lienzo ya quitado.
+      const g = sky.current?.getContext('2d')
+      if (g) wind.current?.draw(g, dt, now / 1000)
+    }
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
+  }, [])
 
   const go = (i: number) => {
     setOpen(i)
@@ -113,6 +141,9 @@ export function SkillsPage(props: PageProps) {
       <div className="stage-view" ref={view} onClick={(e) => !(e.target as Element).closest('button') && setOpen(-1)}>
         <div className="stage-track">
           <canvas className="stage-art" ref={art} aria-hidden="true" />
+          <canvas className="stage-art" ref={sky} aria-hidden="true" />
+          <div className="wheel" style={{ ['--px' as string]: dial.x, ['--py' as string]: y(dial.y), ['--w' as string]: dial.R * WHEEL * 2 }}><canvas ref={wheel} aria-hidden="true" /></div>
+          <canvas className="stage-art" ref={front} aria-hidden="true" />
           <Ink key={String(tall)} x={tall ? -26 : 0} y={dial.y - 8} tall={tall} />
           <svg
             className="dial-lines"
@@ -130,11 +161,8 @@ export function SkillsPage(props: PageProps) {
               <path className="needle slow" d="M6 0H-96" />
             </g>
           </svg>
-          <img
+          <Shade
             className="dial-figure"
-            data-parallax=""
-            src={still}
-            alt=""
             style={{ ['--px' as string]: tall ? -27 : 0, ['--py' as string]: y(dial.y + (tall ? 14 : 5)) }}
           />
           <ul>

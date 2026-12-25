@@ -2,14 +2,15 @@
 import { building, SPRITE, type BuildingId } from './buildings'
 import { glyphs } from './cityMap'
 import { clamp, dab, lerp, noise, pick, rng, strokeSpiral, type G } from './brush'
-import { current, halo, stroke } from './oil'
+import { dialStars, dialWind } from './dialSky'
+import { stroke } from './oil'
 import { burst, daisy, spire } from './silver'
 
 /**
- * `cx, cy`: centro del reloj. `a0`: ángulo donde empieza la media luna (mide PI).
+ * `front`: lienzo de adelante, con el collage. `cx, cy`: centro del reloj. `a0`: ángulo donde empieza la media luna (mide PI).
  * `R`: radio del borde de afuera. `tall`: la media luna mira a la derecha.
  */
-export function paintDial(g: G, W: number, H: number, cx: number, cy: number, R: number, u: number, tall: boolean) {
+export function paintDial(g: G, front: G, W: number, H: number, cx: number, cy: number, R: number, u: number, tall: boolean) {
   const r = rng(44)
   const a0 = tall ? -Math.PI / 2 : Math.PI
   g.fillStyle = '#0a0d18'
@@ -26,18 +27,14 @@ export function paintDial(g: G, W: number, H: number, cx: number, cy: number, R:
     const k = noise(x / (u * 18), y / (u * 11))
     dab(g, r, x, y, u * (5 + r() * 11), u * (1 + r() * 4), (k - 0.5) * 2, k > 0.56 ? '#1c3178' : k > 0.4 ? '#0d1530' : '#06080f', 0.2)
   }
-  // La noche corre alrededor del reloj y se enrosca a los costados.
-  const eyes = tall
-    ? [{ x: W * 0.95, y: cy - R * 1.12, r: u * 15 }, { x: W * 0.9, y: cy + R * 1.2, r: u * 15 }]
-    : [{ x: cx - u * 84, y: cy - u * 44, r: u * 17 }, { x: cx + u * 84, y: cy - u * 50, r: u * 19 }, { x: cx + u * 116, y: cy - u * 14, r: u * 14 }, { x: cx - u * 116, y: cy - u * 12, r: u * 14 }]
-  const air = current((x, y) => (Math.hypot(x - cx, y - cy) < R * 1.35 && (tall || y < cy) ? Math.atan2(y - cy, x - cx) + Math.PI / 2 : (noise(x / (u * 30), y / (u * 18)) - 0.5) * 1.2), eyes)
+  // La noche, quieta; encima corre la de dialSky.ts.
+  const air = dialWind({ W, H, cx, cy, R, u, tall })
   for (let i = 0; i < clamp((W * H) / 700, 700, 3000); i++) {
     const x = r() * W, y = r() * H
     const k = noise(x / (u * 15), y / (u * 10) + 2)
     stroke(g, r, x, y, u * (4 + r() * 7), u * (0.6 + r() * 1.2), air, k > 0.58 ? ['#2a45ac', '#1f3690', '#3c5ed0'] : k > 0.4 ? ['#16235e', '#1b2c74', '#111a46'] : ['#0a0f24', '#0e1534', '#121b46'], 0.4)
   }
-  const stars = tall ? [[34, -60, 4]] : [[-70, -36, 4.5], [-94, -28, 3.4], [72, -34, 5.5], [98, -40, 4], [-58, -47, 3], [104, -20, 3.4]]
-  for (const [dx, dy, s] of stars) halo(g, r, cx + dx * u, cy + dy * u, u * s, ['#f6e3a6', '#e9c06a', '#fff4d2'], ['#4a68d8', '#7f98f0', '#c9a65a'], 0.7)
+  const stars = dialStars(tall)
   // Nubes con un borde de atardecer, abajo a los costados.
   for (let i = 0; i < 90; i++) {
     const side = r() < 0.5 ? r() * 0.24 : 1 - r() * 0.24
@@ -52,23 +49,6 @@ export function paintDial(g: G, W: number, H: number, cx: number, cy: number, R:
     g.arc(cx, cy, r0, to, from, true)
     g.closePath()
   }
-  g.save()
-  wedge(a0, a0 + Math.PI, 0, R * 0.76)
-  g.fillStyle = '#0b1226'
-  g.fill()
-  g.clip()
-  for (let i = 0; i < 420; i++) {
-    const a = a0 + r() * Math.PI, d = R * 0.76 * Math.sqrt(r())
-    dab(g, r, cx + Math.cos(a) * d, cy + Math.sin(a) * d, u * (4 + r() * 9), u * (1 + r() * 3), a + 1.6, a - a0 < 1.35 ? pick(r, ['#1f4fc4', '#173a98', '#2c66e0', '#122c74']) : pick(r, ['#0b1024', '#1a1f3c', '#241d38']), 0.3)
-  }
-  // Encima, pintura cargada: de día azul encendido, de noche violeta.
-  const orbit = (x: number, y: number) => Math.atan2(y - cy, x - cx) + Math.PI / 2
-  for (let i = 0; i < 900; i++) {
-    const a = a0 + r() * Math.PI, d = R * 0.77 * Math.sqrt(r())
-    const day = a - a0 < 1.35 + (r() - 0.5) * 0.3
-    stroke(g, r, cx + Math.cos(a) * d, cy + Math.sin(a) * d, u * (3 + r() * 5), u * (0.5 + r()), orbit, day ? ['#2c66e0', '#1f4fc4', '#5a8cf4', '#173a98'] : ['#2b2658', '#1f2350', '#3d3474', '#4a3f7c', '#161a3a'], 0.45)
-  }
-  g.restore()
   wedge(a0, a0 + Math.PI, R * 0.76, R * 0.96)
   g.fillStyle = 'rgba(12,13,18,.9)'
   g.fill()
@@ -93,7 +73,8 @@ export function paintDial(g: G, W: number, H: number, cx: number, cy: number, R:
   }
   g.globalAlpha = 1
 
-  /* ---------- Collage ---------- */
+  /* ---------- Collage: va en otro lienzo, delante de la rueda ---------- */
+  g = front
   const X = (v: number) => cx + v * u
   const Y = (v: number) => cy + v * u
   const photo = (x: number, y: number, w: number, h: number, top: string, bottom: string, id?: BuildingId) => {

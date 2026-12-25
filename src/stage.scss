@@ -113,6 +113,19 @@
 /* ---------- Habilidades ---------- */
 /* En pantallas casi cuadradas el reloj aprovecha el alto. */
 .dial { --n: max(var(--u), min(1vh, .73vw)); }
+/* La rueda del día y la noche: solo se ve la mitad que está sobre el horizonte. */
+.wheel {
+  position: absolute;
+  width: calc(var(--n) * var(--w));
+  height: calc(var(--n) * var(--w) / 2);
+  left: calc(50% + var(--n) * (var(--px) - var(--w) / 2));
+  top: calc(50% + var(--n) * (var(--py) - var(--w) / 2));
+  overflow: hidden;
+  pointer-events: none;
+  canvas { display: block; rotate: 58deg; animation: wheel 110s linear infinite; will-change: transform; }
+}
+/* Arranca amaneciendo: el día asoma a la izquierda y todavía es de noche a la derecha. */
+@keyframes wheel { from { rotate: 58deg; } to { rotate: 418deg; } }
 .ink { position: absolute; inset: 0; pointer-events: none; }
 .dial-lines {
   position: absolute;
@@ -243,6 +256,13 @@
   .vault-figure { height: calc(var(--n) * 22); left: calc(50% - var(--n) * 10.6); top: calc(62px + (var(--root) - 18) * var(--n)); }
   .vault-item { top: calc(62px + var(--n) * (var(--py) - var(--ph) / 2)); }
   .vault-name { top: calc(var(--n) * (var(--ph) - 1.4) + max(20px, var(--u) * 2.8)); padding-inline: 1.2em; font-size: max(14px, calc(var(--n) * 3.4)); &::before, &::after { margin-inline: .3em; } }
+  .wheel {
+    width: calc(var(--n) * var(--w) / 2);
+    height: calc(var(--n) * var(--w));
+    left: calc(50% + var(--n) * var(--px));
+    top: calc(62px + var(--n) * (var(--py) - var(--w) / 2));
+    canvas { margin-left: calc(var(--n) * var(--w) / -2); }
+  }
   .dial-lines { top: calc(62px + var(--n) * (var(--py) - var(--w) / 2)); }
   .dial-figure { height: calc(var(--n) * 44); left: calc(50% + var(--n) * (var(--px) - 21)); top: calc(62px + var(--n) * (var(--py) - 25)); }
   .skill { top: calc(62px + var(--n) * var(--py)); }
