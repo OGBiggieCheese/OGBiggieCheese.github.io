@@ -1,56 +1,5 @@
-/** Pinturas del menú: rosetón, nubes, piso y banda dorada. */
+/** Pinturas del menú: nubes, piso y banda dorada. */
 import { clamp, dab, lerp, line, noise, pick, rng, spiral, strokeSpiral, type G } from './brush'
-
-/** Rosetón de líneas doradas, como el grabado de un billete. */
-export function paintDisc(g: G, S: number) {
-  const r = rng(8)
-  const c = S / 2
-  const R = S / 2 - 4
-  const f = g.createRadialGradient(c, c, 0, c, c, R)
-  f.addColorStop(0, '#4a3f78')
-  f.addColorStop(0.55, '#2c2458')
-  f.addColorStop(1, '#17143c')
-  g.fillStyle = f
-  g.beginPath()
-  g.arc(c, c, R, 0, 7)
-  g.fill()
-
-  const ellipses = (n: number, a: number, b: number, off: number, color: string, alpha: number) => {
-    g.strokeStyle = color
-    g.globalAlpha = alpha
-    g.lineWidth = 0.8
-    for (let i = 0; i < n; i++) {
-      const t = (i / n) * Math.PI * 2
-      g.beginPath()
-      g.ellipse(c + Math.cos(t) * off * R, c + Math.sin(t) * off * R, a * R, b * R, t, 0, 7)
-      g.stroke()
-    }
-  }
-  ellipses(84, 0.27, 0.12, 0.7, '#e2bd72', 0.42)
-  ellipses(64, 0.2, 0.17, 0.5, '#a99ae6', 0.36)
-  ellipses(36, 0.26, 0.07, 0.27, '#f2dca0', 0.5)
-  g.strokeStyle = '#e8c981'
-  for (const [d, w, a] of [[0.995, 2.2, 0.9], [0.96, 0.8, 0.8], [0.43, 1.4, 0.8], [0.4, 0.7, 0.7], [0.12, 1.6, 0.9]]) {
-    g.globalAlpha = a
-    g.lineWidth = w
-    g.beginPath()
-    g.arc(c, c, R * d, 0, 7)
-    g.stroke()
-  }
-  g.globalAlpha = 0.85
-  g.fillStyle = '#f4dda2'
-  for (let i = 0; i < 96; i++) {
-    const a = (i / 96) * Math.PI * 2
-    g.beginPath()
-    g.arc(c + Math.cos(a) * R * 0.978, c + Math.sin(a) * R * 0.978, i % 8 ? 1 : 2.6, 0, 7)
-    g.fill()
-  }
-  for (let i = 0; i < 340; i++) {
-    const a = r() * 6.28
-    const d = R * Math.sqrt(r()) * 0.97
-    dab(g, r, c + Math.cos(a) * d, c + Math.sin(a) * d, 12 + r() * 24, 2 + r() * 4, a + 1.57, pick(r, ['#120f36', '#6a5aa8', '#241d52']), 0.12)
-  }
-}
 
 function cloud(g: G, r: () => number, x: number, y: number, s: number, fill: string[], edge: string[]) {
   const puffs = Array.from({ length: 13 }, (_, i) => {

@@ -56,7 +56,7 @@ export class Flock {
       const x = head - b.gap
       if (x < -0.08 || x > wide + 0.08) continue
       const q = clamp(x / wide)
-      // Suben, planean cerca del rosetón y vuelven a bajar un poco.
+      // Suben, planean cerca del disco y vuelven a bajar un poco.
       const y = 0.27 - q * 0.25 + Math.sin(q * 5 + 0.6) * 0.02 + b.off
       // Aletean en tandas: unos golpes y un rato de planeo.
       const beat = this.time * 7.5 + b.phase

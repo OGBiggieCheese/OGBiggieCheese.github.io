@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { canBlur, TICK, type G } from './brush'
 import { HOLE, paintCity, paintHole, paintSky, paintVortex } from './title'
-import { paintClouds, paintDisc, paintFloor } from './menu'
+import { paintClouds, paintFloor } from './menu'
+import { paintSouthSky } from './southSky'
 import { paintGarden, paintNear, paintSkyline } from './garden'
 import { Live } from './live'
 import { Flock } from './birds'
@@ -134,7 +135,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       disc.style.width = disc.style.height = `${discS}px`
       disc.style.marginLeft = `${-discS / 2}px`
       place('disc', T + H * 0.03 - discS / 2)
-      later('menu', () => paintDisc(setup(disc.querySelector('canvas')!, discS, discS, dpr), discS))
+      later('menu', () => paintSouthSky(setup(disc.querySelector('canvas')!, discS, discS, dpr), discS))
 
       place('mist', H * 0.72)
       place('clouds', T * DEPTH.clouds.f + H * 0.5)
@@ -225,7 +226,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
           const seen = top < H + 40 && top + l.box[1] > -40 && !(l.name === 'disc' && cam === 0)
           l.el.style.visibility = seen ? '' : 'hidden'
         }
-        // Hasta que la cámara baja, el rosetón del menú no asoma detrás de la ciudad.
+        // Hasta que la cámara baja, el disco del menú no asoma detrás de la ciudad.
         at.disc.style.opacity = Math.min(1, cam * 5).toFixed(3)
         liveEl.style.transform = `translate3d(${(-mx * DEPTH.vortex.m).toFixed(2)}px, 0, 0)`
       }

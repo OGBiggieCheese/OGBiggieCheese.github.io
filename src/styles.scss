@@ -38,8 +38,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   canvas { display: block; }
 }
 .hole { margin-left: calc(var(--h, 100vh) * -.108); canvas { animation: spin 90s linear infinite; } }
-.disc { canvas { animation: spin 160s linear infinite reverse; } }
-/* Aguja dorada en el borde del rosetón: señala la tarjeta elegida. */
+.disc { canvas { animation: spin 260s linear infinite reverse; } }
+/* Aguja dorada en el borde del disco: señala la tarjeta elegida. */
 .pointer {
   position: absolute;
   inset: 0;
@@ -217,18 +217,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   box-shadow: 0 4px 16px rgb(4 6 30 / .6);
 }
 .count { text-align: center; color: #d9d2f4; strong { font-size: calc(var(--u) * 10.5); line-height: .85; color: #fff; } animation: count .45s cubic-bezier(.2, .9, .3, 1.3); }
-/* En reposo el rosetón lleva las iniciales; los números aparecen al señalar una sección. */
-.emblem {
-  display: flex;
-  align-items: center;
-  font: 700 calc(var(--u) * 8.4)/1.25 var(--display);
-  color: var(--gold);
-  background: linear-gradient(#fff3c4, #dba53c 65%, #a8701f);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: none;
-  i { margin-inline: .22em; font: 400 .3em/1 var(--serif); }
-}
 @keyframes count { from { opacity: 0; scale: .86; } }
 .free { padding-right: calc(var(--u) * 1.8); border-right: 2px solid var(--gold); justify-self: end; text-align: right; }
 
@@ -385,11 +373,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .side a { font-size: 13px; }
   .version { display: none; }
 
-  .stats { top: 5.5%; height: auto; width: 100%; grid-template-columns: 1fr; justify-items: center; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 3.9); strong { font-size: calc(var(--u) * 6); } }
-  .portrait { display: none; }
-  .who p { text-align: center; }
-  .free { justify-self: center; border: 0; padding: 0; text-align: center; strong { display: none; } }
-  .count { order: -1; strong { font-size: calc(var(--u) * 16); } }
+  /* A la izquierda, como un remitente: el resto del disco queda libre para el cielo. */
+  .stats { top: max(70px, 9%); height: auto; width: 100%; padding-inline: calc(var(--u) * 6); grid-template-columns: 1fr; gap: calc(var(--u) * 2.4); font-size: calc(var(--u) * 3.9); strong { font-size: calc(var(--u) * 6); } }
+  /* Sombra detrás del nombre: las estrellas pasan por ahí. */
+  .stats::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--u) * -7) 18% calc(var(--u) * -7) calc(var(--u) * -8); background: radial-gradient(closest-side, rgb(10 15 50 / .85) 45%, transparent); }
+  .portrait { width: calc(var(--u) * 15); border-width: 3px; outline-offset: -3px; }
+  .who { gap: calc(var(--u) * 3); }
+  .free { justify-self: start; padding: 0 0 0 calc(var(--u) * 3); border: solid var(--gold); border-width: 0 0 0 2px; text-align: left; strong { display: none; } }
+  .count { position: absolute; top: 100%; left: 0; right: 0; strong { font-size: calc(var(--u) * 13); } }
 
   .panel { top: 39.5%; width: calc(var(--u) * 94); grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 2); h2 { font-size: calc(var(--u) * 10.5); } }
   .tile, .link { grid-area: auto; }
@@ -398,7 +389,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .tile-label { font-size: calc(var(--u) * 4.9); }
   .tile-hint { font-size: max(12px, calc(var(--u) * 3)); max-width: 72%; text-wrap: balance; }
   .link { height: max(44px, calc(var(--u) * 10)); font-size: calc(var(--u) * 4); }
-  .emblem { font-size: calc(var(--u) * 12); }
   .figure { height: 23%; bottom: 3%; }
   .fog-back { --size: 15vh; bottom: 1vh; }
   .fog-middle { --size: 12vh; }

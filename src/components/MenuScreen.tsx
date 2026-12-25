@@ -9,7 +9,7 @@ import { paintGold } from '../scene/menu'
 import { paintTile } from '../scene/tiles'
 import { Icon } from './Icon'
 
-/** Lo que muestra el rosetón al señalar cada tarjeta. */
+/** Lo que muestra el disco al señalar cada tarjeta. */
 const counts: Record<SectionId, [number, string]> = {
   perfil: [stats.years, 'Años programando'],
   habilidades: [stats.tech, 'Tecnologías'],
@@ -18,7 +18,7 @@ const counts: Record<SectionId, [number, string]> = {
 }
 
 /**
- * La escena responde a la tarjeta señalada: la aguja del rosetón la apunta y el
+ * La escena responde a la tarjeta señalada: la aguja del disco la apunta y el
  * hechizo de Megumin toma su color. Sin tarjeta, todo vuelve a su lugar.
  */
 function aim(tile?: Element, id?: SectionId) {
@@ -104,12 +104,10 @@ export function MenuScreen({ active, open, onBack, onSelect }: Props) {
           <span className="portrait"><img src={portrait} alt="" /></span>
           <p><strong>{profile.firstName} {profile.lastName}</strong>{profile.role}</p>
         </div>
-        <p className="count" key={shown ?? 'emblem'} aria-hidden="true">
-          {shown
-            ? <><strong>{counts[shown][0]}</strong>{counts[shown][1]}</>
-            : <span className="emblem">{profile.firstName[0]}<i>✦</i>{profile.lastName[0]}</span>}
+        <p className="count" key={shown ?? ''} aria-hidden="true">
+          {shown && <><strong>{counts[shown][0]}</strong>{counts[shown][1]}</>}
         </p>
-        <p className="free"><strong>Disponible</strong>{profile.availability.join(' · ')}</p>
+        <p className="free"><strong>Disponible</strong>{profile.availability}</p>
       </header>
 
       <main className="panel">

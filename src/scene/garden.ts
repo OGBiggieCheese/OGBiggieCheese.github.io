@@ -7,7 +7,7 @@ import { burst, daisy, spire } from './silver'
 export function paintSkyline(g: G, W: number, CH: number, H: number) {
   const r = rng(131)
   const cx = W / 2
-  // Aros de compás alrededor del rosetón.
+  // Aros de compás alrededor del disco.
   g.strokeStyle = '#9db0ff'
   for (const [d, a] of [[0.35, 0.34], [0.375, 0.16], [0.47, 0.2], [0.62, 0.14]]) {
     g.globalAlpha = a

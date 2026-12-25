@@ -4,7 +4,7 @@ export const profile = {
   firstName: 'Manuel',
   lastName: 'Casimiro',
   role: 'Web Developer',
-  availability: ['Remoto', 'Full-time', 'Freelance'],
+  availability: 'Full-time o freelance, remoto',
 }
 
 export const email = 'manuelgcasimiro@gmail.com'
