@@ -50,9 +50,15 @@ Las portadas en gris recuperan el color al señalarlas o abrirlas. Los proyectos
 
 ## Lo que une a todas las pantallas
 
-- **Aire** (`src/components/Air.tsx`): cada sección tiene lo suyo flotando (papelitos, chispas, luz, pétalos) y sigue apenas al mouse. Publica `--mx` y `--my` para el paralaje de las figuras.
+- **Aire** (`src/components/Air.tsx`): solo donde sale de algo dibujado ahí: los trazos de la bóveda en Proyectos y los pétalos de la flor en Trayectoria. Publica `--mx` y `--my` para el paralaje de las figuras.
 - **Sonido** (`src/sound.ts`): caja de música y efectos hechos con Web Audio, sin archivos. Arranca apagado y recuerda la elección.
 - **La carta** (`src/components/Letter.tsx`): el contacto y el cierre del recorrido. Cualquier enlace `mailto:` la abre; también está en la barra y en el panel de «Hoy».
 - **Saltos exactos:** `#proyectos/<id>` abre ese proyecto. Lo usan «Lo usé en» (Habilidades) y Cattus Manga (Trayectoria).
 - **Todo el texto va en serif**, también rótulos y botones. El cursor es una punta de aguja dorada (`src/extras.scss`).
 - **Al publicar:** poner la dirección en `VITE_SITE_URL` (`.env`) para que se vea `public/og.jpg` al compartir.
+
+## Que no parezca hecho con plantilla
+
+- **Una transición es un objeto, no un efecto.** A Perfil se entra desplegando un plano (`unfoldWipe.ts`), y ese mismo plano queda de fondo (`src/scene/mapSheet.ts`). Al menú se vuelve con la capa de Megumin (`capeWipe.ts`).
+- Nada de números que suben desde cero, motas sueltas, luces desenfocadas ni listas que aparecen a intervalos iguales.
+- Si algo se mueve, tiene que venir de algún lado: del pliegue, del viento, de la flor.

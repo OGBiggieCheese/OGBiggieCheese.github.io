@@ -1,24 +1,19 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react'
 import { clamp, dab, pick, rng, type G } from '../scene/brush'
+import { capeWipe } from './capeWipe'
 import { shatterWipe } from './shatterWipe'
+import { unfoldWipe } from './unfoldWipe'
 import { animate, nextFrame, wait, type Point } from './wipeKit'
 
-/** `mosaic`: rombos negros y dorados. `paint`: brochazos de blanco y un anillo que se abre. `ink`: tinta negra desde el clic; la pantalla que entra arranca a oscuras.
- *  `shatter`: grietas de luz que bajan hasta el pie del árbol. */
-export type WipeStyle = 'mosaic' | 'paint' | 'ink' | 'shatter'
+/** Cada pantalla entra a su manera. `unfold`: el plano doblado que se abre (Perfil). `ink`: tinta negra desde el clic (Habilidades).
+ *  `shatter`: grietas de luz que bajan hasta el pie del árbol (Proyectos). `paint`: brochazos blancos y un anillo (Trayectoria).
+ *  `cape`: la capa de Megumin, para volver al menú. */
+export type WipeStyle = 'unfold' | 'ink' | 'shatter' | 'paint' | 'cape'
 
 export type WipeHandle = {
   /** Tapa la pantalla desde `origin`, llama a `swap` cuando no se ve nada y vuelve a abrir. */
   run: (origin: Point | null, swap: () => void, style?: WipeStyle) => void
 }
-
-const COVER = 720
-const HOLD = 420
-const OPEN = 950
-/** Cuánto tarda la onda en cruzar la pantalla, respecto de lo que tarda cada rombo. */
-const SPREAD = 1.7
-
-type Cell = { x: number; y: number; late: number; tint: string }
 
 /** Brochazos que entran por la derecha hasta tapar todo; al abrir, un anillo claro cruza la pantalla. */
 async function paintWipe(g: G, W: number, H: number, swap: () => void) {
@@ -103,7 +98,7 @@ async function inkWipe(g: G, W: number, H: number, from: Point, swap: () => void
   })
 }
 
-/** Transición entre pantallas: un mosaico de rombos que nace en el clic, un emblema de brújula y otra onda que abre. */
+/** Lienzo donde se dibujan las transiciones entre pantallas. */
 export const Wipe = forwardRef<WipeHandle>(function Wipe(_, ref) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const queue = useRef(Promise.resolve())
@@ -116,121 +111,15 @@ export const Wipe = forwardRef<WipeHandle>(function Wipe(_, ref) {
     const g = el.getContext('2d')!
     el.style.visibility = 'visible'
 
-    if (style !== 'mosaic') {
-      if (style === 'paint') await paintWipe(g, W, H, swap)
-      else await (style === 'ink' ? inkWipe : shatterWipe)(g, W, H, origin ?? { x: W / 2, y: H / 2 }, swap)
-      el.style.visibility = 'hidden'
-      return
-    }
-
-    const size = Math.max(26, Math.min(W, H) / 15)
-    const r = rng(5)
-    const cells: Cell[] = []
-    for (let j = -1; j <= H / size + 1; j++) {
-      for (let i = -1; i <= W / size + 1; i++) {
-        const k = r()
-        cells.push({
-          x: (i + (j % 2 ? 0.5 : 0)) * size, y: j * size, late: r() * 0.14,
-          tint: k < 0.07 ? '#e9c06a' : k < 0.17 ? '#8e98ae' : k < 0.34 ? '#26315c' : '#0b0d16',
-        })
-      }
-    }
-
-    const mosaic = (from: { x: number; y: number }, t: number, closing: boolean) => {
-      const far = Math.hypot(Math.max(from.x, W - from.x), Math.max(from.y, H - from.y))
-      g.clearRect(0, 0, W, H)
-      for (const c of cells) {
-        const wave = (Math.hypot(c.x - from.x, c.y - from.y) / far) * 0.86 + c.late
-        let k = clamp(t * (1 + SPREAD) - wave * SPREAD)
-        if (!closing) k = 1 - k
-        if (k <= 0) continue
-        const grow = k * k * (3 - 2 * k)
-        const R = size * 1.04 * grow
-        const turn = (1 - grow) * 0.9
-        const cos = Math.cos(turn) * R, sin = Math.sin(turn) * R
-        g.beginPath()
-        g.moveTo(c.x + cos, c.y + sin)
-        g.lineTo(c.x - sin, c.y + cos)
-        g.lineTo(c.x - cos, c.y - sin)
-        g.lineTo(c.x + sin, c.y - cos)
-        g.closePath()
-        g.fillStyle = '#0b0d16'
-        g.fill()
-        // En el frente de la onda los rombos brillan; al asentarse quedan negros.
-        const spark = 1 - clamp((k - 0.55) / 0.45)
-        if (spark > 0) {
-          g.globalAlpha = spark
-          g.fillStyle = c.tint
-          g.fill()
-          g.strokeStyle = '#e9c06a'
-          g.lineWidth = 1
-          g.stroke()
-          g.globalAlpha = 1
-        }
-      }
-    }
-
-    /** Brújula dorada: `t` la dibuja (0..1) y `fade` la apaga. */
-    const emblem = (t: number, fade: number) => {
-      const R = Math.min(W, H) * 0.1
-      const ease = 1 - (1 - clamp(t)) ** 3
-      g.save()
-      g.translate(W / 2, H / 2)
-      g.globalAlpha = fade
-      g.strokeStyle = g.fillStyle = '#e9c06a'
-      g.lineWidth = 1.5
-      g.beginPath()
-      g.arc(0, 0, R * (1 + (1 - fade) * 0.5), -Math.PI / 2, -Math.PI / 2 + ease * Math.PI * 2)
-      g.stroke()
-      g.beginPath()
-      g.arc(0, 0, R * 0.8, Math.PI / 2, Math.PI / 2 - ease * Math.PI * 2, true)
-      g.stroke()
-      for (const side of [-1, 1]) {
-        g.fillRect(side * R * 1.25, -0.75, side * ease * W * 0.22, 1.5)
-        g.save()
-        g.translate(side * R * 1.25, 0)
-        g.rotate(Math.PI / 4)
-        g.fillRect(-3, -3, 6 * ease, 6 * ease)
-        g.restore()
-      }
-      g.rotate((1 - ease) * -2.2)
-      g.beginPath()
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2
-        const d = R * ease * (i % 2 ? 0.13 : i % 4 ? 0.36 : 0.68)
-        g.lineTo(Math.cos(a) * d, Math.sin(a) * d)
-      }
-      g.fill()
-      g.restore()
-    }
-
-    const middle = { x: W / 2, y: H / 2 }
-    const black = () => {
-      g.fillStyle = '#0b0d16'
-      g.fillRect(0, 0, W, H)
-    }
-    await animate(COVER, (t) => {
-      mosaic(origin ?? middle, t, true)
-    })
-    await animate(HOLD, (t) => {
-      black()
-      emblem(t, 1)
-    })
-    // Con la pantalla tapada, montar la vista nueva puede tardar sin que se note.
-    swap()
-    await wait(60)
-    await nextFrame()
-    await animate(OPEN, (t) => {
-      mosaic(middle, t, false)
-      const fade = 1 - clamp(t * 3.2)
-      if (fade > 0) emblem(1, fade)
-    })
-    g.clearRect(0, 0, W, H)
+    const from = origin ?? { x: W / 2, y: H / 2 }
+    if (style === 'cape') await capeWipe(g, W, H, swap)
+    else if (style === 'paint') await paintWipe(g, W, H, swap)
+    else await { ink: inkWipe, shatter: shatterWipe, unfold: unfoldWipe }[style](g, W, H, from, swap)
     el.style.visibility = 'hidden'
   }
 
   useImperativeHandle(ref, () => ({
-    run: (origin, swap, style = 'mosaic') => {
+    run: (origin, swap, style = 'cape') => {
       queue.current = queue.current.then(() => play(origin, swap, style))
     },
   }))

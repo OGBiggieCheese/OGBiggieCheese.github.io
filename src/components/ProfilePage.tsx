@@ -3,30 +3,9 @@ import portrait from '../assets/perfil/retrato.webp'
 import { about, awards, featured, places, stats, type Note } from '../data/perfil'
 import { email, links, profile } from '../data/portfolio'
 import { CityMap } from './CityMap'
-import { Air } from './Air'
 import { Icon } from './Icon'
 import { TopBar, type PageProps } from './TopBar'
 import { useTall } from './useTall'
-
-/** Número que sube desde cero al entrar. */
-function Count({ to }: { to: number }) {
-  const [n, setN] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? to : 0))
-  useEffect(() => {
-    if (n === to) return
-    let raf = 0
-    const start = performance.now() + 900
-    const step = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - start) / 900))
-      setN(Math.round(to * (1 - (1 - t) ** 3)))
-      if (t < 1) raf = requestAnimationFrame(step)
-    }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-    // Solo al entrar.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [to])
-  return <>{n}</>
-}
 
 /** Adornos de la tarjeta. Coordenadas en píxeles de una pantalla de 1920. */
 function CardArt() {
@@ -97,7 +76,6 @@ export function ProfilePage(props: PageProps) {
     <div className="profile">
       <CityMap tall={tall} selected={note.id} onSelect={(id) => setNote(places.find((p) => p.id === id)!)} />
 
-      <Air kind="perfil" />
       <TopBar {...props} current="perfil" subtitle={`Tarjeta de presentación de ${profile.firstName}`} />
 
       <section className="card" aria-label="Tarjeta de presentación">
@@ -110,14 +88,14 @@ export function ProfilePage(props: PageProps) {
         <p className="card-ribbon">{profile.role}</p>
         <button type="button" className="card-mail" onClick={copy} title="Copiar el correo">{copied || email}<Icon name="copy" /></button>
 
-        <dl className="card-top"><dt>Podios en jams</dt><dd><Count to={stats.gold + stats.silver} /></dd></dl>
+        <dl className="card-top"><dt>Podios en jams</dt><dd>{stats.gold + stats.silver}</dd></dl>
         <dl className="card-big">
-          <div><dd><Count to={stats.projects} /></dd><dt>proyectos</dt></div>
-          <div><dd><Count to={stats.tech} /></dd><dt>tecnologías</dt></div>
+          <div><dd>{stats.projects}</dd><dt>proyectos</dt></div>
+          <div><dd>{stats.tech}</dd><dt>tecnologías</dt></div>
         </dl>
         <dl className="card-low">
-          <div><dt>Proyectos web</dt><dd><Count to={stats.web} /></dd></div>
-          <div><dt>Videojuegos</dt><dd><Count to={stats.games} /></dd></div>
+          <div><dt>Proyectos web</dt><dd>{stats.web}</dd></div>
+          <div><dt>Videojuegos</dt><dd>{stats.games}</dd></div>
         </dl>
 
         {featured.map((p, i) => (

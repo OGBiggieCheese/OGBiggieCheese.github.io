@@ -16,8 +16,8 @@ import { listen, sound } from './sound'
 import { Wipe, type WipeHandle, type WipeStyle } from './components/Wipe'
 
 type View = Camera | PageId
-/** Cada pantalla entra a su manera; el resto usa los rombos. */
-const entrance: Partial<Record<View, WipeStyle>> = { trayectoria: 'paint', habilidades: 'ink', proyectos: 'shatter' }
+/** Cada sección entra a su manera; al menú se vuelve con la capa. */
+const entrance: Partial<Record<View, WipeStyle>> = { perfil: 'unfold', trayectoria: 'paint', habilidades: 'ink', proyectos: 'shatter' }
 const readView = (): View => {
   // Puede venir con algo para abrir: #proyectos/cattus
   const id = location.hash.slice(1).split('/')[0]

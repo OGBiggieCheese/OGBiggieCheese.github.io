@@ -72,7 +72,6 @@
   a, button { color: #24349c; }
 }
 @keyframes letter { from { opacity: 0; transform: perspective(1200px) translateY(60px) rotateX(-55deg) scaleY(.5); } 45% { opacity: 1; } }
-.letter-kicker { font-style: italic; color: #6b7093; }
 .stamp {
   position: absolute;
   top: calc(var(--k) * 34);
@@ -146,7 +145,7 @@
   .letter-sheet { padding: 40px 28px 30px; font-size: 17px; h2 { font-size: 34px; } }
   .stamp { top: 66px; right: 28px; scale: .72; transform-origin: 100% 0; }
   .postmark { display: none; }
-  .letter-kicker, .letter-sheet h2 { padding-right: 70px; }
+  .letter-sheet h2 { padding-right: 70px; }
   .letter-mail > span { font-size: 18px; }
   .seal { right: 26px; bottom: 22px; scale: .85; }
 }

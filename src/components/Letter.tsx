@@ -33,7 +33,6 @@ export function Letter({ open, onClose }: { open: boolean; onClose: () => void }
           <path d="M50 30l5 15 15 5-15 5-5 15-5-15-15-5 15-5z" fill="currentColor" />
           <path d="M92 28q12-8 24 0t24 0 24 0 24 0M96 43q12-8 24 0t24 0 24 0 24 0M96 58q12-8 24 0t24 0 24 0 24 0M92 73q12-8 24 0t24 0 24 0 24 0" />
         </svg>
-        <p className="letter-kicker">Para quien siga este camino</p>
         <h2 id="letter-title">Escribime</h2>
         <p>Busco un puesto full-time como desarrollador full stack, y también tomo trabajos freelance. Contame qué tenés en mente.</p>
         <div className="letter-mail">
