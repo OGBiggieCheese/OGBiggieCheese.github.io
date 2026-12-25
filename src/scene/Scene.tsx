@@ -89,6 +89,12 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
     let palaceG: G
     const born = performance.now()
 
+    /** Alto de cada capa, para saber cuáles quedan fuera de la pantalla. Un lienzo sin pintar mide 150 px: hay que volver a medir después de cada trabajo. */
+    const measure = () => {
+      for (const l of layers) l.box = [l.el.offsetTop, l.el.offsetHeight]
+      placed = ''
+    }
+
     const paint = () => {
       H = el.clientHeight
       W = el.clientWidth + PAD * 2
@@ -170,14 +176,15 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
 
       liveG = setup(canvas('live'), W, H, 1)
       live = new Live(W, H)
-      // Alto de cada capa, para saber cuáles quedan fuera de la pantalla.
-      for (const l of layers) l.box = [l.el.offsetTop, l.el.offsetHeight]
-      placed = ''
+      measure()
       clearTimeout(idle)
       idle = window.setTimeout(chores, 500)
     }
     const chores = () => {
-      if (jobs.length) jobs.shift()!()
+      if (jobs.length) {
+        jobs.shift()!()
+        measure()
+      }
       else if (!asleep.current && cam === 0 && target.current === 0) {
         raise?.()
         raise = undefined
@@ -204,7 +211,10 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
         goal = target.current
         from = cam
         // Por si alguien baja antes de que termine de pintarse.
-        jobs.splice(0).forEach((job) => job())
+        if (jobs.length) {
+          jobs.splice(0).forEach((job) => job())
+          measure()
+        }
         start = performance.now()
       }
       if (cam !== goal) {
