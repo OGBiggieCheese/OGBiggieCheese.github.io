@@ -1,6 +1,7 @@
 /** Plano de la ciudad: manzanas, avenidas, compases y rótulos inventados. */
 import { building, SPRITE } from './buildings'
 import { lerp, pick, rng, type G, type Rng } from './brush'
+import { current, stroke } from './oil'
 
 export type Anchor = { x: number; y: number; r: number }
 
@@ -54,6 +55,13 @@ function compass(g: G, x: number, y: number, r: number, ink: string) {
   }
 }
 
+/** Tonos de los campos: casi todos en plata azulada, y alguno segado. */
+const FIELDS = [
+  ['#6f7d99', '#8593ad', '#5c6b8b', '#98a4ba'], ['#5f6e8d', '#74839f', '#4d5c7e', '#8b98b0'],
+  ['#a9b1bf', '#c6ccd6', '#939db0', '#d9dce1'], ['#6f7d99', '#5570a0', '#7d93bb', '#94a0b6'],
+  ['#b5ae98', '#d3cab0', '#9d9a8f', '#c4bfae'],
+]
+
 /** `u` es el tamaño de referencia (1% del alto en escritorio). */
 export function paintMap(g: G, W: number, H: number, u: number, anchors: Anchor[]) {
   const r = rng(71)
@@ -72,9 +80,19 @@ export function paintMap(g: G, W: number, H: number, u: number, anchors: Anchor[
   const span = Math.ceil((W + H) / cell / 2) + 1
   for (let i = -span; i < span; i++) for (let j = -span; j < span; j++) {
     const x = i * cell, y = j * cell, w = cell * 0.84
-    g.globalAlpha = 0.16 + r() * 0.22
-    g.fillStyle = pick(r, ['#6f7d99', '#7b88a2', '#5f6e8d', '#c4c9d2'])
-    g.fillRect(x, y, w, w)
+    // Vista desde arriba, cada manzana es un campo: los surcos van en su propia dirección.
+    if (Math.hypot(x + w / 2, y + w / 2) < Math.hypot(W, H) / 2 + cell) {
+      const tones = pick(r, FIELDS)
+      const way = pick(r, [0, Math.PI / 2, 0.5, -0.6]) + (r() - 0.5) * 0.3
+      const bend = (r() - 0.5) * 0.09
+      const furrow = (px: number, py: number) => way + ((px - x) + (py - y)) * bend / u
+      g.save()
+      g.beginPath()
+      g.rect(x, y, w, w)
+      g.clip()
+      for (let k = 0; k < 46; k++) stroke(g, r, x + (r() * 1.3 - 0.3) * w, y + r() * w, u * (3 + r() * 4), u * (0.5 + r() * 0.7), furrow, tones, 0.5)
+      g.restore()
+    }
     g.globalAlpha = 0.42
     g.strokeStyle = '#dfe3ea'
     g.lineWidth = 1
@@ -112,6 +130,14 @@ export function paintMap(g: G, W: number, H: number, u: number, anchors: Anchor[
   road(W * 0.36, -10, W * 0.8, H * 1.05, u * 6, 0.6)
   road(-10, H * 0.72, W * 1.02, H * 0.5, u * 5, 0.5)
   road(W * 0.2, H * 1.05, W * 0.62, -10, u * 3, 0.32)
+  // Las avenidas se pintan a lo largo.
+  for (const [x0, y0, x1, y1, w] of [[W * 0.36, -10, W * 0.8, H * 1.05, 5], [-10, H * 0.72, W * 1.02, H * 0.5, 4], [W * 0.2, H * 1.05, W * 0.62, -10, 2.4]]) {
+    const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0)
+    for (let i = 0; i < L / (u * 0.7); i++) {
+      const d = r() * L, o = (r() - 0.5) * w * u
+      stroke(g, r, x0 + Math.cos(a) * d - Math.sin(a) * o, y0 + Math.sin(a) * d + Math.cos(a) * o, u * (3 + r() * 5), u * (0.4 + r() * 0.5), () => a, ['#f4f3ee', '#dfe2e8', '#c5cbd8', '#efe6cf'], 0.42)
+    }
+  }
 
   // Zonas teñidas y compases alrededor de cada edificio.
   for (const { x, y, r: R } of anchors) {
@@ -125,6 +151,14 @@ export function paintMap(g: G, W: number, H: number, u: number, anchors: Anchor[
     g.beginPath()
     g.arc(x, y, R * 0.7, 0, 7)
     g.fill()
+    // El aire gira alrededor de cada edificio, como la luz de un farol.
+    const spin = current(() => 0, [{ x, y, r: R * 9 }])
+    for (let i = 0; i < 300; i++) {
+      const a = r() * Math.PI * 2, d = R * Math.sqrt(0.06 + r() * 0.8)
+      const k = d / R
+      stroke(g, r, x + Math.cos(a) * d, y + Math.sin(a) * d, u * (2 + r() * 4), u * (0.4 + r() * 0.6), spin,
+        k < 0.62 ? ['#e6e6e2', '#c9d0dd', '#f1e7cb', '#aab5ca'] : ['#4a5c88', '#5f719b', '#394a76', '#7f8fb3'], 0.5)
+    }
     g.globalAlpha = 0.75
     compass(g, x, y, R, '#27304a')
   }

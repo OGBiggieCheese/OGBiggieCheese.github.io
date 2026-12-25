@@ -212,7 +212,7 @@
   width: calc(var(--n) * 28);
   height: calc(var(--n) * 14);
   margin: calc(var(--n) * -7) 0 0 calc(var(--n) * -14);
-  background: linear-gradient(100deg, #17181f 20%, #474b59 55%, #2a3470 90%);
+  background: #1b1d2a var(--plate) 0 0 / 100% 100%;
   outline: 1px solid #757d98;
   box-shadow: calc(var(--n) * -1) calc(var(--n) * 1) 0 calc(var(--n) * -.6) #05060a, inset calc(var(--n) * -.8) 0 0 #b9bfd0;
   .skill-disc { left: calc(var(--n) * 2); top: calc(var(--n) * 1.7); background: #0a0b12; }

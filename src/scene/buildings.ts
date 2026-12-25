@@ -1,5 +1,6 @@
 /** Maquetas de los edificios del mapa: un mini motor 3D (caras planas, sin librerías). */
 import { clamp, lerp, rng, type G } from './brush'
+import { stroke } from './oil'
 
 export type BuildingId = 'catedral' | 'mansion' | 'reloj' | 'castillo' | 'observatorio' | 'casa'
 type V = [number, number, number]
@@ -235,6 +236,22 @@ function render(id: BuildingId) {
       g.fillStyle = fill
       path(g, q)
       g.fill()
+      // Cada cara se pinta a lo largo: las paredes hacia arriba, los techos siguiendo el alero.
+      const size = Math.sqrt(Math.abs(area) / 2)
+      if (size > 5) {
+        const wall = Math.abs(n[2]) < 0.3
+        const [ax, ay] = wall ? [top[0] - x0, top[1] - y0] : [q[1][0] - x0, q[1][1] - y0]
+        const way = Math.atan2(ay, ax)
+        const xs = q.map((p) => p[0]), ys = q.map((p) => p[1])
+        const left = Math.min(...xs), high = Math.min(...ys)
+        const wide = Math.max(...xs) - left, deep = Math.max(...ys) - high
+        g.save()
+        path(g, q)
+        g.clip()
+        for (let i = 0; i < Math.min(60, size * 1.6); i++) stroke(g, r, left + r() * wide, high + r() * deep, 5 + r() * 9, 1.2 + r() * 1.6, () => way + 0.06, [shade(light + 0.12), shade(light - 0.12), shade(light + 0.02)], 0.5)
+        g.restore()
+        path(g, q)
+      }
       g.strokeStyle = light > 0.5 ? 'rgba(38,46,72,.5)' : 'rgba(200,208,226,.22)'
       g.lineWidth = 0.6
       g.stroke()

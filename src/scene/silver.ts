@@ -2,6 +2,7 @@
 import { building, SPRITE, type BuildingId } from './buildings'
 import { glyphs } from './cityMap'
 import { clamp, dab, lerp, noise, pick, rng, type G, type Rng } from './brush'
+import { current, halo, stroke } from './oil'
 
 const sheet = (w: number, h: number) => {
   const c = document.createElement('canvas')
@@ -189,6 +190,17 @@ export function paintPaper(g: G, W: number, H: number, u: number, tall: boolean)
     const n = noise(x / (u * 26) + 3, y / (u * 20))
     dab(g, r, x, y, u * (8 + r() * 16), u * (3 + r() * 6), (r() - 0.5) * 0.5, n > 0.56 ? '#bccfda' : n > 0.4 ? '#eff1f2' : '#d3d7db', 0.2)
   }
+  // Un cielo pálido que da vueltas alrededor de las torres.
+  const pale = tall
+    ? [{ x: W * 0.12, y: u * 30, r: u * 18 }, { x: W * 0.9, y: u * 62, r: u * 16 }, { x: W * 0.15, y: u * 150, r: u * 22 }, { x: W * 0.85, y: u * 235, r: u * 22 }]
+    : [{ x: u * 40, y: H * 0.36, r: u * 15 }, { x: u * 100, y: H * 0.27, r: u * 17 }, { x: u * 52, y: H * 0.8, r: u * 15 }, { x: u * 112, y: H * 0.74, r: u * 19 }, { x: u * 150, y: H * 0.36, r: u * 18 }]
+  const breeze = current((x, y) => (noise(x / (u * 34), y / (u * 24)) - 0.5) * 1.3, pale)
+  const many = clamp((W * H * 0.7) / (u * u * 7), 800, 4200)
+  for (let i = 0; i < many; i++) {
+    const [x, y] = at(r() * 0.72, r())
+    const n = noise(x / (u * 15) + 3, y / (u * 11))
+    stroke(g, r, x, y, u * (3 + r() * 5), u * (0.5 + r() * 0.9), breeze, n > 0.6 ? ['#a5bfd2', '#bccfdd', '#8fa9c6'] : n > 0.38 ? ['#ffffff', '#f3f3ef', '#d5dfe6'] : ['#cdd4db', '#e9e6da', '#b9c4d2'], 0.4)
+  }
   g.strokeStyle = '#c0c6cc'
   g.lineWidth = 1
   g.globalAlpha = 0.45
@@ -265,6 +277,16 @@ export function paintPaper(g: G, W: number, H: number, u: number, tall: boolean)
     const n = noise(x / (u * 22), y / (u * 13) + 8)
     dab(g, r, x, y, u * (8 + r() * 15), u * (2 + r() * 5), (r() - 0.5) * 0.4, n > 0.52 ? '#27326a' : '#0f1530', 0.22)
   }
+  // La noche estrellada del final.
+  const deep = [[0.85, 0.24], [0.94, 0.66], [0.99, 0.18]].map(([t, c]) => { const [x, y] = at(t, c); return { x, y, r: u * 20 } })
+  const nightAir = current((x, y) => (noise(x / (u * 30), y / (u * 20)) - 0.5) * 1.5, deep)
+  for (let i = 0; i < 1500; i++) {
+    const t = r()
+    const [x, y] = at(lerp(end - 0.1, 1, t), r())
+    const n = noise(x / (u * 14), y / (u * 10) + 8)
+    stroke(g, r, x, y, u * (4 + r() * 6), u * (0.6 + r() * 1.1), nightAir, n > 0.55 ? ['#33459c', '#2a3a86', '#4a60c4'] : ['#1a2454', '#141b40', '#232f6c'], 0.42 * clamp(t * 6))
+  }
+  for (const [t, c, s] of [[0.835, 0.12, 5], [0.9, 0.4, 4], [0.97, 0.52, 6], [0.93, 0.9, 4.5]]) halo(g, r, ...at(t, c), u * s, ['#f6e3a6', '#e9c06a', '#fff4d2'], ['#5468d8', '#7f92f0', '#c9a65a'], 0.7)
   for (let i = 0; i < 150; i++) {
     const [x, y] = at(lerp(end - 0.04, 1, r()), r())
     g.globalAlpha = 0.25 + r() * 0.65
@@ -350,6 +372,14 @@ export function paintBloom(g: G, S: number, heart = true) {
       const x = lerp(inner, outer, r()), y = r() * h
       const n = noise(x / (R * 0.12) + i * 7, y / (R * 0.07))
       dab(p, r, x, y, R * (0.06 + r() * 0.1), R * (0.02 + r() * 0.04), (r() - 0.5) * 0.6, n > 0.52 ? '#93a0c8' : '#262c42', 0.09)
+    }
+    // Pintura cargada, a lo largo del pétalo.
+    const grow = (x: number, y: number) => Math.cos(clamp((x - inner) / (outer - inner)) * Math.PI * 0.66) * (y / h - 0.5) * 0.9
+    for (let k = 0; k < 230; k++) {
+      const y = r() * h
+      // La luz pega de un lado.
+      const lit = y / h + (r() - 0.5) * 0.5 < 0.42
+      stroke(p, r, lerp(inner, outer, r()) - R * 0.04, y, R * (0.05 + r() * 0.09), R * (0.007 + r() * 0.011), grow, lit ? ['#8fa2ea', '#6f86de', '#b9c6f4', '#5a70cc'] : ['#3a4896', '#2c3878', '#4c5cb4', '#5f6fc8'], 0.5)
     }
     p.lineWidth = Math.max(0.6, R * 0.0016)
     for (let k = 0; k < 34; k++) {

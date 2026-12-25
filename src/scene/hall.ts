@@ -1,5 +1,6 @@
 /** Fondo de Premios: el eclipse de la portada, apagado, y Buenos Aires en línea fina como en un plano. */
-import { clamp, rng, type G } from './brush'
+import { clamp, noise, rng, type G } from './brush'
+import { current, stroke } from './oil'
 import { glyphs } from './cityMap'
 import { HOLE, paintHole, paintVortex } from './title'
 
@@ -28,6 +29,17 @@ export function paintAwards(g: G, W: number, H: number) {
   night.addColorStop(1, '#07080f')
   g.fillStyle = night
   g.fillRect(0, H * 0.3, W, H)
+  // Esa noche también es pintura: olas que se enroscan a los costados.
+  const q = rng(27), m = Math.min(H, W * 1.5)
+  const tide = current((x, y) => (noise(x / (m * 0.24), y / (m * 0.14)) - 0.5) * 0.9, [
+    { x: W / 2 - m * 0.72, y: H * 0.7, r: m * 0.17 }, { x: W / 2 + m * 0.76, y: H * 0.62, r: m * 0.17 }, { x: W / 2 + m * 0.36, y: H * 0.95, r: m * 0.13 },
+  ])
+  for (let i = 0; i < 1100; i++) {
+    const t = q()
+    const y = H * (0.42 + t * 0.58), x = q() * W
+    const k = noise(x / (m * 0.13), y / (m * 0.08))
+    stroke(g, q, x, y, m * (0.03 + q() * 0.06), m * (0.004 + q() * 0.008), tide, k > 0.56 ? ['#222e7c', '#1a2362', '#2b3a96'] : ['#0e1233', '#141a48', '#0a0c22'], 0.4 * clamp(t * 4))
+  }
 
   // La ciudad: x en altos de pantalla desde el centro, y hacia arriba desde el piso.
   // En vertical va al pie, debajo de los textos.

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react
 import still from '../assets/megumin.webp'
 import { skills, usedIn } from '../data/habilidades'
 import { clamp, dab, rng } from '../scene/brush'
-import { paintDial } from '../scene/dial'
+import { paintDial, plateArt } from '../scene/dial'
 import { Air } from './Air'
 import { Icon } from './Icon'
 import { SidePanel } from './SidePanel'
@@ -87,6 +87,7 @@ export function SkillsPage(props: PageProps) {
     const H = tall ? Math.max(h, LENGTH * u + 62) : h
     const W = tall ? w : w * 1.45
     const top = tall ? 62 : h / 2 - 50 * u
+    root.current!.style.setProperty('--plate', `url(${plateArt()})`)
     paintDial(fit(art.current!, W, H), W, H, w / 2 + dial.x * u, top + dial.y * u, dial.R * u, u, tall)
   }, tall)
 

@@ -50,6 +50,7 @@ Las portadas en gris recuperan el color al señalarlas o abrirlas. Para sumar un
 
 ## Lo que une a todas las pantallas
 
+- **Óleo** (`src/scene/oil.ts`): todos los fondos se pintan con pinceladas cargadas que siguen una corriente, a la manera de Van Gogh. La dirección siempre sale de algo dibujado: los surcos de cada manzana en Perfil, el giro del reloj en Habilidades, la copa del árbol en Proyectos, el largo del pétalo en Trayectoria, las dunas en el Menú. Las estrellas con halo van pocas y nunca detrás de un texto.
 - **Aire** (`src/components/Air.tsx`): solo donde sale de algo dibujado ahí: los trazos de la bóveda en Proyectos y los pétalos de la flor en Trayectoria. Publica `--mx` y `--my` para el paralaje de las figuras.
 - **Sonido** (`src/sound.ts`): caja de música y efectos hechos con Web Audio, sin archivos. Arranca apagado y recuerda la elección.
 - **El contacto** (`src/components/Contact.tsx`): va escrito sobre la capa de Megumin, con el correo como protagonista. Sin tarjeta, íconos ni botones. Cualquier enlace `mailto:` lo abre; también está en la barra y en el panel de «Hoy».

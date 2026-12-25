@@ -1,5 +1,6 @@
 /** Pinturas del menú: nubes, piso y banda dorada. */
 import { clamp, dab, lerp, line, noise, pick, rng, spiral, strokeSpiral, type G } from './brush'
+import { stroke } from './oil'
 
 function cloud(g: G, r: () => number, x: number, y: number, s: number, fill: string[], edge: string[]) {
   const puffs = Array.from({ length: 13 }, (_, i) => {
@@ -79,6 +80,19 @@ export function paintFloor(g: G, W: number, FH: number, H: number) {
   for (let i = 0; i < 1500; i++) {
     const y = H * lerp(0.07, 0.24, r())
     dab(g, r, r() * W, y, 40 + r() * 150, 1.5 + r() * 6, (r() - 0.5) * 0.1, pick(r, ['#fff', '#f3dfe6', '#b9bde4', '#d9cbe6', '#fbeef0']), 0.1 + r() * 0.24)
+  }
+  // Arena a pinceladas: sigue la loma de las dunas y se curva alrededor de Megumin.
+  const mid = W / 2
+  const dune = (x: number, y: number) => {
+    const slope = (noise((x + H * 0.02) / (H * 0.16), 3) - noise((x - H * 0.02) / (H * 0.16), 3)) * -0.9
+    const ring = Math.atan2(-(x - mid) * 0.2, (y - H * 0.17) * 5) * 0.25
+    return slope * clamp(1.4 - y / (H * 0.12)) + (Math.abs(x - mid) < H * 0.6 ? Math.sin(ring) * 0.35 : 0) + (noise(x / (H * 0.12), y / (H * 0.03)) - 0.5) * 0.35
+  }
+  for (let i = 0; i < W * 1.5; i++) {
+    const x = r() * W, t = r()
+    const y = Math.max(top(x) + H * 0.006, H * lerp(0.03, 0.24, t))
+    const k = noise(x / (H * 0.14), y / (H * 0.022))
+    stroke(g, r, x, y, H * lerp(0.022, 0.075, t), H * lerp(0.0035, 0.01, t), dune, k > 0.6 ? ['#ffffff', '#fff3e4', '#f6dfe4'] : k > 0.4 ? ['#e3cfe2', '#d3c7e8', '#f0c9cf'] : ['#8f97d8', '#7680cc', '#c08fc0'], 0.62)
   }
   // Vetas de tinta en el piso, como papel marmolado visto de costado: se enroscan alrededor de Megumin.
   const vein = (x: number, y: number, size: number, turns: number, start: number, dir: number, color: string, alpha: number, wid: number) => {

@@ -1,6 +1,7 @@
 /** Fondo de Proyectos: un salón a oscuras con el piso iluminado, y el árbol de luz. */
 import { glyphs } from './cityMap'
 import { clamp, dab, lerp, line, noise, pick, rng, type G, type Pt } from './brush'
+import { current, halo, stroke } from './oil'
 import { spire } from './silver'
 
 export function paintHall(g: G, W: number, H: number, cx: number, floor: number, u: number) {
@@ -13,11 +14,28 @@ export function paintHall(g: G, W: number, H: number, cx: number, floor: number,
   glow.addColorStop(1, 'rgba(8,8,20,0)')
   g.fillStyle = glow
   g.fillRect(0, 0, W, H)
-  const n = clamp((W * H) / 1500, 300, 1500)
+  // El aire del salón gira alrededor de la copa, y a los costados se enrosca en remolinos.
+  const crown = floor - u * 46
+  const eyes = [{ x: cx, y: crown, r: u * 34, dir: 1 as const }]
+  for (let y = crown - u * 8, side = 1; y > -u * 20; y -= u * 44, side = -side) {
+    eyes.push({ x: cx - side * u * 66, y, r: u * 20, dir: 1 }, { x: cx + side * u * 72, y: y + u * 22, r: u * 17, dir: 1 })
+    if (y < crown - u * 30) eyes.push({ x: cx + side * u * 24, y, r: u * 20, dir: 1 })
+  }
+  const air = current((x, y) => (noise(x / (u * 30), y / (u * 22)) - 0.5) * 1.6, eyes)
+  const n = clamp((W * H) / 420, 700, 5200)
   for (let i = 0; i < n; i++) {
     const x = r() * W, y = r() * H
-    const k = noise(x / (u * 20), y / (u * 16))
-    dab(g, r, x, y, u * (6 + r() * 12), u * (1 + r() * 4), (r() - 0.5) * 0.7 + (k > 0.5 ? 1.3 : 0), k > 0.55 ? '#232c66' : '#05050c', 0.16)
+    const k = noise(x / (u * 17), y / (u * 13)) * 0.7 + (H > W ? 0.14 : 0) + 0.45 * Math.exp(-(((x - cx) / (u * 60)) ** 2) - ((y - crown) / (u * 40)) ** 2)
+    stroke(g, r, x, y, u * (4 + r() * 7), u * (0.6 + r() * 1.3), air,
+      k > 0.66 ? ['#2b3a9c', '#1f2b78', '#3b4fc0', '#263488'] : k > 0.42 ? ['#1a2362', '#141b4c', '#222e7c', '#10153c'] : ['#0a0c22', '#0e1233', '#141a46'], 0.42)
+  }
+  // Faroles de luz en el fondo.
+  const stars: { x: number; y: number }[] = []
+  for (const [dx, dy, s] of [[-41, -36, 5], [40, -44, 6], [-84, -4, 4.5], [88, 6, 5], [-20, -48, 3.4], [63, -14, 3.6]]) {
+    for (let y = crown + dy * u; y > -u * 10; y -= u * 96) {
+      halo(g, r, cx + dx * u, y, u * s, ['#f6e3a6', '#e9c06a', '#fff4d2'], ['#5468d8', '#7f92f0', '#c9a65a'], 0.6)
+      stars.push({ x: cx + dx * u, y })
+    }
   }
 
   // Arcos ojivales del salón, apenas marcados.
@@ -97,6 +115,14 @@ export function paintHall(g: G, W: number, H: number, cx: number, floor: number,
     g.lineTo(cx + a * 5 - w * 4, floor + u * 34)
     g.fill()
   }
+  // El reflejo del árbol se abre hacia adelante, a pinceladas.
+  const rays = (x: number, y: number) => Math.atan2(y - floor + u * 8, (x - cx) * 0.75)
+  for (let i = 0; i < 900; i++) {
+    const t = r() ** 1.4
+    const x = cx + (r() - 0.5) * Math.min(W, u * 210), y = floor + u * lerp(0, 24, t)
+    const lit = Math.exp(-(((x - cx) / (u * 34)) ** 2))
+    stroke(g, r, x, y, u * lerp(2, 9, t), u * lerp(0.35, 1.5, t), rays, r() < 0.3 + lit * 0.4 ? ['#dfe5ff', '#b3c0f6', '#f7f4ea'] : ['#5f6fc8', '#3f4ca0', '#8492e0', '#2f3a86'], 0.4)
+  }
   g.restore()
   for (let i = 0; i < 260; i++) {
     const t = r()
@@ -111,6 +137,7 @@ export function paintHall(g: G, W: number, H: number, cx: number, floor: number,
   // Relleno del collage: barras corridas, letras y polvo.
   for (let k = 0; k < Math.max(8, (W * H) / (u * u * 1700)); k++) {
     const x = r() * W, y = r() * floor
+    if (stars.some((s) => Math.abs(s.x - x - u * 5) < u * 12 && Math.abs(s.y - y) < u * 9)) continue
     g.strokeStyle = '#5b68b4'
     g.globalAlpha = 0.35
     for (let j = 0; j < 3; j++) glyphs(g, r, x, y + j * u * 1.5, u * 0.8, 8 + Math.floor(r() * 8))
