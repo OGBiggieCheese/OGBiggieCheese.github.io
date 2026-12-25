@@ -71,6 +71,8 @@ const icons = {
   shield: <path d="M24 5l16 6v12c0 10-7 16-16 20C15 39 8 33 8 23V11zM17 24l5 5 10-11" />,
   search: <path d="M20 7a13 13 0 1 0 0 26 13 13 0 1 0 0-26zM30 30l12 12M14 20l4 4 8-8" />,
   chart: <path d="M7 6v36h35M15 34V24M23 34V15M31 34V21M39 34V10" />,
+  sound: <path d="M7 18v12h8l11 9V9L15 18zM32 18c4 3 4 9 0 12M37 11c9 7 9 19 0 26" />,
+  mute: <path d="M7 18v12h8l11 9V9L15 18zM33 19l9 10M42 19l-9 10" />,
   next: <path d="M18 8l16 16-16 16" />,
   arrow: <path d="M24 40V9M12 21L24 8l12 13" />,
 } satisfies Record<string, ReactNode>

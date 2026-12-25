@@ -9,13 +9,18 @@ import { ProjectsPage } from './components/ProjectsPage'
 import { SkillsPage } from './components/SkillsPage'
 import { TrailPage } from './components/TrailPage'
 import { isPage, type PageId } from './components/TopBar'
+import { Letter } from './components/Letter'
+import { SoundButton } from './components/SoundButton'
+import { profile, sections } from './data/portfolio'
+import { listen, sound } from './sound'
 import { Wipe, type WipeHandle, type WipeStyle } from './components/Wipe'
 
 type View = Camera | PageId
 /** Cada pantalla entra a su manera; el resto usa los rombos. */
 const entrance: Partial<Record<View, WipeStyle>> = { trayectoria: 'paint', habilidades: 'ink', proyectos: 'shatter' }
 const readView = (): View => {
-  const id = location.hash.slice(1)
+  // Puede venir con algo para abrir: #proyectos/cattus
+  const id = location.hash.slice(1).split('/')[0]
   return id === 'menu' || isPage(id) ? id : 'title'
 }
 
@@ -43,6 +48,8 @@ export default function App() {
     }
     const sync = () => {
       const next = readView()
+      if (next === shown.current) return
+      sound.whoosh()
       if (isPage(next) || isPage(shown.current)) {
         wipe.current!.run(origin.current, () => show(readView()), entrance[next])
         origin.current = null
@@ -51,8 +58,8 @@ export default function App() {
     addEventListener('hashchange', sync)
     return () => removeEventListener('hashchange', sync)
   }, [])
-  const go = useCallback((v: View) => {
-    if (readView() !== v) location.hash = v === 'title' ? '' : v
+  const go = useCallback((v: View, item?: string) => {
+    if (readView() !== v) location.hash = v === 'title' ? '' : item ? `${v}/${item}` : v
   }, [])
 
   useEffect(() => {
@@ -63,6 +70,27 @@ export default function App() {
     addEventListener('click', remember, true)
     return () => removeEventListener('click', remember, true)
   }, [])
+
+  useEffect(listen, [])
+
+  // Cualquier enlace al correo abre la carta; adentro de ella, abre el programa de correo.
+  const [letter, setLetter] = useState(false)
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element).closest('a[href^="mailto:"]')
+      if (!a || a.closest('dialog')) return
+      e.preventDefault()
+      setLetter(true)
+    }
+    addEventListener('click', onClick)
+    return () => removeEventListener('click', onClick)
+  }, [])
+
+  useEffect(() => {
+    const here = sections.find((s) => s.id === view)?.label
+    const name = `${profile.firstName} ${profile.lastName}`
+    document.title = here ? `${here} | ${name}` : `${name} | ${profile.role}`
+  }, [view])
 
   // Con el menú quieto se van dibujando los edificios del Perfil, de a uno, para entrar sin espera.
   useEffect(() => {
@@ -76,6 +104,7 @@ export default function App() {
   const touchY = useRef(0)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return
       if (page) {
         if (e.key === 'Escape') go('menu')
       } else if (e.key === 'ArrowDown') go('menu')
@@ -85,7 +114,7 @@ export default function App() {
     if (page) return () => removeEventListener('keydown', onKey)
 
     // Durante la transición el hash ya cambió: la rueda no tiene que pisarlo.
-    const move = (v: Camera) => !isPage(readView()) && go(v)
+    const move = (v: Camera) => !isPage(readView()) && !document.querySelector('dialog[open]') && go(v)
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) > 12) move(e.deltaY > 0 ? 'menu' : 'title')
     }
@@ -127,6 +156,8 @@ export default function App() {
       {view === 'habilidades' && <SkillsPage {...exits} />}
       {view === 'proyectos' && <ProjectsPage {...exits} />}
       {view === 'trayectoria' && <TrailPage {...exits} />}
+      {!page && <SoundButton className="sound" />}
+      <Letter open={letter} onClose={() => setLetter(false)} />
       <Wipe ref={wipe} />
     </>
   )

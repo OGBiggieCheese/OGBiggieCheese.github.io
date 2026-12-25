@@ -6,11 +6,29 @@
     <title>Manuel Casimiro | Web Developer</title>
     <meta name="description" content="Portfolio de Manuel Casimiro, web developer full stack (MERN y MEAN) y desarrollador de videojuegos en Godot." />
     <meta name="theme-color" content="#0b1260" />
+    <!-- Vista previa al compartir. Al publicar, poner la dirección en VITE_SITE_URL (archivo .env). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content="Manuel Casimiro | Web Developer" />
+    <meta property="og:description" content="Desarrollador full stack y de videojuegos. Un portfolio que se recorre como un juego." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="El nombre Manuel Casimiro sobre una ciudad azul y dorada, bajo un eclipse" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>html, body { margin: 0; background: #0b1260; }</style>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="padding: 2em; color: #fff; font: 20px/1.5 Georgia, serif">
+        Soy Manuel Casimiro, desarrollador full stack. Esta página necesita JavaScript, pero podés
+        <a style="color: #f2c65e" href="/cv-manuel-casimiro.pdf">descargar mi CV</a> o
+        <a style="color: #f2c65e" href="mailto:manuelgcasimiro@gmail.com">escribirme</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { email } from '../data/portfolio'
 import { paths, stops, yearAt, years, type Stop } from '../data/trayectoria'
 import { paintBloom, paintPaper } from '../scene/silver'
+import { Air } from './Air'
 import { Icon } from './Icon'
 import { SidePanel } from './SidePanel'
 import { TopBar, type PageProps } from './TopBar'
@@ -288,6 +290,7 @@ export function TrailPage(props: PageProps) {
         </div>
       </div>
 
+      <Air kind="trayectoria" />
       <TopBar {...props} current="trayectoria" subtitle="El camino hasta hoy" />
 
       <p className="found"><b>{seen.size}</b><span>Hitos descubiertos<i>/{stops.length}</i></span></p>
@@ -304,7 +307,8 @@ export function TrailPage(props: PageProps) {
             <p className="chapter-date">{open.date}{open.place && <span>{open.place}</span>}</p>
             <p>{open.body}</p>
             {open.tags && <ul className="tags">{open.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
-            {open.project && <button type="button" className="to-project" onClick={() => props.onGo('proyectos')}>Verlo en Proyectos <Icon name="next" /></button>}
+            {open.project && <button type="button" className="to-project" onClick={() => props.onGo('proyectos', open.project)}>Verlo en Proyectos <Icon name="next" /></button>}
+            {open.size === 'now' && <a className="chapter-link" href={`mailto:${email}`}>Escribime</a>}
             <span className="chapter-year" aria-hidden="true">{years[yearAt(open.at)].label}</span>
           </>
         )}

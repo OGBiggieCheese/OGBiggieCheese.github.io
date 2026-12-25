@@ -55,5 +55,5 @@ export const skills: Skill[] = [
 /** Proyectos que usan alguna de sus tecnologías. */
 export const usedIn = (s: Skill) => {
   const names = s.tags.flatMap((t) => t.split(' / '))
-  return projects.filter((p) => p.tags.some((t) => names.includes(t))).map((p) => p.title)
+  return projects.filter((p) => p.tags.some((t) => names.includes(t)))
 }

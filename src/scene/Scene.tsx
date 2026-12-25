@@ -162,6 +162,8 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       for (const l of layers) {
         l.el.style.transform = `translate3d(${(-mx * l.m).toFixed(2)}px, ${(-cam * T * l.f).toFixed(2)}px, 0)`
       }
+      // Hasta que la cámara baja, el rosetón del menú no asoma detrás de la ciudad.
+      layer('disc').style.opacity = Math.min(1, cam * 5).toFixed(3)
       canvas('live').style.transform = `translate3d(${(-mx * DEPTH.vortex.m).toFixed(2)}px, 0, 0)`
       if (still.matches) return
       live.draw(liveG, dt, now / 1000, cam * T * DEPTH.vortex.f)

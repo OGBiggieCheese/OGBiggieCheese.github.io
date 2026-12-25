@@ -18,7 +18,8 @@ export type Stop = {
   body: string
   tags?: string[]
   /** También está en la sección Proyectos. */
-  project?: boolean
+  /** Su id en proyectos.ts. */
+  project?: string
 }
 
 /** En orden: así se recorren con las flechas. */
@@ -43,7 +44,7 @@ export const stops: Stop[] = [
     id: 'cattus', at: 3, lane: 0, size: 'big', icon: 'book', kind: 'Proyecto',
     title: 'Cattus Manga', date: '2024', place: 'ExpoSuiza 2024',
     body: 'Un lector de manga para el navegador. La versión actual es compatible con las extensiones de Mihon.',
-    tags: ['Next.js', 'React', 'TypeScript'], project: true,
+    tags: ['Next.js', 'React', 'TypeScript'], project: 'cattus',
   },
   {
     id: 'frontend', at: 4, lane: -1, size: 'big', icon: 'work', kind: 'Trabajo',

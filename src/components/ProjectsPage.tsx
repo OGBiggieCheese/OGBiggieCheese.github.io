@@ -1,7 +1,8 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import still from '../assets/megumin.webp'
 import { projects, type Project } from '../data/proyectos'
 import { paintHall, paintTree } from '../scene/vault'
+import { Air } from './Air'
 import { Icon } from './Icon'
 import { SidePanel } from './SidePanel'
 import { TopBar, type PageProps } from './TopBar'
@@ -127,6 +128,16 @@ export function ProjectsPage(props: PageProps) {
   }
   const p = projects[open]
 
+  // Si vino a ver uno (#proyectos/cattus), se abre cuando el árbol ya creció.
+  useEffect(() => {
+    const i = projects.findIndex((x) => x.id === location.hash.split('/')[1])
+    if (i < 0) return
+    const id = setTimeout(() => go(i), 1500)
+    return () => clearTimeout(id)
+    // Solo al entrar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   return (
     <div
       className="stage vault"
@@ -167,6 +178,7 @@ export function ProjectsPage(props: PageProps) {
         </div>
       </div>
 
+      <Air kind="proyectos" />
       <TopBar {...props} current="proyectos" subtitle="Lo que fui construyendo" />
 
       <SidePanel index={open} total={projects.length} noun="proyecto" title={p?.title} kind={p?.kind} onGo={go} onClose={() => setOpen(-1)}>

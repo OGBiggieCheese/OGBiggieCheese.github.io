@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react'
-import { sections, type SectionId } from '../data/portfolio'
+import { email, sections, type SectionId } from '../data/portfolio'
 import { Icon } from './Icon'
+import { SoundButton } from './SoundButton'
 
 export type PageId = SectionId
 // eslint-disable-next-line react-refresh/only-export-components
 export const isPage = (id: string): id is PageId => sections.some((s) => s.id === id)
 
-export type PageProps = { onHome: () => void; onMenu: () => void; onGo: (id: PageId) => void }
+export type PageProps = {
+  onHome: () => void
+  onMenu: () => void
+  /** `item`: qué abrir al llegar (por ahora, un proyecto). */
+  onGo: (id: PageId, item?: string) => void
+}
 type Props = PageProps & { current: PageId; subtitle: string }
 
 /** Barra de arriba de las páginas: dónde estás, pestañas (también con Q y E) y salidas. */
@@ -20,6 +26,7 @@ export function TopBar({ current, subtitle, onHome, onMenu, onGo }: Props) {
   }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
       const k = e.key.toLowerCase()
       if (k === 'q') step(-1)
@@ -56,7 +63,9 @@ export function TopBar({ current, subtitle, onHome, onMenu, onGo }: Props) {
         <button type="button" className="keycap" onClick={() => step(1)} aria-label="Sección siguiente">E</button>
       </nav>
       <div className="bar-exit">
-        <button type="button" onClick={onHome} aria-label="Ir al inicio" title="Inicio"><Icon name="home" /></button>
+        <a href={`mailto:${email}`} aria-label="Escribime" title="Escribime"><Icon name="mail" /></a>
+        <SoundButton />
+        <button type="button" className="to-home" onClick={onHome} aria-label="Ir al inicio" title="Inicio"><Icon name="home" /></button>
         <button type="button" onClick={onMenu} aria-label="Volver al menú" title="Volver al menú"><Icon name="close" /></button>
       </div>
     </header>

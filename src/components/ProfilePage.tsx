@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import portrait from '../assets/perfil/retrato.webp'
 import { about, awards, featured, places, stats, type Note } from '../data/perfil'
-import { links, profile } from '../data/portfolio'
+import { email, links, profile } from '../data/portfolio'
 import { CityMap } from './CityMap'
+import { Air } from './Air'
 import { Icon } from './Icon'
 import { TopBar, type PageProps } from './TopBar'
 import { useTall } from './useTall'
-
-const EMAIL = links.find((l) => l.icon === 'mail')!.href.replace('mailto:', '')
 
 /** Número que sube desde cero al entrar. */
 function Count({ to }: { to: number }) {
@@ -89,7 +88,7 @@ export function ProfilePage(props: PageProps) {
   }
 
   const copy = () =>
-    navigator.clipboard.writeText(EMAIL).then(
+    navigator.clipboard.writeText(email).then(
       () => setCopied('¡Correo copiado!'),
       () => setCopied('No se pudo copiar'),
     )
@@ -98,6 +97,7 @@ export function ProfilePage(props: PageProps) {
     <div className="profile">
       <CityMap tall={tall} selected={note.id} onSelect={(id) => setNote(places.find((p) => p.id === id)!)} />
 
+      <Air kind="perfil" />
       <TopBar {...props} current="perfil" subtitle={`Tarjeta de presentación de ${profile.firstName}`} />
 
       <section className="card" aria-label="Tarjeta de presentación">
@@ -108,7 +108,7 @@ export function ProfilePage(props: PageProps) {
         <span className="card-badge"><b>{stats.years}</b>años</span>
         <p className="card-name">{profile.firstName} {profile.lastName}</p>
         <p className="card-ribbon">{profile.role}</p>
-        <button type="button" className="card-mail" onClick={copy} title="Copiar el correo">{copied || EMAIL}<Icon name="copy" /></button>
+        <button type="button" className="card-mail" onClick={copy} title="Copiar el correo">{copied || email}<Icon name="copy" /></button>
 
         <dl className="card-top"><dt>Podios en jams</dt><dd><Count to={stats.gold + stats.silver} /></dd></dl>
         <dl className="card-big">

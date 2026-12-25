@@ -3,6 +3,7 @@ import still from '../assets/megumin.webp'
 import { skills, usedIn } from '../data/habilidades'
 import { clamp, dab, rng } from '../scene/brush'
 import { paintDial } from '../scene/dial'
+import { Air } from './Air'
 import { Icon } from './Icon'
 import { SidePanel } from './SidePanel'
 import { TopBar, type PageProps } from './TopBar'
@@ -162,6 +163,7 @@ export function SkillsPage(props: PageProps) {
         </div>
       </div>
 
+      <Air kind="habilidades" />
       <TopBar {...props} current="habilidades" subtitle="Lo que sé usar" />
 
       <SidePanel index={open} total={skills.length} noun="grupo" title={s?.title} kind={s?.kind} onGo={go} onClose={() => setOpen(-1)}>
@@ -171,8 +173,8 @@ export function SkillsPage(props: PageProps) {
             <p>{s.body}</p>
             {uses.length > 0 && (
               <div className="skill-uses">
-                <p><span>Lo usé en</span>{uses.join(', ')}</p>
-                <button type="button" className="to-project" onClick={() => props.onGo('proyectos')}>Ir a Proyectos <Icon name="next" /></button>
+                <p>Lo usé en</p>
+                <ul>{uses.map((p) => <li key={p.id}><button type="button" onClick={() => props.onGo('proyectos', p.id)}>{p.title}</button></li>)}</ul>
               </div>
             )}
           </>

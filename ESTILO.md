@@ -47,3 +47,12 @@ Notas tomadas del video de referencia (https://www.youtube.com/watch?v=aD3yeBNR-
 - **Detalle.** Habilidades, Proyectos y Trayectoria comparten `src/components/SidePanel.tsx`.
 
 Las portadas en gris recuperan el color al señalarlas o abrirlas. Los proyectos sin captura llevan un emblema; para ponerles una, agregar `cover` en `src/data/proyectos.ts`.
+
+## Lo que une a todas las pantallas
+
+- **Aire** (`src/components/Air.tsx`): cada sección tiene lo suyo flotando (papelitos, chispas, luz, pétalos) y sigue apenas al mouse. Publica `--mx` y `--my` para el paralaje de las figuras.
+- **Sonido** (`src/sound.ts`): caja de música y efectos hechos con Web Audio, sin archivos. Arranca apagado y recuerda la elección.
+- **La carta** (`src/components/Letter.tsx`): el contacto y el cierre del recorrido. Cualquier enlace `mailto:` la abre; también está en la barra y en el panel de «Hoy».
+- **Saltos exactos:** `#proyectos/<id>` abre ese proyecto. Lo usan «Lo usé en» (Habilidades) y Cattus Manga (Trayectoria).
+- **Todo el texto va en serif**, también rótulos y botones. El cursor es una punta de aguja dorada (`src/extras.scss`).
+- **Al publicar:** poner la dirección en `VITE_SITE_URL` (`.env`) para que se vea `public/og.jpg` al compartir.

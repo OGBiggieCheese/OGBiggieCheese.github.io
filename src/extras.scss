@@ -1,0 +1,164 @@
+/* ---------- Lo que comparten todas las pantallas ---------- */
+.air { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Paralaje: la figura se acerca y el fondo se aleja. `--mx` y `--my` los publica Air. */
+.dial-figure, .vault-figure { translate: calc(var(--mx, 0) * -9px) calc(var(--my, 0) * -4px); }
+.vault .far { margin-left: -10px; translate: calc(var(--mx, 0) * 9px); }
+.trail-paper { translate: calc(var(--mx, 0) * 5px) calc(var(--my, 0) * 3px); }
+
+/* Cursor: una punta de aguja dorada, como la del reloj. */
+@mixin needle($fill, $fallback) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M3 3l20 8.500-8.500 3L11.500 23z' fill='%23#{$fill}' stroke='%23110f2c' stroke-width='1.800' stroke-linejoin='round'/%3E%3Cpath d='M3 3l11.500 11.500L11.500 23z' fill='%23000' opacity='.22'/%3E%3C/svg%3E") 3 3, $fallback;
+}
+@media (pointer: fine) {
+  html { @include needle('f4efff', auto); }
+  button, a, .place::before { @include needle('f2c65e', pointer); }
+  .trail-view button { cursor: inherit; @include needle('f2c65e', pointer); }
+}
+
+/* Sonido en la portada y el menú; en las secciones va en la barra. */
+.sound {
+  position: fixed;
+  z-index: 4;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: 20px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #14131c;
+  border: 1.5px solid #cdbb8c;
+  box-shadow: 0 0 0 3px rgb(20 19 28 / .6);
+  color: #d9d2f4;
+  transition: background .2s, color .2s;
+  .icon { width: 22px; }
+  &[aria-pressed='true'] { color: var(--gold); }
+  &:hover { background: var(--gold); color: #14131c; }
+}
+.bar-exit [aria-pressed='true'] { color: var(--gold); }
+
+/* ---------- Carta de contacto ---------- */
+.letter {
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 20px;
+  border: 0;
+  overflow: auto;
+  background: none;
+  &[open] { display: grid; place-items: center; }
+  &::backdrop { background: radial-gradient(rgb(14 20 74 / .72), rgb(5 6 18 / .93)); animation: appear .4s; }
+}
+.letter-sheet {
+  /* Un píxel de la carta: crece con la pantalla. */
+  --k: clamp(1px, .128vh, 1.7px);
+  position: relative;
+  width: min(100%, calc(var(--k) * 620));
+  padding: calc(var(--k) * 46) calc(var(--k) * 52) calc(var(--k) * 40);
+  font: 400 calc(var(--k) * 19)/1.45 var(--serif);
+  color: #262c4c;
+  background:
+    radial-gradient(120% 90% at 20% 0, #fffdf6, transparent 60%),
+    repeating-linear-gradient(0deg, rgb(70 84 150 / .05) 0 1px, transparent 1px 5px),
+    #e9e6de;
+  box-shadow: 0 calc(var(--k) * 30) calc(var(--k) * 80) rgb(2 4 20 / .7), inset 0 0 0 calc(var(--k) * 10) #f3f0e8, inset 0 0 0 calc(var(--k) * 11) #b89650, inset 0 0 0 calc(var(--k) * 14) #f3f0e8, inset 0 0 0 calc(var(--k) * 15) rgb(184 150 80 / .45);
+  /* Se despliega como una hoja doblada. */
+  animation: letter .7s cubic-bezier(.2, .85, .25, 1);
+  h2 { margin: .1em 0 .25em; font: 700 calc(var(--k) * 44)/1.1 var(--display); letter-spacing: -.03em; color: #24349c; }
+  > p { max-width: 25em; }
+  a, button { color: #24349c; }
+}
+@keyframes letter { from { opacity: 0; transform: perspective(1200px) translateY(60px) rotateX(-55deg) scaleY(.5); } 45% { opacity: 1; } }
+.letter-kicker { font-style: italic; color: #6b7093; }
+.stamp {
+  position: absolute;
+  top: calc(var(--k) * 34);
+  right: calc(var(--k) * 40);
+  width: calc(var(--k) * 92);
+  height: calc(var(--k) * 108);
+  padding: calc(var(--k) * 8);
+  rotate: 3deg;
+  background: #fffdf8;
+  /* Borde dentado de estampilla. */
+  mask: conic-gradient(#000 0 0) content-box, radial-gradient(circle, transparent 3.2px, #000 3.6px) -5.75px -6px / 11.5px 12px;
+  img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; background: linear-gradient(#1d2f9e, #6d83e4 70%, #e8c878); }
+}
+.postmark { position: absolute; top: calc(var(--k) * 36); right: calc(var(--k) * 98); width: calc(var(--k) * 150); color: #2b3470; opacity: .5; fill: none; stroke: currentColor; stroke-width: 2; rotate: -9deg; pointer-events: none; }
+.letter-mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--k) * 4) calc(var(--k) * 16);
+  margin: calc(var(--k) * 22) 0 calc(var(--k) * 16);
+  padding: calc(var(--k) * 6) 0;
+  border-block: 1px solid rgb(36 52 156 / .28);
+  > span { font-size: calc(var(--k) * 23); color: #1a2047; overflow-wrap: anywhere; user-select: all; }
+  button { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; .icon { width: 20px; } &:hover { color: #8a6416; } }
+}
+.letter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--k) * 8) calc(var(--k) * 20);
+  a { display: flex; align-items: center; gap: 7px; min-height: 46px; font-weight: 600; &:hover { color: #8a6416; } }
+  .icon { width: calc(var(--k) * 20); }
+  .letter-main { padding-inline: 20px; color: #fff; background: linear-gradient(100deg, #2b3fb4, #1c2a80); &:hover { color: #fff; background: #3a50d0; } }
+}
+.letter-sign { margin-top: calc(var(--k) * 18); font: italic 500 calc(var(--k) * 30)/1 var(--serif); color: #24349c; }
+.seal {
+  position: absolute;
+  right: calc(var(--k) * 44);
+  bottom: calc(var(--k) * 30);
+  display: grid;
+  place-items: center;
+  width: calc(var(--k) * 68);
+  aspect-ratio: 1;
+  font: 700 calc(var(--k) * 21)/1 var(--display);
+  color: #fff0c4;
+  text-shadow: 0 -1px 1px #6e4c10;
+  background: radial-gradient(circle, transparent 23px, rgb(110 76 16 / .55) 24px 25px, transparent 26px), radial-gradient(circle at 35% 28%, #f7dc94, #c8943a 55%, #93661c);
+  border-radius: 47% 53% 50% 50% / 52% 47% 53% 48%;
+  box-shadow: 0 calc(var(--k) * 3) calc(var(--k) * 8) rgb(60 40 10 / .45);
+  rotate: -8deg;
+}
+.letter-close {
+  position: absolute;
+  top: calc(var(--k) * 14);
+  right: calc(var(--k) * 14);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  .icon { width: calc(var(--k) * 20); }
+  &:hover { color: #8a6416; }
+}
+/* Va al costado de la hoja, para no pisar la estampilla. */
+@media (min-width: 760px) { .letter-sheet > .letter-close { right: -52px; top: 0; color: #f1dfa8; } }
+
+@media (orientation: portrait) {
+  .sound { inset: 10px auto auto 10px; }
+}
+@media (max-width: 560px) {
+  .letter { padding: 12px; }
+  .letter-sheet { padding: 40px 28px 30px; font-size: 17px; h2 { font-size: 34px; } }
+  .stamp { top: 66px; right: 28px; scale: .72; transform-origin: 100% 0; }
+  .postmark { display: none; }
+  .letter-kicker, .letter-sheet h2 { padding-right: 70px; }
+  .letter-mail > span { font-size: 18px; }
+  .seal { right: 26px; bottom: 22px; scale: .85; }
+}
+/* Celular acostado: la columna de enlaces ocupa todo el alto. */
+@media (orientation: landscape) and (max-height: 420px) {
+  .sound { inset: 10px auto auto 10px; width: 44px; }
+  .side { top: 10px; gap: 6px; }
+  .side-ring { width: 42px; }
+}
+/* La barra no da para cuatro botones: al inicio se llega desde el menú. */
+@media (max-width: 440px) { .bar-exit .to-home { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .letter, .letter * { animation: none !important; transition: none !important; }
+}

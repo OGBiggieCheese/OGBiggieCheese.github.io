@@ -7,11 +7,13 @@ export const profile = {
   availability: ['Remoto', 'Full-time', 'Freelance'],
 }
 
+export const email = 'manuelgcasimiro@gmail.com'
+
 export type Link = { label: string; hint: string; href: string; icon: IconName; download?: boolean }
 
 export const links: Link[] = [
   { label: 'CV', hint: 'Descargar el PDF', href: `${import.meta.env.BASE_URL}cv-manuel-casimiro.pdf`, icon: 'cv', download: true },
-  { label: 'Correo', hint: 'Escribime', href: 'mailto:manuelgcasimiro@gmail.com', icon: 'mail' },
+  { label: 'Correo', hint: 'Escribime', href: `mailto:${email}`, icon: 'mail' },
   { label: 'GitHub', hint: 'Mi código público', href: 'https://github.com/OGBiggieCheese', icon: 'github' },
   { label: 'LinkedIn', hint: 'Mi perfil profesional', href: 'https://www.linkedin.com/in/manuel-casimiro120/', icon: 'linkedin' },
 ]

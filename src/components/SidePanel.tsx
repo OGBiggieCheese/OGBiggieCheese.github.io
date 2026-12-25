@@ -6,6 +6,7 @@ import { Icon } from './Icon'
 export function useStepKeys(index: number, total: number, onGo: (i: number) => void, onClose: () => void) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return
       if (e.key === 'Escape' && index >= 0) {
         e.stopPropagation()
         return onClose()

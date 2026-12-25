@@ -120,9 +120,9 @@
   justify-content: flex-end;
   gap: calc(var(--u) * 1.4);
   color: #e6d6a6;
-  button { display: grid; place-items: center; width: max(44px, calc(var(--u) * 5)); aspect-ratio: 1; }
+  button, a { display: grid; place-items: center; width: max(44px, calc(var(--u) * 5)); aspect-ratio: 1; }
   .icon { width: calc(var(--u) * 3.6); min-width: 24px; }
-  button:hover { color: #fff; }
+  :hover { color: #fff; }
 }
 
 /* Tarjeta: todo se ubica con las coordenadas de la referencia. */
@@ -172,7 +172,7 @@
   @include at(328, 366, 186);
   padding-block: .12em;
   text-align: center;
-  font: 500 max(12px, calc(var(--c) * 16))/1.35 var(--sans);
+  font: 500 max(13px, calc(var(--c) * 18))/1.35 var(--serif);
   color: #f3e9d6;
   background: linear-gradient(90deg, #6d1e28, #46121b);
   border: 1px solid #b98a5a;
@@ -190,16 +190,17 @@
   .icon { flex: none; width: 1.15em; color: var(--gold); }
   &:hover { color: #fff; }
 }
-.card dt { color: #9a9aa0; font-size: max(11px, calc(var(--c) * 17)); line-height: 1.2; }
+.card dt { color: #bcbdc8; font-size: max(12px, calc(var(--c) * 18)); line-height: 1.2; }
 .card dd { font-size: max(16px, calc(var(--c) * 36)); line-height: 1; }
 .card-top { @include at(160, 470, 134); display: flex; align-items: center; justify-content: space-between; }
 .card-big {
-  @include at(148, 536, 152);
+  @include at(145, 536, 160);
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: auto auto;
+  justify-content: space-around;
   text-align: center;
   dd { font-size: calc(var(--c) * 48); }
-  dt { font-size: max(10px, calc(var(--c) * 14.500)); }
+  dt { font-size: max(10px, calc(var(--c) * 15.500)); }
 }
 .card-low {
   @include at(160, 694, 200);

@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   top: 19%;
   display: grid;
   gap: clamp(8px, 1.8vh, 18px);
-  a { display: grid; justify-items: center; gap: 4px; min-width: 60px; font-size: 14px; text-shadow: 0 1px 4px #060a3c; }
+  a { display: grid; justify-items: center; gap: 4px; min-width: 60px; font: 500 15px/1.3 var(--serif); text-shadow: 0 1px 4px #060a3c; }
 }
 /* En pantallas muy bajas la columna asomaba por arriba del menú. */
 .scene[data-view='menu'] .side { opacity: 0; transition: opacity .6s .8s; }
@@ -110,7 +110,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .icon { width: 22px; }
   a:hover & { background: var(--gold); color: #14131c; }
 }
-.version { position: absolute; left: 24px; bottom: 20px; font-size: 14px; pointer-events: none; }
+.version { position: absolute; left: 24px; bottom: 20px; font: 400 15px/1.3 var(--serif); opacity: .75; pointer-events: none; }
 
 /* ---------- Menú ---------- */
 .figure-layer { pointer-events: none; }
