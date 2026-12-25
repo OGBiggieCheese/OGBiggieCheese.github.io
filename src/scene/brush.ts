@@ -1,6 +1,18 @@
 /** Herramientas de pintura: azar con semilla, ruido y pinceladas. */
 
 export type G = CanvasRenderingContext2D
+/** Los fondos no se redibujan más de unas 70 veces por segundo, aunque el monitor llegue a 144. */
+export const TICK = 13
+/** Desenfoque en píxeles del lienzo. En Safari viejo no existe: ahí lo hace el CSS. */
+export const canBlur = typeof CanvasRenderingContext2D !== 'undefined' && 'filter' in CanvasRenderingContext2D.prototype
+
+/** Trabajo del menú: enseguida si se entró directo ahí; si no, un rato después de que aparece la portada. */
+export function whenCalm(job: () => void, ms: number) {
+  if (location.hash.startsWith('#menu')) return void job()
+  const id = setTimeout(job, ms)
+  return () => clearTimeout(id)
+}
+
 export type Pt = { x: number; y: number }
 export type Rng = () => number
 

@@ -62,3 +62,11 @@ Las portadas en gris recuperan el color al señalarlas o abrirlas. Los proyectos
 - **Una transición es un objeto, no un efecto.** A Perfil se entra desplegando un plano (`unfoldWipe.ts`), y ese mismo plano queda de fondo (`src/scene/mapSheet.ts`). Al menú se vuelve con la capa de Megumin (`capeWipe.ts`).
 - Nada de números que suben desde cero, motas sueltas, luces desenfocadas ni listas que aparecen a intervalos iguales.
 - Si algo se mueve, tiene que venir de algún lado: del pliegue, del viento, de la flor.
+
+## Rendimiento
+
+- Lo que se mueve siempre va en un lienzo con tope de cuadros (`TICK` en `src/scene/brush.ts`), no en muchos elementos animados con CSS.
+- Megumin se redibuja solo cuando el video cambia de cuadro (24 por segundo).
+- Las variables que cambian con el mouse se ponen en el elemento que las usa y no se heredan (`data-parallax`), nunca en la página entera.
+- La portada pinta primero lo que se ve; el resto va de a uno (`later` en `Scene.tsx`). Lo que queda fuera de la pantalla se oculta y se pausa.
+- Evitar `shadowBlur` y `filter: blur` a pantalla completa: el desenfoque se hace una vez y se guarda.

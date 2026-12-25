@@ -2,7 +2,6 @@
   color-scheme: dark;
   --display: 'Cinzel Decorative', 'Times New Roman', serif;
   --serif: 'EB Garamond Variable', Garamond, Georgia, serif;
-  --sans: 'Inter Variable', system-ui, sans-serif;
   --gold: #e9c06a;
   --silver: #f1efff;
   /* Unidad de medida: 1% del alto, o menos si la ventana es angosta. Todo se mide con ella. */
@@ -12,7 +11,7 @@
 
 * { box-sizing: border-box; min-width: 0; }
 html, body, #root { height: 100%; }
-body { overflow: hidden; color: var(--silver); font: 16px/1.4 var(--sans); }
+body { overflow: hidden; color: var(--silver); font: 16px/1.4 var(--serif); }
 h1, h2, p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -28,6 +27,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   &[data-ready] { opacity: 1; transition: opacity 1s; }
   &[data-paused] { position: absolute; inset: 0; visibility: hidden; * { animation-play-state: paused !important; visibility: hidden !important; } }
 }
+.scene[data-view='title'] :is(.figure-layer, .disc) *, .scene[data-view='menu'] .hole canvas { animation-play-state: paused; }
 .art { position: absolute; inset: 0; pointer-events: none; }
 [data-layer] { position: absolute; will-change: transform; }
 .wide { left: -40px; top: 0; }
@@ -56,7 +56,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     clip-path: polygon(50% 100%, 100% 32%, 50% 0, 0 32%);
   }
 }
-.near { filter: blur(3px); pointer-events: none; }
+.near { pointer-events: none; }
+.soft { filter: blur(3px); }
 @keyframes spin { to { transform: rotate(-360deg); } }
 .mist {
   inset-inline: 0;
@@ -124,7 +125,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   translate: -49%;
   > * { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* Mismas proporciones que SHADOW en Figure.tsx (sobre 740 x 720). */
-  .ground { inset: 82.8% auto auto 0; width: 175.7%; height: 20.6%; filter: blur(3px); }
+  .ground { inset: 82.8% auto auto 0; width: 175.7%; height: 20.6%; }
   .spell { inset: 0; }
   /* Igual que `fade` en el shader de Figure.tsx, para la imagen fija. */
   img { mask-image: linear-gradient(#000 92%, transparent 99.5%); }
@@ -152,22 +153,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   &::before { content: ''; position: absolute; inset: 4%; border-radius: 50%; background: var(--spell, #ff7a3a); mask: radial-gradient(#000, transparent 70%); opacity: .4; transition: background-color .5s; }
 }
 .scene[data-spell] .sigil { opacity: .85; }
-.spell > i {
-  position: absolute;
-  left: var(--x);
-  bottom: 4%;
-  width: calc(var(--u) * .62 * var(--s));
-  aspect-ratio: 1;
-  background: var(--spell, #ff7a3a);
-  box-shadow: 0 0 calc(var(--u) * .9) var(--spell, #ff4a20);
-  transition: background-color .5s, box-shadow .5s;
-  animation: ember var(--t) var(--d) linear infinite;
-}
-@keyframes ember {
-  from { transform: translate(0, 0) rotate(45deg); opacity: 0; }
-  15% { opacity: .95; }
-  to { transform: translate(calc(var(--u) * 5), calc(var(--u) * -34 * var(--s))) rotate(230deg) scale(.3); opacity: 0; }
-}
+.embers { position: absolute; left: 0; top: 0; width: 112.36%; height: 100%; }
 
 /* ---------- Niebla ---------- */
 .fog {

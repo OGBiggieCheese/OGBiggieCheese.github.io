@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { pick, rng } from '../scene/brush'
+import { pick, rng, TICK } from '../scene/brush'
 import type { SectionId } from '../data/portfolio'
 
 type Mote = { x: number; y: number; z: number; s: number; a: number; spin: number; color: string }
@@ -13,7 +13,7 @@ const KINDS: Partial<Record<SectionId, { n: number; vx: number; vy: number; size
 
 /**
  * El aire de cada sección: figuras a distintas distancias que siguen apenas al mouse.
- * También publica `--mx` y `--my` (de -1 a 1) en la página, para el paralaje de sus figuras.
+ * También publica `--mx` y `--my` (de -1 a 1) en lo que tenga `data-parallax`.
  */
 export function Air({ kind }: { kind: SectionId }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -27,6 +27,7 @@ export function Air({ kind }: { kind: SectionId }) {
     let W = 0, H = 0, raf = 0, last = performance.now()
     let tx = 0, ty = 0, mx = 0, my = 0
     const size = () => {
+      if (!k.n) return
       W = c.width = innerWidth
       H = c.height = innerHeight
     }
@@ -37,15 +38,20 @@ export function Air({ kind }: { kind: SectionId }) {
     }))
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
+      if (now - last < TICK) return
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const ease = Math.min(1, dt * 3.5)
       if (Math.abs(tx - mx) + Math.abs(ty - my) > 0.002) {
         mx += (tx - mx) * ease
         my += (ty - my) * ease
-        page.style.setProperty('--mx', mx.toFixed(3))
-        page.style.setProperty('--my', my.toFixed(3))
+        // Solo en las figuras que se corren: ponerlo en la página recalculaba todos los estilos.
+        for (const el of page.querySelectorAll<HTMLElement>('[data-parallax]')) {
+          el.style.setProperty('--mx', mx.toFixed(3))
+          el.style.setProperty('--my', my.toFixed(3))
+        }
       }
+      if (!motes.length) return
       // En Trayectoria el aire también pasa de largo al avanzar.
       const s = parseFloat(page.style.getPropertyValue('--s')) || 0
       g.clearRect(0, 0, W, H)

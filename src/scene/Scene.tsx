@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import type { G } from './brush'
+import { canBlur, TICK, type G } from './brush'
 import { HOLE, paintCity, paintHole, paintSky, paintVortex } from './title'
 import { paintClouds, paintDisc, paintFloor } from './menu'
 import { paintGarden, paintNear, paintSkyline } from './garden'
@@ -65,14 +65,22 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
     const el = root.current!
     const layer = (name: string) => el.querySelector<HTMLElement>(`[data-layer="${name}"]`)!
     const canvas = (name: string) => layer(name) as HTMLCanvasElement
-    const layers = (Object.keys(DEPTH) as Layer[]).map((n) => ({ el: layer(n), ...DEPTH[n] }))
+    const layers = (Object.keys(DEPTH) as Layer[]).map((n) => ({ el: layer(n), name: n, box: [0, 0], ...DEPTH[n] }))
+    const at = Object.fromEntries(layers.map((l) => [l.name, l.el])) as Record<Layer, HTMLElement>
+    const liveEl = canvas('live')
     const still = matchMedia('(prefers-reduced-motion: reduce)')
 
     let H = 0
     let W = 0
     let live: Live
     let liveG: G
-    let palace: Castle
+    let palace: Castle | undefined
+    let jobs: (() => void)[] = []
+    /** El castillo va último y solo con la portada quieta: recién aparece a los 13 segundos. */
+    let raise: (() => void) | undefined
+    let idle = 0
+    let placed = ''
+    let drawn = 0
     let palaceG: G
     const born = performance.now()
 
@@ -82,22 +90,30 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       el.style.setProperty('--h', `${H}px`)
       const dpr = Math.min(devicePixelRatio || 1, 1.5)
       const place = (name: Layer, top: number) => (layer(name).style.top = `${top}px`)
+      jobs = []
+      // Lo que no se ve en la vista actual se pinta después, de a uno: así la página aparece enseguida.
+      const later = (screen: View, job: () => void) => {
+        if (target.current === (screen === 'menu' ? 1 : 0)) job()
+        else jobs.push(job)
+      }
       const T = TRAVEL * H
 
       const skyH = H * (1 + TRAVEL * DEPTH.sky.f) + 4
       paintSky(setup(canvas('sky'), W, skyH, 1), W, skyH, H)
-      paintVortex(setup(canvas('vortex'), W, H, dpr), W, H)
-      paintGilt(setup(canvas('gilt'), W, H, 1), canvas('vortex'), W, H)
+      later('title', () => {
+        paintVortex(setup(canvas('vortex'), W, H, dpr), W, H)
+        paintGilt(setup(canvas('gilt'), W, H, 1), canvas('vortex'), W, H)
+      })
 
       const holeS = H * HOLE.r * 2
       const hole = layer('hole')
       hole.style.width = hole.style.height = `${holeS}px`
       place('hole', H * HOLE.y - holeS / 2)
-      paintHole(setup(hole.querySelector('canvas')!, holeS, holeS, dpr), holeS)
+      later('title', () => paintHole(setup(hole.querySelector('canvas')!, holeS, holeS, dpr), holeS))
 
       const cityH = H * 0.46
       place('city', H * 0.52)
-      paintCity(setup(canvas('city'), W, cityH, dpr), W, cityH, H)
+      later('title', () => paintCity(setup(canvas('city'), W, cityH, dpr), W, cityH, H))
 
       const palaceS = Math.min(H * 0.58, W * 0.74)
       const palaceW = palaceS * 1.5
@@ -105,7 +121,8 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       place('castle', H * 0.91 - palaceH * 0.88)
       layer('castle').style.left = `calc(50% - ${palaceW / 2}px)`
       palaceG = setup(canvas('castle'), palaceW, palaceH, 1)
-      palace = new Castle(palaceW, palaceH, palaceS)
+      palace = undefined
+      raise = () => (palace = new Castle(palaceW, palaceH, palaceS))
 
       // En una ventana casi cuadrada se achica, para no pisar el nombre.
       const discS = W > H ? Math.min(H * 0.62, W * 0.41) : H * 0.62
@@ -113,24 +130,52 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       disc.style.width = disc.style.height = `${discS}px`
       disc.style.marginLeft = `${-discS / 2}px`
       place('disc', T + H * 0.03 - discS / 2)
-      paintDisc(setup(disc.querySelector('canvas')!, discS, discS, dpr), discS)
+      later('menu', () => paintDisc(setup(disc.querySelector('canvas')!, discS, discS, dpr), discS))
 
       place('mist', H * 0.72)
       place('clouds', T * DEPTH.clouds.f + H * 0.5)
-      paintClouds(setup(canvas('clouds'), W, H * 0.5, 1), W, H * 0.5, H)
+      later('menu', () => paintClouds(setup(canvas('clouds'), W, H * 0.5, 1), W, H * 0.5, H))
       place('floor', T * DEPTH.floor.f + H * 0.78)
-      paintFloor(setup(canvas('floor'), W, H * 0.24, 1), W, H * 0.24, H)
+      later('menu', () => paintFloor(setup(canvas('floor'), W, H * 0.24, 1), W, H * 0.24, H))
       place('garden', T * DEPTH.garden.f + H * 0.5)
-      paintGarden(setup(canvas('garden'), W, H * 0.5, dpr), W, H)
+      later('menu', () => paintGarden(setup(canvas('garden'), W, H * 0.5, dpr), W, H))
       place('skyline', T)
-      paintSkyline(setup(canvas('skyline'), W, H * 0.86, 1), W, H * 0.86, H)
+      later('menu', () => paintSkyline(setup(canvas('skyline'), W, H * 0.86, 1), W, H * 0.86, H))
       place('near', T * DEPTH.near.f + H * 0.55)
-      paintNear(setup(canvas('near'), W, H * 0.46, 1), W, H * 0.46, H)
+      later('menu', () => {
+        const g = setup(canvas('near'), W, H * 0.46, 1)
+        paintNear(g, W, H * 0.46, H)
+        if (!canBlur) return
+        // El desenfoque se hace una sola vez, acá, y no en cada cuadro.
+        const sharp = document.createElement('canvas')
+        sharp.width = g.canvas.width
+        sharp.height = g.canvas.height
+        sharp.getContext('2d')!.drawImage(g.canvas, 0, 0)
+        g.setTransform(1, 0, 0, 1, 0, 0)
+        g.clearRect(0, 0, sharp.width, sharp.height)
+        g.globalAlpha = 1
+        g.filter = 'blur(3px)'
+        g.drawImage(sharp, 0, 0)
+        g.filter = 'none'
+      })
       place('figure', T * DEPTH.figure.f)
       place('menu', T)
 
       liveG = setup(canvas('live'), W, H, 1)
       live = new Live(W, H)
+      // Alto de cada capa, para saber cuáles quedan fuera de la pantalla.
+      for (const l of layers) l.box = [l.el.offsetTop, l.el.offsetHeight]
+      placed = ''
+      clearTimeout(idle)
+      idle = window.setTimeout(chores, 500)
+    }
+    const chores = () => {
+      if (jobs.length) jobs.shift()!()
+      else if (!asleep.current && cam === 0 && target.current === 0) {
+        raise?.()
+        raise = undefined
+      }
+      if (jobs.length || raise) idle = window.setTimeout(chores, jobs.length ? 60 : 1500)
     }
 
     let cam = target.current
@@ -151,27 +196,42 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       if (goal !== target.current) {
         goal = target.current
         from = cam
-        start = now
+        // Por si alguien baja antes de que termine de pintarse.
+        jobs.splice(0).forEach((job) => job())
+        start = performance.now()
       }
       if (cam !== goal) {
-        const t = still.matches ? 1 : Math.min(1, (now - start) / DURATION)
+        const t = still.matches ? 1 : Math.min(1, Math.max(0, now - start) / DURATION)
         cam = t === 1 ? goal : from + (goal - from) * ease(t)
       }
       mx += ((still.matches ? 0 : mouse) - mx) * Math.min(1, dt * 3)
       const T = TRAVEL * H
-      for (const l of layers) {
-        l.el.style.transform = `translate3d(${(-mx * l.m).toFixed(2)}px, ${(-cam * T * l.f).toFixed(2)}px, 0)`
+      const key = `${mx.toFixed(3)} ${cam}`
+      const moved = key !== placed
+      if (moved) {
+        placed = key
+        for (const l of layers) {
+          const y = -cam * T * l.f
+          l.el.style.transform = `translate3d(${(-mx * l.m).toFixed(2)}px, ${y.toFixed(2)}px, 0)`
+          // Lo que quedó fuera de la pantalla no se compone. Los textos no: tienen que poder recibir el foco.
+          if (l.name === 'title' || l.name === 'menu') continue
+          const top = l.box[0] + y
+          const seen = top < H + 40 && top + l.box[1] > -40 && !(l.name === 'disc' && cam === 0)
+          l.el.style.visibility = seen ? '' : 'hidden'
+        }
+        // Hasta que la cámara baja, el rosetón del menú no asoma detrás de la ciudad.
+        at.disc.style.opacity = Math.min(1, cam * 5).toFixed(3)
+        liveEl.style.transform = `translate3d(${(-mx * DEPTH.vortex.m).toFixed(2)}px, 0, 0)`
       }
-      // Hasta que la cámara baja, el rosetón del menú no asoma detrás de la ciudad.
-      layer('disc').style.opacity = Math.min(1, cam * 5).toFixed(3)
-      canvas('live').style.transform = `translate3d(${(-mx * DEPTH.vortex.m).toFixed(2)}px, 0, 0)`
-      if (still.matches) return
-      live.draw(liveG, dt, now / 1000, cam * T * DEPTH.vortex.f)
+      if (still.matches || (cam === goal && now - drawn < TICK)) return
+      const step = Math.min(0.05, (now - drawn) / 1000)
+      drawn = now
+      live.draw(liveG, step, now / 1000, cam * T * DEPTH.vortex.f)
       // En el menú la portada no se ve: el castillo no se dibuja.
-      if (cam > 0.95) return
+      if (cam > 0.95 || !palace) return
       const age = (now - born) / 1000
-      canvas('gilt').style.opacity = (goldAt(age) * 0.9).toFixed(3)
-      canvas('city').style.opacity = (1 - palace.draw(palaceG, age) * 0.8).toFixed(3)
+      at.gilt.style.opacity = (goldAt(age) * 0.9).toFixed(3)
+      at.city.style.opacity = (1 - palace.draw(palaceG, age) * 0.8).toFixed(3)
     }
 
     paint()
@@ -194,6 +254,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
     return () => {
       cancelAnimationFrame(raf)
       clearTimeout(timer)
+      clearTimeout(idle)
       observer.disconnect()
       removeEventListener('pointermove', onMove)
     }
@@ -219,7 +280,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       <div className="screen" data-layer="title" inert={view !== 'title'}>{title}</div>
       <div className="screen" data-layer="menu" inert={view !== 'menu'}>{menu}</div>
       <div className="screen figure-layer" data-layer="figure" aria-hidden="true">{figure}</div>
-      <canvas className="wide near" data-layer="near" aria-hidden="true" />
+      <canvas className={canBlur ? 'wide near' : 'wide near soft'} data-layer="near" aria-hidden="true" />
     </div>
   )
 }

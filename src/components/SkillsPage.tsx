@@ -131,6 +131,7 @@ export function SkillsPage(props: PageProps) {
           </svg>
           <img
             className="dial-figure"
+            data-parallax=""
             src={still}
             alt=""
             style={{ ['--px' as string]: tall ? -27 : 0, ['--py' as string]: y(dial.y + (tall ? 14 : 5)) }}

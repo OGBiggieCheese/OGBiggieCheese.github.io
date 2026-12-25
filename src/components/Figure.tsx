@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import clip from '../assets/megumin.mp4'
 import still from '../assets/megumin.webp'
 import { sections } from '../data/portfolio'
+import { canBlur, TICK, whenCalm } from '../scene/brush'
 import { paintSigil } from '../scene/garden'
 import { Fog } from './Fog'
 
@@ -100,12 +101,17 @@ function createRenderer(canvas: HTMLCanvasElement, video: HTMLVideoElement) {
   ]) gl.texParameteri(gl.TEXTURE_2D, name, value)
   const spell = gl.getUniformLocation(program, 'spell')
   const tint = [1, 0.2, 0.13, 0]
+  let last = 0
   return () => {
-    // El color del hechizo cambia de a poco, un paso por cuadro.
+    // El color del hechizo cambia de a poco, según el tiempo que pasó.
+    const now = performance.now()
+    const pull = (k: number) => 1 - (1 - k) ** (Math.min(100, now - last) / 16.7)
+    const [hue, amount] = [pull(0.3), pull(0.22)]
+    last = now
     const id = canvas.closest<HTMLElement>('.scene')?.dataset.spell
     const color = sections.find((s) => s.id === id)?.color
-    if (color) [1, 3, 5].forEach((at, i) => (tint[i] += (parseInt(color.slice(at, at + 2), 16) / 255 - tint[i]) * 0.3))
-    tint[3] += ((color ? 1 : 0) - tint[3]) * 0.22
+    if (color) [1, 3, 5].forEach((at, i) => (tint[i] += (parseInt(color.slice(at, at + 2), 16) / 255 - tint[i]) * hue))
+    tint[3] += ((color ? 1 : 0) - tint[3]) * amount
     gl.uniform4f(spell, tint[0], tint[1], tint[2], tint[3])
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
@@ -126,7 +132,9 @@ function drawShadow(g: CanvasRenderingContext2D, figure: HTMLCanvasElement) {
   g.clearRect(0, 0, width, height)
   g.setTransform(s, 0, -lean * s, squash * s, lean * s * 720, (feet - squash * 720) * s)
   g.imageSmoothingQuality = 'high'
+  if (canBlur) g.filter = 'blur(1.6px)'
   g.drawImage(figure, 0, 0, 740, 720)
+  if (canBlur) g.filter = 'none'
   // Violeta azulado, más denso junto a los pies y perdiéndose a lo lejos.
   g.setTransform(s, 0, 0, s, 0, 0)
   g.globalCompositeOperation = 'source-in'
@@ -138,27 +146,85 @@ function drawShadow(g: CanvasRenderingContext2D, figure: HTMLCanvasElement) {
   g.fillRect(0, 0, width, height)
 }
 
-/** Megumin de espaldas lanzando un hechizo, parada en la niebla. */
+const EMBERS = Array.from({ length: 18 }, (_, i) => ({
+  x: ((i * 61) % 100) / 100, span: 3.4 + ((i * 37) % 30) / 10, late: ((i * 53) % 60) / 10, s: 0.5 + ((i * 29) % 10) / 10,
+}))
+/** Chispas del hechizo, todas en un lienzo: animarlas de a una con CSS era lo más caro del menú. */
+function Embers() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const c = ref.current!
+    const g = c.getContext('2d')!
+    const scene = c.closest<HTMLElement>('.scene')!
+    const color = [255, 122, 58]
+    let u = 0, raf = 0, last = 0
+    const size = () => {
+      c.width = c.clientWidth
+      c.height = c.clientHeight
+      u = c.clientHeight / 63
+    }
+    const observer = new ResizeObserver(size)
+    observer.observe(c)
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame)
+      if (now - last < TICK || scene.dataset.view !== 'menu' || scene.dataset.paused) return
+      const pull = 1 - Math.exp(-Math.min(100, now - last) / 160)
+      last = now
+      const to = sections.find((q) => q.id === scene.dataset.spell)?.color ?? '#ff7a3a'
+      color.forEach((v, i) => (color[i] = v + (parseInt(to.slice(1 + i * 2, 3 + i * 2), 16) - v) * pull))
+      const rgb = color.map(Math.round).join()
+      const W = c.width - u * 8, H = c.height
+      g.clearRect(0, 0, c.width, H)
+      for (const e of EMBERS) {
+        const t = ((now / 1000 + e.late) % e.span) / e.span
+        const k = u * e.s * (1 - t * 0.7)
+        const alpha = t < 0.15 ? (t / 0.15) * 0.95 : (0.95 * (1 - t)) / 0.85
+        const x = e.x * W + t * u * 5, y = H * 0.96 - t * u * 34 * e.s
+        g.globalAlpha = alpha
+        const glow = g.createRadialGradient(x, y, 0, x, y, k * 1.3)
+        glow.addColorStop(0, `rgba(${rgb},.42)`)
+        glow.addColorStop(1, `rgba(${rgb},0)`)
+        g.fillStyle = glow
+        g.fillRect(x - k * 1.3, y - k * 1.3, k * 2.6, k * 2.6)
+        g.save()
+        g.translate(x, y)
+        g.rotate(((45 + 185 * t) * Math.PI) / 180)
+        g.fillStyle = `rgb(${rgb})`
+        g.fillRect(-k * 0.31, -k * 0.31, k * 0.62, k * 0.62)
+        g.restore()
+      }
+    }
+    raf = requestAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+    }
+  }, [])
+  return <canvas className="embers" ref={ref} />
+}
+
 /** El hechizo a los pies: un círculo que gira acostado en el piso y chispas que suben. */
 function Spell() {
   const ref = useRef<HTMLDivElement>(null)
   // El dibujo es una máscara: así el color sale de --spell y puede cambiar.
   useEffect(() => {
-    const c = document.createElement('canvas')
-    c.width = c.height = 900
-    paintSigil(c.getContext('2d')!, c.width)
-    ref.current!.style.maskImage = `url(${c.toDataURL()})`
+    return whenCalm(() => {
+      const c = document.createElement('canvas')
+      c.width = c.height = 900
+      paintSigil(c.getContext('2d')!, c.width)
+      ref.current!.style.maskImage = `url(${c.toDataURL()})`
+    }, 1150)
   }, [])
   return (
     <div className="spell">
       <div className="sigil"><div className="sigil-ink" ref={ref} /></div>
-      {Array.from({ length: 18 }, (_, i) => (
-        <i key={i} style={{ ['--x' as string]: `${(i * 61) % 100}%`, ['--t' as string]: `${3.4 + ((i * 37) % 30) / 10}s`, ['--d' as string]: `${-((i * 53) % 60) / 10}s`, ['--s' as string]: 0.5 + ((i * 29) % 10) / 10 }} />
-      ))}
+      <Embers />
     </div>
   )
 }
 
+/** Megumin de espaldas lanzando un hechizo, parada en la niebla. */
 export function Figure({ paused }: { paused: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const ground = useRef<HTMLCanvasElement>(null)
@@ -199,21 +265,26 @@ export function Figure({ paused }: { paused: boolean }) {
 
     let raf = 0
     let last = -1
+    // Se dibuja solo cuando el video cambia de cuadro (24 por segundo), no en cada refresco del monitor.
+    const synced = 'requestVideoFrameCallback' in video
+    const next = () => (raf = synced ? video.requestVideoFrameCallback(loop) : requestAnimationFrame(loop))
+    const stop = () => (synced ? video.cancelVideoFrameCallback(raf) : cancelAnimationFrame(raf))
     const loop = () => {
-      if (video.readyState >= 2 && video.currentTime !== last) {
-        last = video.currentTime
+      const at = Math.floor(video.currentTime * 24)
+      if (video.readyState >= 2 && (synced || at !== last)) {
+        last = at
         render()
         setPlaying(true)
       }
-      raf = requestAnimationFrame(loop)
+      next()
     }
     // Solo se reproduce mientras el personaje está en pantalla.
     const observer = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(raf)
+      stop()
       if (entry.isIntersecting && !calm) {
         video.dataset.visible = '1'
         if (!asleep.current) video.play().catch(() => {})
-        raf = requestAnimationFrame(loop)
+        next()
       } else {
         delete video.dataset.visible
         video.pause()
@@ -221,7 +292,7 @@ export function Figure({ paused }: { paused: boolean }) {
     })
     observer.observe(el)
     return () => {
-      cancelAnimationFrame(raf)
+      stop()
       observer.disconnect()
       video.removeEventListener('loadeddata', first)
       video.pause()
@@ -235,7 +306,7 @@ export function Figure({ paused }: { paused: boolean }) {
       <Fog seed={7} layer="back" />
       <div className="figure">
         <Spell />
-        <canvas className="ground" ref={ground} width={SHADOW.width * SHADOW.scale} height={SHADOW.height * SHADOW.scale} />
+        <canvas className={canBlur ? 'ground' : 'ground soft'} ref={ground} width={SHADOW.width * SHADOW.scale} height={SHADOW.height * SHADOW.scale} />
         <img src={still} alt="" hidden={playing} />
         <canvas ref={canvas} width={740} height={720} />
       </div>

@@ -27,11 +27,16 @@ export function drawCape(g: G, W: number, H: number, head: number, tail: number,
   path(last)
   path(lead, false, true)
   g.closePath()
-  g.shadowColor = 'rgba(4,6,24,.7)'
-  g.shadowBlur = 40
+  // Sombra hecha con trazos anchos: el desenfoque del lienzo es muy caro a pantalla completa.
+  g.strokeStyle = '#04061a'
+  for (let w = 78; w > 0; w -= 5) {
+    g.globalAlpha = 0.05
+    g.lineWidth = w
+    g.stroke()
+  }
+  g.globalAlpha = 1
   g.fillStyle = CLOTH[0]
   g.fill()
-  g.shadowBlur = 0
   g.clip()
   // Pliegues: franjas desparejas que siguen la onda del borde.
   const r = rng(14)

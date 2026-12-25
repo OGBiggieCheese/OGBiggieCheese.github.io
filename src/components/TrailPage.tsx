@@ -210,7 +210,7 @@ export function TrailPage(props: PageProps) {
   return (
     <div className="trail" ref={root} data-open={open ? '' : undefined}>
       <div className="trail-back" aria-hidden="true">
-        <canvas className="trail-paper" ref={paper} style={{ ['--d' as string]: DEPTH.paper }} />
+        <canvas className="trail-paper" data-parallax="" ref={paper} style={{ ['--d' as string]: DEPTH.paper }} />
         <div className="bloom"><canvas ref={bloom} /></div>
       </div>
 

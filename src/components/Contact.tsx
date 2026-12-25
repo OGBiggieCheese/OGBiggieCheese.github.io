@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { email, links } from '../data/portfolio'
+import { TICK } from '../scene/brush'
 import { drawCape } from './capeWipe'
 import { Icon } from './Icon'
 
@@ -30,7 +31,7 @@ export function Contact({ open, onClose }: { open: boolean; onClose: () => void 
     leaving.current = false
     d.showModal()
     const size = () => {
-      const k = Math.min(1, 1600 / innerWidth)
+      const k = Math.min(1, 1280 / innerWidth)
       c.width = innerWidth * k
       c.height = innerHeight * k
       if (still) drawCape(g, c.width, c.height, AWAY, edge(), 0.4)
@@ -39,6 +40,8 @@ export function Contact({ open, onClose }: { open: boolean; onClose: () => void 
     addEventListener('resize', size)
     let raf = 0, last = performance.now(), at = still ? edge() : AWAY, time = 0
     const frame = (now: number) => {
+      raf = requestAnimationFrame(frame)
+      if (now - last < TICK) return
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const goal = leaving.current ? AWAY + 0.1 : edge()
@@ -47,8 +50,10 @@ export function Contact({ open, onClose }: { open: boolean; onClose: () => void 
       // Flamea fuerte mientras corre y después respira.
       time += dt * 0.1 + Math.abs(pace) * 0.55
       drawCape(g, c.width, c.height, AWAY, at, time)
-      if (leaving.current && at > 1.2) return d.close()
-      raf = requestAnimationFrame(frame)
+      if (leaving.current && at > 1.2) {
+        cancelAnimationFrame(raf)
+        d.close()
+      }
     }
     if (!still) raf = requestAnimationFrame(frame)
     return () => {

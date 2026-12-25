@@ -152,9 +152,9 @@ export function ProjectsPage(props: PageProps) {
       </svg>
       <div className="stage-view" ref={view} onClick={(e) => !(e.target as Element).closest('button') && setOpen(-1)}>
         <div className="stage-track">
-          <canvas className="stage-art far" ref={hall} aria-hidden="true" />
+          <canvas className="stage-art far" data-parallax="" ref={hall} aria-hidden="true" />
           <canvas className="stage-art vault-tree" ref={tree} aria-hidden="true" />
-          <img className="vault-figure" src={still} alt="" />
+          <img className="vault-figure" data-parallax="" src={still} alt="" />
           <ul>
             {projects.map((item, i) => {
               const s = spots[i]

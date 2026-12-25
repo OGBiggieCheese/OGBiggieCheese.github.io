@@ -53,8 +53,10 @@ export function CityMap({ tall, selected, onSelect }: Props) {
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
-      root.current!.style.setProperty('--mx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3))
-      root.current!.style.setProperty('--my', ((e.clientY / innerHeight) * 2 - 1).toFixed(3))
+      for (const el of root.current!.querySelectorAll<HTMLElement>('.map-ground, .place')) {
+        el.style.setProperty('--mx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3))
+        el.style.setProperty('--my', ((e.clientY / innerHeight) * 2 - 1).toFixed(3))
+      }
     }
     addEventListener('pointermove', onMove)
     return () => removeEventListener('pointermove', onMove)
