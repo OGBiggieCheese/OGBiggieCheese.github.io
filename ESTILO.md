@@ -70,3 +70,10 @@ Las portadas en gris recuperan el color al señalarlas o abrirlas. Los proyectos
 - Las variables que cambian con el mouse se ponen en el elemento que las usa y no se heredan (`data-parallax`), nunca en la página entera.
 - La portada pinta primero lo que se ve; el resto va de a uno (`later` en `Scene.tsx`). Lo que queda fuera de la pantalla se oculta y se pausa.
 - Evitar `shadowBlur` y `filter: blur` a pantalla completa: el desenfoque se hace una vez y se guarda.
+
+## Premios, objetos y bandada
+
+- **Premios** (`Awards.tsx`, `scene/stone.ts`, `scene/hall.ts`): cada podio es una losa tallada. El motivo se dibuja como mapa de alturas y la luz se calcula encima; para un premio nuevo se agrega un motivo en `stone.ts` y su entrada en `data/perfil.ts`. Se abre desde Perfil y desde los hitos premiados de Trayectoria; no es una sección del menú.
+- **Objetos de Proyectos** (`Relic.tsx`): cada panel lleva un objeto que rompe el marco y cuenta qué hace el proyecto. Tinta azul noche, yeso, dorado y sombra rayada; nada de íconos genéricos.
+- **Bandada del menú** (`scene/birds.ts`): cruza en fila detrás del rosetón, descansa y vuelve. Plateada, porque en negro se pierde contra el azul.
+- **Piso y horizonte del menú**: vetas de tinta que se afinan en las puntas y rosa cálido solo cerca del horizonte.

@@ -3,7 +3,7 @@ import still from '../assets/megumin.webp'
 import { projects, type Project } from '../data/proyectos'
 import { paintHall, paintTree } from '../scene/vault'
 import { Air } from './Air'
-import { Icon } from './Icon'
+import { relics } from './Relic'
 import { SidePanel } from './SidePanel'
 import { TopBar, type PageProps } from './TopBar'
 import { fit, usePainter } from './useCanvas'
@@ -13,7 +13,7 @@ import { useTall } from './useTall'
 type Spot = { x: number; y: number; w: number; h: number }
 const WIDE: Spot[] = [
   { x: -47, y: 36, w: 46, h: 38 },
-  { x: 27, y: 28, w: 34, h: 23 },
+  { x: 27, y: 28, w: 36, h: 25 },
   { x: 66, y: 27, w: 27, h: 19 },
   { x: 60, y: 54, w: 25, h: 16 },
   { x: 27, y: 61, w: 28, h: 18 },
@@ -43,16 +43,16 @@ const CUTS = [
   [[0.08, 0], [0.86, 0.08], [1, 0.6], [0.82, 1], [0.1, 0.9], [0, 0.4]],
 ]
 
-/** Panel en relieve: yeso con canto dorado, una faceta azul y la portada o un emblema adentro. */
+/** Panel en relieve: yeso con canto dorado y una faceta azul. Encima, el objeto del proyecto. */
 function Slab({ p, spot, cut }: { p: Project; spot: Spot; cut: number[][] }) {
   const W = 200
   const H = (W * spot.h) / spot.w
   const poly = (dx = 0, dy = 0, k = 1) =>
     cut.map(([x, y]) => `${((x - 0.5) * k + 0.5) * W + dx},${((y - 0.5) * k + 0.5) * H + dy}`).join(' ')
   const id = `slab-${p.id}`
-  const R = H * 0.33
-  // La portada es una franja inclinada; el emblema, un medallón.
-  const pane = `M${W * 0.3} ${-H * 0.1}L${W * 0.86} ${-H * 0.1} ${W * 0.7} ${H * 1.1} ${W * 0.14} ${H * 1.1}z`
+  const { art, at } = relics[p.id]
+  // La portada, si hay, es una franja inclinada.
+  const pane = `M${W * 0.42} ${-H * 0.1}L${W * 1.02} ${-H * 0.1} ${W * 0.88} ${H * 1.1} ${W * 0.28} ${H * 1.1}z`
   return (
     <svg className="slab" viewBox={`-14 -14 ${W + 28} ${H + 28}`} aria-hidden="true">
       <clipPath id={id}><polygon points={poly()} /></clipPath>
@@ -68,20 +68,10 @@ function Slab({ p, spot, cut }: { p: Project; spot: Spot; cut: number[][] }) {
         {Array.from({ length: 15 }, (_, i) => (
           <path key={i} d={`M${(i / 14) * W} 0v${H * (i % 3 ? 0.1 : 0.2)}`} stroke="#0c1138" strokeWidth="1.500" />
         ))}
-        {p.cover ? (
+        {p.cover && (
           <g className="slab-art">
-            <g clipPath={`url(#${id}-in)`}>
-              <rect width={W} height={H} fill="#2e9066" />
-              <image href={p.cover} x={W * 0.14} width={W * 0.72} height={H} preserveAspectRatio={p.id === 'yourfitcoach' ? 'xMidYMid meet' : 'xMidYMid slice'} />
-            </g>
+            <image href={p.cover} x={W * 0.24} width={W * 0.78} height={H} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}-in)`} />
             <path d={pane} fill="none" stroke="#e9c06a" strokeWidth="2.500" />
-          </g>
-        ) : (
-          <g transform={`translate(${W * 0.5} ${H * 0.52})`}>
-            <circle r={R * 1.16} fill="none" stroke="#c9a65a" strokeWidth="1.500" strokeDasharray="2 4" />
-            <circle r={R} cx="3" cy="4" fill="#6d6a62" opacity=".6" />
-            <circle r={R} fill="url(#plaster)" stroke="#e9c06a" strokeWidth="2.500" />
-            <circle r={R * 0.86} fill="#171d42" />
           </g>
         )}
         {[0, 1, 2, 3, 4].map((i) => (
@@ -90,9 +80,8 @@ function Slab({ p, spot, cut }: { p: Project; spot: Spot; cut: number[][] }) {
         <rect width={W} height={H} fill="url(#sheen)" />
       </g>
       <polygon points={poly()} fill="none" stroke="url(#gilt)" strokeWidth="3" strokeLinejoin="round" />
-      {p.emblem && (
-        <foreignObject x={W * 0.5 - R * 0.62} y={H * 0.52 - R * 0.62} width={R * 1.24} height={R * 1.24}><Icon name={p.emblem} /></foreignObject>
-      )}
+      {/* El objeto va por afuera del recorte: rompe el marco. */}
+      <g transform={`translate(${W * at[0]} ${H * at[1]}) scale(${at[2]}) translate(-100 -58)`}><g className="relic">{art}</g></g>
     </svg>
   )
 }
@@ -149,6 +138,8 @@ export function ProjectsPage(props: PageProps) {
         <linearGradient id="plaster" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fbf8f0" /><stop offset=".55" stopColor="#dcd7ca" /><stop offset="1" stopColor="#a9a598" /></linearGradient>
         <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff3cf" /><stop offset=".45" stopColor="#d2a650" /><stop offset=".7" stopColor="#f6dc9a" /><stop offset="1" stopColor="#8b6728" /></linearGradient>
         <linearGradient id="sheen" x1="0" y1="0" x2="1" y2=".7"><stop offset=".3" stopColor="#fff" stopOpacity="0" /><stop offset=".42" stopColor="#fff" stopOpacity=".28" /><stop offset=".44" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#0a0e2c" stopOpacity=".4" /></linearGradient>
+        <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7d849c" /><stop offset=".16" stopColor="#fbfcff" /><stop offset=".34" stopColor="#c3c9da" /><stop offset=".62" stopColor="#5d647e" /><stop offset=".86" stopColor="#2b3150" /><stop offset="1" stopColor="#8890ab" /></linearGradient>
+        <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 1h4" stroke="#10153c" strokeWidth="1.300" /></pattern>
       </svg>
       <div className="stage-view" ref={view} onClick={(e) => !(e.target as Element).closest('button') && setOpen(-1)}>
         <div className="stage-track">

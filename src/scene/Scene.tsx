@@ -4,6 +4,7 @@ import { HOLE, paintCity, paintHole, paintSky, paintVortex } from './title'
 import { paintClouds, paintDisc, paintFloor } from './menu'
 import { paintGarden, paintNear, paintSkyline } from './garden'
 import { Live } from './live'
+import { Flock } from './birds'
 import { Castle, goldAt, paintGilt } from './castle'
 
 export type View = 'title' | 'menu'
@@ -18,6 +19,7 @@ const DURATION = 2200
 const DEPTH = {
   sky: { f: 0.45, m: 5 },
   skyline: { f: 1, m: 8 },
+  birds: { f: 1, m: 14 },
   hole: { f: 0.8, m: 11 },
   vortex: { f: 0.8, m: 11 },
   gilt: { f: 0.8, m: 11 },
@@ -74,6 +76,8 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
     let W = 0
     let live: Live
     let liveG: G
+    const flock = new Flock()
+    let flockG: G
     let palace: Castle | undefined
     let jobs: (() => void)[] = []
     /** El castillo va último y solo con la portada quieta: recién aparece a los 13 segundos. */
@@ -141,6 +145,8 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       later('menu', () => paintGarden(setup(canvas('garden'), W, H * 0.5, dpr), W, H))
       place('skyline', T)
       later('menu', () => paintSkyline(setup(canvas('skyline'), W, H * 0.86, 1), W, H * 0.86, H))
+      place('birds', T)
+      flockG = setup(canvas('birds'), W, H * 0.36, dpr)
       place('near', T * DEPTH.near.f + H * 0.55)
       later('menu', () => {
         const g = setup(canvas('near'), W, H * 0.46, 1)
@@ -227,6 +233,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       const step = Math.min(0.05, (now - drawn) / 1000)
       drawn = now
       live.draw(liveG, step, now / 1000, cam * T * DEPTH.vortex.f)
+      if (cam > 0.6) flock.draw(flockG, W, H * 0.36, H, step)
       // En el menú la portada no se ve: el castillo no se dibuja.
       if (cam > 0.95 || !palace) return
       const age = (now - born) / 1000
@@ -266,6 +273,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
         <canvas className="wide" data-layer="sky" />
         <canvas className="wide" data-layer="skyline" />
         <canvas className="wide" data-layer="clouds" />
+        <canvas className="wide" data-layer="birds" />
         <div className="round disc" data-layer="disc"><canvas /><i className="pointer" /></div>
         <canvas className="wide" data-layer="vortex" />
         <canvas className="wide gilt" data-layer="gilt" />

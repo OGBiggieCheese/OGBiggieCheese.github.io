@@ -10,6 +10,7 @@ import { SkillsPage } from './components/SkillsPage'
 import { TrailPage } from './components/TrailPage'
 import { isPage, type PageId } from './components/TopBar'
 import { Contact } from './components/Contact'
+import { Awards } from './components/Awards'
 import { SoundButton } from './components/SoundButton'
 import { profile, sections } from './data/portfolio'
 import { listen, sound } from './sound'
@@ -75,6 +76,7 @@ export default function App() {
 
   // Cualquier enlace al correo abre el contacto; adentro de él, abre el programa de correo.
   const [contact, setContact] = useState(false)
+  const [awards, setAwards] = useState(false)
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element).closest('a[href^="mailto:"]')
@@ -134,7 +136,7 @@ export default function App() {
     }
   }, [go, page])
 
-  const exits = { onHome: () => go('title'), onMenu: () => go('menu'), onGo: go }
+  const exits = { onHome: () => go('title'), onMenu: () => go('menu'), onGo: go, onAwards: () => setAwards(true) }
   return (
     <>
       {sceneNeeded && (
@@ -159,6 +161,7 @@ export default function App() {
       {view === 'proyectos' && <ProjectsPage {...exits} />}
       {view === 'trayectoria' && <TrailPage {...exits} />}
       {!page && <SoundButton className="sound" />}
+      {(view === 'perfil' || view === 'trayectoria') && <Awards open={awards} onClose={() => setAwards(false)} />}
       <Contact open={contact} onClose={() => setContact(false)} />
       <Wipe ref={wipe} />
     </>

@@ -80,7 +80,7 @@ export function ProfilePage(props: PageProps) {
         <p className="card-ribbon">{profile.role}</p>
         <button type="button" className="card-mail" onClick={copy} title="Copiar el correo">{copied || email}<Icon name="copy" /></button>
 
-        <button type="button" className="card-top" onClick={() => setNote(awards)} aria-pressed={note.id === awards.id}><span>Podios en jams</span><b>{awards.list!.length}</b></button>
+        <button type="button" className="card-top" onClick={props.onAwards}><span>Podios en jams</span><b>{awards.length}</b></button>
         <dl className="card-big">
           <div><dd>{stats.projects}</dd><dt>proyectos</dt></div>
           <div><dd>{stats.tech}</dd><dt>tecnologías</dt></div>
@@ -112,7 +112,6 @@ export function ProfilePage(props: PageProps) {
             <p className="file-kicker">{note.kicker}</p>
           </header>
           {note.body && <p>{note.body}</p>}
-          {note.list && <ul className="file-list">{note.list.map((l) => <li key={l.title}><b>{l.title}</b>{l.detail}</li>)}</ul>}
           {note.tags && <ul className="tags">{note.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
           {(note.link || note.id !== about.id) && (
             <p className="file-foot">

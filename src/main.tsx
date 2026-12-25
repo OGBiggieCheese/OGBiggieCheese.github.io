@@ -7,6 +7,7 @@ import './profile.scss'
 import './trail.scss'
 import './stage.scss'
 import './extras.scss'
+import './awards.scss'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(

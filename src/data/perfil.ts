@@ -3,15 +3,15 @@ import kirei from '../assets/perfil/kirei.webp'
 import cattus from '../assets/perfil/cattus.webp'
 import yourfitcoach from '../assets/perfil/yourfitcoach.webp'
 import type { BuildingId } from '../scene/buildings'
+import type { StoneId } from '../scene/stone'
 
-/** Lo que se lee en el expediente: el "sobre mí", un lugar del mapa, un proyecto o los premios. */
+/** Lo que se lee en el expediente: el "sobre mí", un lugar del mapa o un proyecto. */
 export type Note = {
   id: string
   kicker: string
   title: string
   body: string
   tags?: string[]
-  list?: { title: string; detail: string }[]
   link?: { label: string; href: string }
 }
 
@@ -91,17 +91,12 @@ export const featured: (Note & { cover: string; /** Fondo, si la portada es un l
   },
 ]
 
-export const awards: Note = {
-  id: 'premios',
-  kicker: 'Game jams',
-  title: 'Premios',
-  body: '',
-  list: [
-    { title: 'Slapjam #2', detail: 'Primer puesto, 2026. En equipo con Claude.' },
-    { title: 'GameJam Argentina, invierno 2026', detail: 'Primer puesto. Tema: craftear.' },
-    { title: 'Carrot Game Engine', detail: 'Segundo puesto. Tema: vos o yo.' },
-  ],
-}
+/** Los podios. Cada uno tiene su losa en scene/stone.ts; `carving` cuenta qué está tallado. */
+export const awards: { id: StoneId; place: 1 | 2; title: string; detail: string; carving: string }[] = [
+  { id: 'slapjam', place: 1, title: 'Slapjam #2', detail: 'Tema: Speed\n2026, en equipo con Claude', carving: 'un ave en picada' },
+  { id: 'gamejam', place: 1, title: 'GameJam Argentina', detail: 'Tema: craftear\nInvierno 2026', carving: 'un martillo sobre el yunque, delante del Sol de Mayo' },
+  { id: 'carrot', place: 2, title: 'Carrot Game Engine', detail: 'Tema: vos o yo', carving: 'dos perfiles enfrentados por una zanahoria' },
+]
 
 /** Datos de la tarjeta. Proyectos y tecnologías salen de portfolioZZZ/src/data. */
 export const stats = { years: 9, projects: 8, tech: skills.flatMap((s) => s.tags).length }

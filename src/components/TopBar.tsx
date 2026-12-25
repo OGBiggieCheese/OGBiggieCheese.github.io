@@ -12,6 +12,8 @@ export type PageProps = {
   onMenu: () => void
   /** `item`: qué abrir al llegar (por ahora, un proyecto). */
   onGo: (id: PageId, item?: string) => void
+  /** Abre las losas de los premios. */
+  onAwards: () => void
 }
 type Props = PageProps & { current: PageId; subtitle: string }
 

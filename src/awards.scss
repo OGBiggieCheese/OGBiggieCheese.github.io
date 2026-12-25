@@ -1,0 +1,83 @@
+/* Premios: tres losas talladas bajo el eclipse. */
+.awards {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: #e9ecf8;
+  background: #07080f;
+  font-family: var(--serif);
+  animation: appear .4s backwards;
+  &::backdrop { background: none; }
+  &[data-out] { opacity: 0; transition: opacity .3s; }
+  .awards-back { position: absolute; inset: 0; width: 100%; height: 100%; }
+  h2 {
+    position: absolute;
+    left: calc(var(--u) * 5);
+    top: 3.6vh;
+    display: flex;
+    align-items: center;
+    gap: .6em;
+    font: 500 max(16px, calc(var(--u) * 2.1))/1.3 var(--serif);
+    text-shadow: 0 0 6px #0b1040, 0 0 14px #0b1040;
+    .icon { width: calc(var(--u) * 4); min-width: 26px; color: #e6d6a6; }
+  }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li {
+    position: absolute;
+    left: calc(50% + var(--u) * (var(--x) - var(--w) / 2));
+    bottom: 3vh;
+    width: calc(var(--u) * var(--w));
+  }
+  h3, p { margin: 0; }
+  h3 { font: 500 max(16px, calc(var(--u) * 2.5))/1.15 var(--serif); color: #fff; }
+}
+/* Salen del piso: lo que todavía está abajo no se ve. */
+.award-stone {
+  overflow: hidden;
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: raise 1.15s calc(.25s + var(--i) * var(--i) * .11s + var(--i) * .1s) cubic-bezier(.2, .75, .25, 1) backwards;
+  }
+}
+@keyframes raise { from { transform: translateY(102%) rotate(.8deg); } 82% { transform: translateY(0) rotate(0); } 88% { transform: translateY(.5%); } }
+.award-text {
+  position: relative;
+  min-height: 17.5vh;
+  padding: 1.6vh 0 0;
+  font-size: max(14px, calc(var(--u) * 1.85));
+  line-height: 1.35;
+  color: #b9c2e6;
+  animation: appear .5s calc(1.15s + var(--i) * .16s) backwards;
+  p:last-child { margin-top: .3em; white-space: pre-line; }
+}
+/* El puesto pisa la esquina de la piedra. */
+.award-place {
+  position: absolute;
+  right: 5%;
+  bottom: 100%;
+  margin-bottom: -.2em;
+  font: 400 calc(var(--u) * 9)/1 var(--serif);
+  color: #f3cf7c;
+  text-shadow: 0 0 calc(var(--u) * 1.4) #07080f, 0 0 calc(var(--u) * .5) #07080f, 0 1px 2px #07080f;
+  sup { font-size: .32em; vertical-align: 1.35em; }
+}
+
+@media (orientation: portrait) {
+  .awards {
+    h2 { left: 20px; top: 16px; }
+    li { left: calc(50vw + (var(--i) - 1) * 31vw - 14vw); width: 28vw; bottom: 9vh; }
+    h3 { font-size: max(15px, 2.4vw); hyphens: auto; }
+  }
+  .award-text { min-height: 25vh; font-size: max(13px, 2vw); }
+  .award-place { font-size: 13vw; }
+}
+@media (max-height: 520px) and (orientation: landscape) { .awards li { bottom: 1vh; } .award-text { min-height: 26vh; } }
+@media (prefers-reduced-motion: reduce) { .awards, .awards * { animation: none !important; transition: none !important; } }

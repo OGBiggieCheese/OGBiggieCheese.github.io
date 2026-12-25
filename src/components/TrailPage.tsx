@@ -308,6 +308,7 @@ export function TrailPage(props: PageProps) {
             <p>{open.body}</p>
             {open.tags && <ul className="tags">{open.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
             {open.project && <button type="button" className="to-project" onClick={() => props.onGo('proyectos', open.project)}>Verlo en Proyectos <Icon name="next" /></button>}
+            {open.size === 'prize' && <button type="button" className="to-project" onClick={props.onAwards}>Ver los premios <Icon name="next" /></button>}
             {open.size === 'now' && <a className="chapter-link" href={`mailto:${email}`}>Escribime</a>}
             <span className="chapter-year" aria-hidden="true">{years[yearAt(open.at)].label}</span>
           </>
