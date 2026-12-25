@@ -1,5 +1,5 @@
 /** La bandada que cruza el cielo del menú, en fila, cada pájaro en otro momento del aleteo. */
-import { clamp, rng, type G } from './brush'
+import { clamp, lerp, rng, type G } from './brush'
 
 const COUNT = 11
 /** Segundos: la primera pasada, cuánto tarda en cruzar y el descanso entre una y otra. */
@@ -7,11 +7,22 @@ const FIRST = 2.5
 const CROSS = 26
 const REST = 14
 
-/** Silueta de golondrina que vuela hacia la derecha. `f`: ala arriba (1) o abajo (-1). */
-function bird(g: G, s: number, f: number) {
-  const up = -f * s * 0.95
+/**
+ * Silueta de golondrina que vuela hacia la derecha. `f`: ala arriba (1) o abajo (-1).
+ * Cada parte se rellena por separado: juntas, donde el ala pisa el cuerpo se anulaban y quedaba un hueco.
+ */
+export function bird(g: G, s: number, f: number) {
+  // Vistas un poco desde arriba: la de adelante cae y la de atrás sube, así nunca se aplanan las dos a la vez.
+  const near = (0.34 - f * 0.78) * s
+  const far = (-0.42 - f * 0.55) * s
+  // Ala de atrás.
   g.beginPath()
+  g.moveTo(s * 0.36, 0)
+  g.quadraticCurveTo(s * 0.5, far * 0.55, s * 0.12, far)
+  g.quadraticCurveTo(s * 0.16, far * 0.4, -s * 0.02, 0)
+  g.fill()
   // Cuerpo y cola ahorquillada.
+  g.beginPath()
   g.moveTo(s * 0.62, -s * 0.02)
   g.quadraticCurveTo(s * 0.4, -s * 0.15, s * 0.12, -s * 0.11)
   g.lineTo(-s * 0.42, -s * 0.05)
@@ -20,16 +31,19 @@ function bird(g: G, s: number, f: number) {
   g.lineTo(-s * 0.92, s * 0.17)
   g.lineTo(-s * 0.36, s * 0.08)
   g.quadraticCurveTo(s * 0.3, s * 0.16, s * 0.62, -s * 0.02)
-  // Ala de adelante y, más corta, la de atrás.
-  g.moveTo(s * 0.32, -s * 0.03)
-  g.quadraticCurveTo(s * 0.34, up * 0.62, -s * 0.34, up)
-  g.quadraticCurveTo(-s * 0.02, up * 0.42, -s * 0.2, s * 0.02)
-  g.closePath()
-  g.moveTo(s * 0.34, -s * 0.04)
-  g.quadraticCurveTo(s * 0.6, up * 0.5, s * 0.3, up * 0.86)
-  g.quadraticCurveTo(s * 0.3, up * 0.4, s * 0.06, -s * 0.02)
-  g.closePath()
   g.fill()
+  // Ala de adelante, que nace adentro del cuerpo.
+  g.beginPath()
+  g.moveTo(s * 0.34, 0)
+  g.quadraticCurveTo(s * 0.3, near * 0.66, -s * 0.36, near)
+  g.quadraticCurveTo(-s * 0.04, near * 0.45, -s * 0.18, 0)
+  g.fill()
+}
+
+/** Más lejos, más azul. Color entero y no transparencia, para que no se noten las partes encimadas. */
+const tone = (size: number) => {
+  const t = clamp((size - 0.75) / 0.4)
+  return `rgb(${Math.round(lerp(112, 164, t))} ${Math.round(lerp(126, 178, t))} ${Math.round(lerp(208, 240, t))})`
 }
 
 export class Flock {
@@ -65,9 +79,8 @@ export class Flock {
       g.save()
       g.translate(x * H, y * H - Math.cos(beat) * H * 0.0016 * glide)
       g.rotate(-0.16)
-      g.globalAlpha = 0.5 + b.size * 0.3
       // Plateados: en negro, como en el juego, se perdían contra este azul.
-      g.fillStyle = '#b4c1fb'
+      g.fillStyle = tone(b.size)
       bird(g, H * 0.027 * b.size, f)
       g.restore()
     }
