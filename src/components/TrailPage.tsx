@@ -96,6 +96,8 @@ export function TrailPage(props: PageProps) {
     const track = el.firstElementChild as HTMLElement
     const today = el.querySelector<HTMLElement>('[data-stop="hoy"]')!
     const sync = () => {
+      // Al salir puede llegar un último aviso con la página ya quitada.
+      if (!root.current) return
       const css = root.current!.style
       const at = el[key]
       const span = tall ? el.clientHeight : el.clientWidth
