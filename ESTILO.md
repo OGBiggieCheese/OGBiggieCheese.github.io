@@ -62,6 +62,8 @@ Las portadas en gris recuperan el color al señalarlas o abrirlas. Para sumar un
 ## Que no parezca hecho con plantilla
 
 - **Una transición es un objeto, no un efecto.** A Perfil se entra desplegando un plano (`unfoldWipe.ts`), y ese mismo plano queda de fondo (`src/scene/mapSheet.ts`). Al menú se vuelve con las mismas nubes de la portada, que caen desde arriba (`cloudWipe.ts`). Mientras se arma la página nueva tiene que quedar algo dibujado a la vista (la pintura, el plano), nunca un color liso.
+- Nada de estrellitas de adorno, violeta, degradados en las letras ni rebotes al final de una animación (los paneles del árbol son la excepción).
+- Los subtítulos dicen un dato («3 webs, 3 herramientas y 2 videojuegos»), no una frase que sirva para cualquier portfolio.
 - Nada de números que suben desde cero, motas sueltas, luces desenfocadas ni listas que aparecen a intervalos iguales.
 - Si algo se mueve, tiene que venir de algún lado: del pliegue, del viento, de la flor.
 
@@ -77,5 +79,7 @@ Las portadas en gris recuperan el color al señalarlas o abrirlas. Para sumar un
 
 - **Premios** (`Awards.tsx`, `scene/stone.ts`, `scene/hall.ts`): cada podio es una losa tallada. El motivo se dibuja como mapa de alturas y la luz se calcula encima; para un premio nuevo se agrega un motivo en `stone.ts` y su entrada en `data/perfil.ts`. Se abre desde Perfil y desde los hitos premiados de Trayectoria; no es una sección del menú.
 - **Objetos de Proyectos** (`Relic.tsx`): cada panel lleva un objeto que rompe el marco y cuenta qué hace el proyecto. Se pintan al óleo en `herramientas/reliquias.ts` (abrir `/herramientas/reliquias.html` con `npm run dev`) y se guardan en `src/assets/reliquias`. Nada de íconos con contorno grueso ni objetos de catálogo; no flotan en bucle.
+- **Objetos de los medallones** (`Piece.tsx`): Habilidades y Trayectoria no usan íconos de línea. Cada medallón es un disco de papel (`scene/cutout.ts`) con un objeto pintado que se sale del borde y cuenta de qué trata: el timbre del mostrador es Servidor, el cronómetro es la jam de tema «Speed». Se pintan en `herramientas/medallones.ts` (`/herramientas/medallones.html`) y se guardan en `src/assets/medallones`; las herramientas comparten `taller.ts`. Al señalarlo se levanta de costado, sin agrandarse.
+- **Menú pintado** (`scene/gilt.ts`): el título va a pinceladas de oro, sin degradado, y al señalar una tarjeta un pincel pinta su marco. Nada de resplandores ni destellos.
 - **Bandada del menú** (`scene/birds.ts`): cruza en fila detrás del disco, descansa y vuelve. Plateada, porque en negro se pierde contra el azul.
 - **Piso y horizonte del menú**: vetas de tinta que se afinan en las puntas y rosa cálido solo cerca del horizonte.

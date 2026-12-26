@@ -4,6 +4,7 @@ import { paths, stops, yearAt, years, type Stop } from '../data/trayectoria'
 import { paintBloom, paintPaper } from '../scene/silver'
 import { Air } from './Air'
 import { Icon } from './Icon'
+import { Piece } from './Piece'
 import { SidePanel } from './SidePanel'
 import { Cutout } from './Cutout'
 import { TopBar, type PageProps } from './TopBar'
@@ -268,7 +269,7 @@ export function TrailPage(props: PageProps) {
                         ))}
                       </svg>
                     )}
-                    <span className="disc-face"><Cutout kind={s.size} seed={i + 1} /><Icon name={s.icon} /></span>
+                    <span className="disc-face"><Cutout kind={s.size} seed={i + 1} /><Piece name={s.piece} /></span>
                     {s.size === 'now' && (
                       <svg className="rays" viewBox="-50 -50 100 100">
                         <polygon points={rays(87, 0.62, 26)} fill="#e2b95c" />
@@ -292,7 +293,7 @@ export function TrailPage(props: PageProps) {
       </div>
 
       <Air kind="trayectoria" />
-      <TopBar {...props} current="trayectoria" subtitle="El camino hasta hoy" />
+      <TopBar {...props} current="trayectoria" subtitle="De Unity en primaria a dos carreras" />
 
       <p className="found"><b>{seen.size}</b><span>Hitos descubiertos<i>/{stops.length}</i></span></p>
       <nav className="rail" aria-label="Años" style={{ ['--at' as string]: now / (years.length - 1) }}>
@@ -305,7 +306,10 @@ export function TrailPage(props: PageProps) {
       <SidePanel index={index} total={stops.length} noun="hito" title={open?.title} kind={open?.kind} onGo={(i) => visit(stops[i])} onClose={() => setOpen(null)}>
         {open && (
           <>
-            <p className="chapter-date">{open.date}{open.place && <span>{open.place}</span>}</p>
+            <div className="chapter-lead">
+              <p className="chapter-date">{open.date}{open.place && <span>{open.place}</span>}</p>
+              <Piece name={open.piece} />
+            </div>
             <p>{open.body}</p>
             {open.tags && <ul className="tags">{open.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
             {open.project && <button type="button" className="to-project" onClick={() => props.onGo('proyectos', open.project)}>Verlo en Proyectos <Icon name="next" /></button>}

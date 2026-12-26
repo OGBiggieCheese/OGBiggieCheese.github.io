@@ -1,7 +1,7 @@
-/** Hitos de Trayectoria: discos de papel pintados con témpera y recortados a mano, como el resto del collage. */
+/** Medallones de Trayectoria y Habilidades: discos de papel pintados con témpera y recortados a mano, como el resto del collage. */
 import { dab, noise, pick, rng, type G } from './brush'
 
-export type CutoutKind = 'big' | 'small' | 'start' | 'prize' | 'now'
+export type CutoutKind = 'big' | 'small' | 'start' | 'prize' | 'now' | 'night' | 'plate'
 
 /** Papel de abajo, témpera, luz y sombra de los trazos. */
 const PAINT: Record<CutoutKind, { base: string; tones: string[]; edge: string }> = {
@@ -10,6 +10,8 @@ const PAINT: Record<CutoutKind, { base: string; tones: string[]; edge: string }>
   start: { base: '#26355c', tones: ['#2f4169', '#1f2b4a', '#3a4c74'], edge: '#eef0ee' },
   prize: { base: '#c99b3f', tones: ['#d9ae54', '#b98a34', '#e6c273', '#a97a2c'], edge: '#f6efdc' },
   now: { base: '#d9ac4c', tones: ['#e9c670', '#c9973a', '#f3d992', '#b98631'], edge: '#fbf5e2' },
+  night: { base: '#15234f', tones: ['#1e3068', '#101a3f', '#283e80', '#0d1536'], edge: '#93a3d0' },
+  plate: { base: '#14161f', tones: ['#1f2230', '#0d0e15', '#2a2e40'], edge: '#8b91a8' },
 }
 
 /** Contorno de tijera: tramos casi rectos, nunca un círculo perfecto. */
@@ -47,7 +49,7 @@ export function paintCutout(g: G, S: number, kind: CutoutKind, seed: number) {
     dab(g, r, x, y, R * (0.35 + r() * 0.5), R * (0.06 + r() * 0.1), lean + (r() - 0.5) * 0.35, pick(r, tones), 0.4)
   }
   // Sombra rayada del lado de abajo, a pluma.
-  g.strokeStyle = kind === 'big' ? '#3c4a6a' : kind === 'small' || kind === 'start' ? '#0f1730' : '#5e4214'
+  g.strokeStyle = kind === 'big' ? '#3c4a6a' : kind === 'prize' || kind === 'now' ? '#5e4214' : '#0a1026'
   g.lineWidth = Math.max(1, S * 0.006)
   for (let i = 0; i < 17; i++) {
     const t = i / 16

@@ -55,7 +55,7 @@ export const places: (Note & { id: BuildingId })[] = [
     id: 'observatorio',
     kicker: 'Mesa de dibujo',
     title: 'Diseño',
-    body: 'Diseño mis interfaces en Figma.',
+    body: 'Dibujo las pantallas en Figma y las maqueto a mano, con HTML y SCSS.',
     tags: ['Figma', 'HTML', 'CSS / SCSS'],
   },
 ]

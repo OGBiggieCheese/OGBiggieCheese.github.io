@@ -1,4 +1,4 @@
-import type { IconName } from '../components/Icon'
+import type { PieceName } from '../components/Piece'
 
 /** Un hito del camino. Fechas y puestos salen del CV (public/cv-manuel-casimiro.pdf). */
 export type Stop = {
@@ -10,7 +10,7 @@ export type Stop = {
   size: 'start' | 'big' | 'small' | 'prize' | 'now'
   /** Sigue en curso. */
   ongoing?: boolean
-  icon: IconName
+  piece: PieceName
   kind: string
   title: string
   date: string
@@ -25,75 +25,75 @@ export type Stop = {
 /** En orden: así se recorren con las flechas. */
 export const stops: Stop[] = [
   {
-    id: 'inicio', at: 0, lane: 0, size: 'start', icon: 'game', kind: 'El comienzo',
+    id: 'inicio', at: 0, lane: 0, size: 'start', piece: 'trompo', kind: 'El comienzo',
     title: 'Primer juego', date: 'En primaria',
     body: 'Hace unos 9 años, en primaria, hice mi primer juego en Unity. Después pasé a la web.',
     tags: ['Unity'],
   },
   {
-    id: 'tecnica', at: 1, lane: 0, size: 'big', icon: 'chip', kind: 'Secundaria',
+    id: 'tecnica', at: 1, lane: 0, size: 'big', piece: 'computadora', kind: 'Secundaria',
     title: 'Técnico en computación', date: '2019 – 2024', place: 'E.T. N.º 26 D.E. 6 «Confederación Suiza»',
     body: 'La secundaria técnica, con especialidad en computación.',
   },
   {
-    id: 'talentotech', at: 2, lane: 0, size: 'small', icon: 'code', kind: 'Curso',
+    id: 'talentotech', at: 2, lane: 0, size: 'small', piece: 'cuaderno', kind: 'Curso',
     title: 'Web developer', date: '2021 – 2024', place: 'TalentoTech',
     body: 'Tres años de formación en desarrollo web.',
   },
   {
-    id: 'cattus', at: 3, lane: 0, size: 'big', icon: 'book', kind: 'Proyecto',
+    id: 'cattus', at: 3, lane: 0, size: 'big', piece: 'tomo', kind: 'Proyecto',
     title: 'Cattus Manga', date: '2024', place: 'ExpoSuiza 2024',
     body: 'Un lector de manga para el navegador. La versión actual es compatible con las extensiones de Mihon.',
     tags: ['Next.js', 'React', 'TypeScript'], project: 'cattus',
   },
   {
-    id: 'frontend', at: 4, lane: -1, size: 'big', icon: 'work', kind: 'Trabajo',
+    id: 'frontend', at: 4, lane: -1, size: 'big', piece: 'maletin', kind: 'Trabajo',
     title: 'Programador Frontend', date: '01/2025 – 07/2026', place: 'Bewise · Virtual',
     body: 'Desarrollo y mantenimiento de aplicaciones web.',
   },
   {
-    id: 'uba', at: 4, lane: 1, size: 'big', ongoing: true, icon: 'school', kind: 'Universidad',
+    id: 'uba', at: 4, lane: 1, size: 'big', ongoing: true, piece: 'columnas', kind: 'Universidad',
     title: 'Ingeniería Informática', date: '2025 – hoy', place: 'Universidad de Buenos Aires',
     body: 'La carrera de grado que estoy cursando.',
   },
   {
-    id: 'clientes', at: 5, lane: -1, size: 'small', icon: 'globe', kind: 'Trabajo',
+    id: 'clientes', at: 5, lane: -1, size: 'small', piece: 'carta', kind: 'Trabajo',
     title: 'Clientes del exterior', date: 'España, Panamá y México',
     body: 'Trabajé para clientes de España, Panamá y México. Con el de México, de manera independiente.',
     tags: ['Remoto', 'Freelance'],
   },
   {
-    id: 'ibm', at: 5, lane: 1, size: 'small', icon: 'shield', kind: 'Curso',
+    id: 'ibm', at: 5, lane: 1, size: 'small', piece: 'candado', kind: 'Curso',
     title: 'Cybersecurity', date: '03/2025 – 11/2025', place: 'IBM Skillshare',
     body: 'Curso de ciberseguridad.',
   },
   {
-    id: 'slapjam', at: 5.5, lane: 0, size: 'prize', icon: 'trophy', kind: 'Game jam',
+    id: 'slapjam', at: 5.5, lane: 0, size: 'prize', piece: 'cronometro', kind: 'Game jam',
     title: 'Slapjam #2', date: '1.er puesto, 2026',
     body: 'Primer puesto, en equipo con Claude: un juego armado de punta a punta durante la jam. El tema era Speed.',
   },
   {
-    id: 'undef', at: 6, lane: 1, size: 'big', ongoing: true, icon: 'school', kind: 'Universidad',
+    id: 'undef', at: 6, lane: 1, size: 'big', ongoing: true, piece: 'yelmo', kind: 'Universidad',
     title: 'Lic. en Ciberdefensa', date: '2026 – hoy', place: 'Universidad de la Defensa Nacional',
     body: 'Mi segunda carrera, en paralelo con Informática.',
   },
   {
-    id: 'qa', at: 6, lane: -1, size: 'small', icon: 'search', kind: 'Trabajo',
+    id: 'qa', at: 6, lane: -1, size: 'small', piece: 'lupa', kind: 'Trabajo',
     title: 'Analista QA', date: '02/2026 – 05/2026', place: 'Bewise · Virtual',
     body: 'En la misma empresa sumé el rol de analista de calidad.',
   },
   {
-    id: 'operativo', at: 7, lane: -1, size: 'small', icon: 'chart', kind: 'Trabajo',
+    id: 'operativo', at: 7, lane: -1, size: 'small', piece: 'abaco', kind: 'Trabajo',
     title: 'Analista Operativo', date: '05/2026 – 07/2026', place: 'Bewise · Virtual',
     body: 'Mi último rol en Bewise.',
   },
   {
-    id: 'gamejam', at: 6.75, lane: 0, size: 'prize', icon: 'trophy', kind: 'Game jam',
+    id: 'gamejam', at: 6.75, lane: 0, size: 'prize', piece: 'yunque', kind: 'Game jam',
     title: 'GameJam Argentina', date: '1.er puesto, invierno 2026',
     body: 'Primer puesto con un juego hecho desde cero en pocos días. El tema era craftear.',
   },
   {
-    id: 'hoy', at: 8, lane: 0, size: 'now', icon: 'habilidades', kind: 'Próximo capítulo',
+    id: 'hoy', at: 8, lane: 0, size: 'now', piece: 'corazon', kind: 'Próximo capítulo',
     title: 'Hoy', date: 'Disponible',
     body: 'Estoy aprendiendo cloud y DevOps, y busco un puesto full-time como desarrollador full stack.',
     tags: ['Remoto', 'Full-time', 'Freelance'],

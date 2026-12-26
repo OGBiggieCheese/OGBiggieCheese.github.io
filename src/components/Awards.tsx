@@ -86,7 +86,7 @@ export function Awards({ open, onClose }: { open: boolean; onClose: () => void }
       {open && (
         <>
           <canvas className="awards-back" ref={back} aria-hidden="true" />
-          <h2><Icon name="trophy" />Premios en game jams</h2>
+          <h2>Premios en game jams</h2>
           <ol>
             {awards.map((a, i) => (
               <li key={a.id} style={{ ['--x' as string]: SPOTS[i].x, ['--w' as string]: SPOTS[i].w, ['--i' as string]: i } as CSSProperties}>

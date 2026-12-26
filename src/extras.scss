@@ -125,3 +125,21 @@
 @media (prefers-reduced-motion: reduce) {
   .contact, .contact * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Objetos de los medallones ---------- */
+/* Sombra corta y dura: está apoyado en el papel. Al señalarlo se levanta un poco y la sombra se separa. */
+.piece {
+  position: relative;
+  height: auto;
+  filter: drop-shadow(1px 2px 0 rgb(6 9 28 / .55));
+  transition: translate .3s cubic-bezier(.2, .8, .25, 1), rotate .3s cubic-bezier(.2, .8, .25, 1), filter .3s;
+  :is(.skill, .stop):is(:hover, :focus-visible, [aria-pressed='true']) & { translate: 0 -7%; rotate: -4deg; filter: drop-shadow(3px 7px 0 rgb(6 9 28 / .4)); }
+}
+/* El mismo objeto, grande, en la ficha: a la derecha de lo primero que se lee. */
+.chapter-lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  .piece { flex: none; width: clamp(84px, calc(var(--u) * 17), 210px); margin-block: -.2em; }
+}

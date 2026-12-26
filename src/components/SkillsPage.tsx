@@ -4,7 +4,8 @@ import { clamp, dab, rng } from '../scene/brush'
 import { paintDial, plateArt } from '../scene/dial'
 import { dialSky, paintWheel, WHEEL } from '../scene/dialSky'
 import { Air } from './Air'
-import { Icon } from './Icon'
+import { Cutout } from './Cutout'
+import { Piece } from './Piece'
 import { Shade } from './Shade'
 import { SidePanel } from './SidePanel'
 import { TopBar, type PageProps } from './TopBar'
@@ -164,7 +165,7 @@ export function SkillsPage(props: PageProps) {
                     onFocus={() => setAim(i)}
                     onClick={() => go(i)}
                   >
-                    <span className="skill-disc"><Icon name={item.icon} /></span>
+                    <span className="skill-disc"><Cutout kind={i < ARC ? 'night' : 'plate'} seed={i + 3} /><Piece name={item.id} /></span>
                     <span className="skill-text">
                       <span className="skill-name">{item.title}</span>
                       <span className="skill-tags">{item.tags.map((t) => <Fragment key={t}><span>{t.split(' / ').pop()}</span> </Fragment>)}</span>
@@ -178,12 +179,15 @@ export function SkillsPage(props: PageProps) {
       </div>
 
       <Air kind="habilidades" />
-      <TopBar {...props} current="habilidades" subtitle="Lo que sé usar" />
+      <TopBar {...props} current="habilidades" subtitle="MERN y MEAN para la web, Godot para los juegos" />
 
       <SidePanel index={open} total={skills.length} noun="grupo" title={s?.title} kind={s?.kind} onGo={go} onClose={() => setOpen(-1)}>
         {s && (
           <>
-            <ul className="skill-list">{s.tags.map((t) => <li key={t}>{t}</li>)}</ul>
+            <div className="chapter-lead">
+              <ul className="skill-list">{s.tags.map((t) => <li key={t}>{t}</li>)}</ul>
+              <Piece name={s.id} />
+            </div>
             <p>{s.body}</p>
             {uses.length > 0 && (
               <div className="skill-uses">

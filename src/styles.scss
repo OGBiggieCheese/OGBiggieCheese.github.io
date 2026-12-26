@@ -207,7 +207,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   outline-offset: -4px;
   box-shadow: 0 4px 16px rgb(4 6 30 / .6);
 }
-.count { text-align: center; color: #d9d2f4; strong { font-size: calc(var(--u) * 10.5); line-height: .85; color: #fff; } animation: count .45s cubic-bezier(.2, .9, .3, 1.3); }
+.count { text-align: center; color: #d9d2f4; strong { font-size: calc(var(--u) * 10.5); line-height: .85; color: #fff; } animation: count .45s cubic-bezier(.2, .8, .25, 1); }
 @keyframes count { from { opacity: 0; scale: .86; } }
 .free { padding-right: calc(var(--u) * 1.8); border-right: 2px solid var(--gold); justify-self: end; text-align: right; }
 
@@ -227,13 +227,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     bottom: calc(100% - var(--u));
     padding: .2em .1em 0 0;
     font: 700 calc(var(--u) * 8.6)/1 var(--display);
-    color: var(--gold);
-    background: linear-gradient(#fff3c4, #dba53c 60%, #8f5d18);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #c08a36;
     outline: none;
   }
 }
+/* El título se pinta (scene/gilt.ts) encima del texto, que queda para quien no ve el dibujo. */
+.word { position: absolute; inset: -.2em; width: calc(100% + .4em); height: calc(100% + .4em); pointer-events: none; }
 .gold {
   position: absolute;
   inset: 0;
@@ -250,19 +249,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .tile {
   height: calc(var(--u) * 20.5);
-  overflow: hidden;
   background: #1a1330;
   text-align: left;
   box-shadow: 0 0 0 1px rgb(233 192 106 / .55), 0 3px 10px rgb(20 8 2 / .55);
   &:hover, &:focus-visible {
     z-index: 1;
-    box-shadow: 0 0 0 2px #fff2c9, 0 0 calc(var(--u) * 4) var(--tone);
-    .tile-art { scale: 1.07; filter: none; }
-    .tile-text { background-color: color-mix(in srgb, var(--tone) 34%, transparent); }
-    &::before { inset: calc(var(--u) * .5); opacity: 1; }
-    &::after { translate: 110%; transition: translate .7s ease-out; }
+    .tile-art { filter: none; }
+    .tile-brush { --stroke: 100%; transition: --stroke .6s cubic-bezier(.4, .1, .3, 1); }
+    &::before { opacity: 1; }
   }
-  /* Marco fino con esquinas marcadas, y un brillo que cruza al señalar. */
+  &:focus-visible { outline: 2px solid #fff2c9; outline-offset: calc(var(--u) * 1); }
+  /* Marco fino con esquinas marcadas. */
   &::before {
     --c: linear-gradient(#f3d58a 0 0);
     content: '';
@@ -274,15 +271,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     background-size: calc(var(--u) * .7) calc(var(--u) * .7);
     background-repeat: no-repeat;
     opacity: .8;
-    transition: inset .3s cubic-bezier(.2, .9, .3, 1.5), opacity .3s;
+    transition: opacity .3s;
   }
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 40%, rgb(255 236 190 / .38) 50%, transparent 60%);
-    translate: -110%;
-  }
+}
+/* Al señalar, un pincel pinta el marco de una vuelta: sale de abajo, del lado de Megumin. */
+@property --stroke { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.tile-brush {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  pointer-events: none;
+  mask: conic-gradient(from 135deg, #000 var(--stroke), transparent 0);
+  transition: --stroke .25s ease-in;
 }
 .tile-art {
   position: absolute;
@@ -291,7 +292,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   height: 100%;
   filter: brightness(.82) saturate(.85);
   opacity: 0;
-  transition: scale .6s cubic-bezier(.2, .8, .2, 1), filter .3s, opacity .5s;
+  transition: filter .3s, opacity .5s;
   &[data-ready] { opacity: 1; }
 }
 .tile-text {

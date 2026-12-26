@@ -120,8 +120,8 @@ function tree(g: G, { W, H, cx, S }: Box) {
   const base = { x: cx, y: H * 0.8 }
   paintHall(g, W, H, cx, base.y - u * 3, u)
   const glow = g.createRadialGradient(cx, H * 0.45, 0, cx, H * 0.45, S * 0.6)
-  glow.addColorStop(0, 'rgba(150,110,255,.6)')
-  glow.addColorStop(1, 'rgba(90,60,220,0)')
+  glow.addColorStop(0, 'rgba(126,146,255,.5)')
+  glow.addColorStop(1, 'rgba(60,80,210,0)')
   g.fillStyle = glow
   g.fillRect(0, 0, W, H)
   const tips: Pt[] = [[-27, 27], [25, 32], [-22, 45], [21, 50], [-11, 58], [9, 62]].map(([x, y]) => ({ x: cx + x * u, y: base.y - y * u * clamp((H * 0.74) / (u * 62)) }))
@@ -141,13 +141,10 @@ function tree(g: G, { W, H, cx, S }: Box) {
     g.save()
     g.translate(p.x, p.y)
     g.rotate((r() - 0.5) * 0.4)
-    g.fillStyle = '#e9e2ff'
+    g.fillStyle = '#f1ecdd'
     g.strokeStyle = '#e9c06a'
     g.lineWidth = 1.5
-    g.shadowColor = '#b79cff'
-    g.shadowBlur = S * 0.08
     g.fillRect(-s * 0.7, -s / 2, s * 1.4, s)
-    g.shadowBlur = 0
     g.strokeRect(-s * 0.7, -s / 2, s * 1.4, s)
     g.restore()
   }

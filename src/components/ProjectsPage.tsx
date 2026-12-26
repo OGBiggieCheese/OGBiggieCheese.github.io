@@ -38,6 +38,9 @@ const LENGTH = 352
 /** Cuándo terminó la entrada, en ms. */
 const SETTLED = 2600
 
+const count = (k: Project['kind']) => projects.filter((p) => p.kind === k).length
+const summary = `${count('Web')} webs, ${count('Herramienta')} herramientas y ${count('Videojuego')} videojuegos`
+
 /** Siluetas irregulares, en fracciones del panel. */
 const CUTS = [
   [[0.02, 0.3], [0.62, 0], [1, 0.16], [0.86, 0.86], [0.4, 1], [0.08, 0.9]],
@@ -177,7 +180,7 @@ export function ProjectsPage(props: PageProps) {
       </div>
 
       <Air kind="proyectos" />
-      <TopBar {...props} current="proyectos" subtitle="Lo que fui construyendo" />
+      <TopBar {...props} current="proyectos" subtitle={summary} />
 
       <SidePanel index={open} total={projects.length} noun="proyecto" title={p?.title} kind={p?.kind} onGo={go} onClose={() => setOpen(-1)}>
         {p && (

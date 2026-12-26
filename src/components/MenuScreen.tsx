@@ -5,6 +5,7 @@ import { links, profile, sections, type SectionId } from '../data/portfolio'
 import { projects } from '../data/proyectos'
 import { stops } from '../data/trayectoria'
 import type { G } from '../scene/brush'
+import { paintFrame, paintWord } from '../scene/gilt'
 import { paintGold } from '../scene/menu'
 import { paintTile } from '../scene/tiles'
 import { Icon } from './Icon'
@@ -111,11 +112,12 @@ export function MenuScreen({ active, onBack, onSelect }: Props) {
       </header>
 
       <main className="panel">
-        <h2 ref={heading} tabIndex={-1}>Menú</h2>
+        <h2 ref={heading} tabIndex={-1}>Menú<Painted className="word" paint={(g, w, h) => paintWord(g, 'Menú', w, h)} /></h2>
         <Painted className="gold" paint={paintGold} />
         {sections.map((s, i) => (
-          <button type="button" key={s.id} className="tile" style={{ ...place(i), ['--tone' as string]: s.color }} onClick={() => onSelect(s.id)} {...point(s.id)}>
+          <button type="button" key={s.id} className="tile" style={{ ...place(i) }} onClick={() => onSelect(s.id)} {...point(s.id)}>
             <Painted className="tile-art" delay={250 + i * 180} paint={(g, w, h) => paintTile(g, s.id, w, h)} />
+            <Painted className="tile-brush" delay={900 + i * 120} paint={(g, w, h) => paintFrame(g, s.color, w, h, 12, i)} />
             <span className="tile-text">
               <span className="tile-label">{s.label}</span>
               <span className="tile-hint">{s.hint}</span>

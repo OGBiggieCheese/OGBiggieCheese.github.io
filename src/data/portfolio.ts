@@ -20,10 +20,10 @@ export const links: Link[] = [
 
 export type SectionId = 'perfil' | 'habilidades' | 'proyectos' | 'trayectoria'
 
-/** `color`: el que toman la tarjeta y el hechizo de Megumin al señalarla. */
+/** `color`: el del marco pintado y el del hechizo de Megumin al señalarla. Sale de cada página: luna, bronce, la luz del árbol, cobre viejo. */
 export const sections: { id: SectionId; label: string; hint: string; icon: IconName; color: string }[] = [
-  { id: 'perfil', label: 'Perfil', hint: 'Quién soy y qué hago', icon: 'perfil', color: '#4f9dff' },
-  { id: 'habilidades', label: 'Habilidades', hint: 'Lenguajes y herramientas', icon: 'habilidades', color: '#ffae2e' },
-  { id: 'proyectos', label: 'Proyectos', hint: 'Webs, videojuegos y más', icon: 'proyectos', color: '#a673ff' },
-  { id: 'trayectoria', label: 'Trayectoria', hint: 'Empleos, estudios y jams', icon: 'trayectoria', color: '#35dccb' },
+  { id: 'perfil', label: 'Perfil', hint: 'Quién soy y qué hago', icon: 'perfil', color: '#6f9fe6' },
+  { id: 'habilidades', label: 'Habilidades', hint: 'Lenguajes y herramientas', icon: 'habilidades', color: '#e9a53a' },
+  { id: 'proyectos', label: 'Proyectos', hint: 'Webs, videojuegos y más', icon: 'proyectos', color: '#e4e9fb' },
+  { id: 'trayectoria', label: 'Trayectoria', hint: 'Empleos, estudios y jams', icon: 'trayectoria', color: '#6fae98' },
 ]
