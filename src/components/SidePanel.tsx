@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useEffect, type ReactNode } from 'react'
 import { Icon } from './Icon'
 
@@ -54,9 +55,9 @@ export function SidePanel({ index, total, noun, title, kind, children, onGo, onC
         </div>
       )}
       <div className="chapter-nav">
-        <button type="button" className="back-step" disabled={index <= 0} onClick={() => onGo(index - 1)} aria-label={`Ir al ${noun} anterior`}><Icon name="next" /></button>
-        <button type="button" className="chapter-next" onClick={() => onGo(last ? 0 : index + 1)}>{last ? 'Volver al comienzo' : `Siguiente ${noun}`}</button>
-        <button type="button" onClick={onClose} aria-label="Cerrar" title="Cerrar"><Icon name="close" /></button>
+        <button type="button" className="back-step" disabled={index <= 0} onClick={() => onGo(index - 1)} aria-label={tr(`Ir al ${noun} anterior`, `Go to the previous ${noun}`)}><Icon name="next" /></button>
+        <button type="button" className="chapter-next" onClick={() => onGo(last ? 0 : index + 1)}>{last ? tr('Volver al comienzo', 'Back to the beginning') : tr(`Siguiente ${noun}`, `Next ${noun}`)}</button>
+        <button type="button" onClick={onClose} aria-label={tr('Cerrar', 'Close')} title={tr('Cerrar', 'Close')}><Icon name="close" /></button>
       </div>
     </aside>
   )

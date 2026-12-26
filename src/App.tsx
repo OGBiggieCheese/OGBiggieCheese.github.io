@@ -12,6 +12,7 @@ import { TrailPage } from './components/TrailPage'
 import { isPage, type PageId } from './components/TopBar'
 import { Contact } from './components/Contact'
 import { Awards } from './components/Awards'
+import { LangButton } from './components/LangButton'
 import { SoundButton } from './components/SoundButton'
 import { profile, sections } from './data/portfolio'
 import { listen, sound } from './sound'
@@ -163,6 +164,7 @@ export default function App() {
       {view === 'habilidades' && <SkillsPage {...exits} />}
       {view === 'proyectos' && <ProjectsPage {...exits} />}
       {view === 'trayectoria' && <TrailPage {...exits} />}
+      {!page && <LangButton className="sound" />}
       {!page && <SoundButton className="sound" />}
       {(view === 'perfil' || view === 'trayectoria') && <Awards open={awards} onClose={() => setAwards(false)} />}
       <Contact open={contact} onClose={() => setContact(false)} />

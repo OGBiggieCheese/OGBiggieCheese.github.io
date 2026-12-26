@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { skills } from './habilidades'
 import kirei from '../assets/perfil/kirei.webp'
 import cattus from '../assets/perfil/cattus.webp'
@@ -17,45 +18,45 @@ export type Note = {
 
 export const about: Note = {
   id: 'about',
-  kicker: 'Quién soy',
-  title: 'Sobre mí',
-  body: '¡Hola! Soy Manuel. Hace unos 9 años, en primaria, hice mi primer juego en Unity. Después pasé a la web. Hoy trabajo con MERN y MEAN, y para videojuegos uso Godot. Busco un puesto full-time como desarrollador full stack.',
-  tags: ['Remoto', 'Full-time', 'Freelance'],
+  kicker: tr('Quién soy', 'Who I am'),
+  title: tr('Sobre mí', 'About me'),
+  body: tr('¡Hola! Soy Manuel. Hace unos 9 años, en primaria, hice mi primer juego en Unity. Después pasé a la web. Hoy trabajo con MERN y MEAN, y para videojuegos uso Godot. Busco un puesto full-time como desarrollador full stack.', 'Hi! I\'m Manuel. About 9 years ago, in primary school, I made my first game in Unity. Then I moved on to the web. Today I work with MERN and MEAN, and I use Godot for games. I\'m looking for a full-time position as a full stack developer.'),
+  tags: [tr('Remoto', 'Remote'), 'Full-time', 'Freelance'],
 }
 
 /** Los edificios del mapa. */
 export const places: (Note & { id: BuildingId })[] = [
   {
     id: 'catedral',
-    kicker: 'Especialidad',
+    kicker: tr('Especialidad', 'Specialty'),
     title: 'Full stack',
-    body: 'Hago webs completas con MERN y MEAN: la interfaz, la API y la base de datos.',
+    body: tr('Hago webs completas con MERN y MEAN: la interfaz, la API y la base de datos.', 'I build complete websites with MERN and MEAN: the interface, the API and the database.'),
     tags: ['React', 'Angular', 'TypeScript', 'Node.js', 'Express', 'MongoDB'],
   },
   {
     id: 'mansion',
-    kicker: 'Donde empezó todo',
-    title: 'Videojuegos',
-    body: 'Mi primer juego fue en Unity, en primaria. Hoy los hago en Godot, y llevo el 3D a la web con Three.js.',
+    kicker: tr('Donde empezó todo', 'Where it all began'),
+    title: tr('Videojuegos', 'Games'),
+    body: tr('Mi primer juego fue en Unity, en primaria. Hoy los hago en Godot, y llevo el 3D a la web con Three.js.', 'I made my first game in Unity, in primary school. Today I make them in Godot, and I bring 3D to the web with Three.js.'),
     tags: ['Godot 4', 'GDScript', 'Three.js', 'React Three Fiber'],
   },
   {
     id: 'reloj',
-    kicker: 'En curso',
-    title: 'Estudios',
-    body: 'Estudio Ingeniería Informática en la UBA y Ciberdefensa en la UNDEF.',
+    kicker: tr('En curso', 'In progress'),
+    title: tr('Estudios', 'Studies'),
+    body: tr('Estudio Ingeniería Informática en la UBA y Ciberdefensa en la UNDEF.', 'I\'m studying Computer Engineering at UBA and Cyber Defense at UNDEF, two public universities in Argentina.'),
   },
   {
     id: 'castillo',
-    kicker: 'Próximo caso',
-    title: 'Cloud y DevOps',
-    body: 'Es lo que estoy aprendiendo ahora.',
+    kicker: tr('Próximo caso', 'Next case'),
+    title: tr('Cloud y DevOps', 'Cloud and DevOps'),
+    body: tr('Es lo que estoy aprendiendo ahora.', 'It\'s what I\'m learning right now.'),
   },
   {
     id: 'observatorio',
-    kicker: 'Mesa de dibujo',
-    title: 'Diseño',
-    body: 'Dibujo las pantallas en Figma y las maqueto a mano, con HTML y SCSS.',
+    kicker: tr('Mesa de dibujo', 'Drawing board'),
+    title: tr('Diseño', 'Design'),
+    body: tr('Dibujo las pantallas en Figma y las maqueto a mano, con HTML y SCSS.', 'I draw the screens in Figma and build them by hand, with HTML and SCSS.'),
     tags: ['Figma', 'HTML', 'CSS / SCSS'],
   },
 ]
@@ -63,29 +64,29 @@ export const places: (Note & { id: BuildingId })[] = [
 export const featured: (Note & { cover: string; /** Fondo, si la portada es un logo y no una ilustración. */ emblem?: string })[] = [
   {
     id: 'kirei',
-    kicker: 'Mi favorito',
+    kicker: tr('Mi favorito', 'My favorite'),
     title: 'Kirei',
-    body: 'Galería local para Windows con IA: detección de personajes, búsqueda por descripción y detección de duplicados. Todo corre en tu PC.',
+    body: tr('Galería local para Windows con IA: detección de personajes, búsqueda por descripción y detección de duplicados. Todo corre en tu PC.', 'Local gallery for Windows with AI: character detection, search by description and duplicate detection. Everything runs on your PC.'),
     tags: ['Python', 'FastAPI', 'React', 'SQLite'],
     cover: kirei,
     emblem: 'linear-gradient(#33355a, #393b5c 24%, #2b2d49 62%, #1d1f33)',
   },
   {
     id: 'cattus',
-    kicker: 'Proyecto web',
+    kicker: tr('Proyecto web', 'Web project'),
     title: 'Cattus Manga',
-    body: 'Lector de manga para el navegador, compatible con las extensiones de Mihon. Biblioteca, novedades y tu progreso en PC y móvil.',
+    body: tr('Lector de manga para el navegador, compatible con las extensiones de Mihon. Biblioteca, novedades y tu progreso en PC y móvil.', 'Manga reader for the browser, compatible with Mihon extensions. Library, new releases and your progress on PC and mobile.'),
     tags: ['Next.js', 'React', 'TypeScript', 'Tailwind'],
-    link: { label: 'Ver el código', href: 'https://github.com/OGBiggieCheese/CattusMangaV2' },
+    link: { label: tr('Ver el código', 'See the code'), href: 'https://github.com/OGBiggieCheese/CattusMangaV2' },
     cover: cattus,
   },
   {
     id: 'yourfitcoach',
-    kicker: 'Proyecto web',
+    kicker: tr('Proyecto web', 'Web project'),
     title: 'YourFitCoach',
-    body: 'App de entrenamiento y nutrición: registra comidas con la base de Open Food Facts, ejercicios y tu progreso.',
+    body: tr('App de entrenamiento y nutrición: registra comidas con la base de Open Food Facts, ejercicios y tu progreso.', 'Training and nutrition app: it logs meals using the Open Food Facts database, workouts and your progress.'),
     tags: ['React', 'TypeScript', 'Supabase'],
-    link: { label: 'Abrir la app', href: 'https://yourfitcoach-six.vercel.app' },
+    link: { label: tr('Abrir la app', 'Open the app'), href: 'https://yourfitcoach-six.vercel.app' },
     cover: yourfitcoach,
     emblem: '#2e9066',
   },
@@ -93,9 +94,9 @@ export const featured: (Note & { cover: string; /** Fondo, si la portada es un l
 
 /** Los podios. Cada uno tiene su losa en scene/stone.ts; `carving` cuenta qué está tallado. */
 export const awards: { id: StoneId; place: 1 | 2; title: string; detail: string; carving: string }[] = [
-  { id: 'slapjam', place: 1, title: 'Slapjam #2', detail: 'Tema: Speed\n2026, en equipo con Claude', carving: 'un ave en picada' },
-  { id: 'gamejam', place: 1, title: 'GameJam Argentina', detail: 'Tema: craftear\nInvierno 2026', carving: 'un martillo sobre el yunque, delante del Sol de Mayo' },
-  { id: 'carrot', place: 2, title: 'Carrot Game Engine', detail: 'Tema: vos o yo', carving: 'dos perfiles enfrentados por una zanahoria' },
+  { id: 'slapjam', place: 1, title: 'Slapjam #2', detail: tr('Tema: Speed\n2026, en equipo con Claude', 'Theme: Speed\n2026, teamed up with Claude'), carving: tr('un ave en picada', 'a bird diving') },
+  { id: 'gamejam', place: 1, title: 'GameJam Argentina', detail: tr('Tema: craftear\nInvierno 2026', 'Theme: crafting\nWinter 2026'), carving: tr('un martillo sobre el yunque, delante del Sol de Mayo', 'a hammer on the anvil, in front of the Sun of May') },
+  { id: 'carrot', place: 2, title: 'Carrot Game Engine', detail: tr('Tema: vos o yo', 'Theme: you or me'), carving: tr('dos perfiles enfrentados por una zanahoria', 'two profiles facing off over a carrot') },
 ]
 
 /** Datos de la tarjeta. Proyectos y tecnologías salen de portfolioZZZ/src/data. */

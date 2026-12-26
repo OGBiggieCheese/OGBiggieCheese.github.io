@@ -39,6 +39,9 @@
   &[aria-pressed='true'] { color: var(--gold); }
   &:hover { background: var(--gold); color: #14131c; }
 }
+/* El idioma: las dos letras, al lado del sonido. */
+.lang { font: 700 17px/1 var(--serif); letter-spacing: .02em; }
+.sound.lang { right: calc(max(24px, env(safe-area-inset-right)) + 58px); }
 .bar-exit [aria-pressed='true'] { color: var(--gold); }
 
 /* Contacto: escrito sobre la capa. Los renglones acompañan la caída del borde y los enlaces van cosidos como el ribete. */
@@ -112,15 +115,17 @@
 
 @media (orientation: portrait) {
   .sound { inset: 10px auto auto 10px; }
+  .sound.lang { inset: 10px auto auto 66px; }
 }
 /* Celular acostado: la columna de enlaces ocupa todo el alto. */
 @media (orientation: landscape) and (max-height: 420px) {
   .sound { inset: 10px auto auto 10px; width: 44px; }
+  .sound.lang { inset: 10px auto auto 62px; }
   .side { top: 10px; gap: 6px; }
   .side-ring { width: 42px; }
 }
-/* La barra no da para cuatro botones: al inicio se llega desde el menú. */
-@media (max-width: 440px) { .bar-exit .to-home { display: none; } }
+/* La barra no da para cuatro botones: al inicio y al idioma se llega desde el menú. */
+@media (max-width: 440px) { .bar-exit .to-home, .bar-exit .lang { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .contact, .contact * { animation: none !important; transition: none !important; }

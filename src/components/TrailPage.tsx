@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { email } from '../data/portfolio'
 import { paths, stops, yearAt, years, type Stop } from '../data/trayectoria'
@@ -18,9 +19,9 @@ const LAST = Math.max(...stops.map((s) => s.at))
 const DEPTH = { paper: 0.42, bloom: 0.55 }
 
 const lanes = [
-  { lane: -1, label: 'Trabajo' },
+  { lane: -1, label: tr('Trabajo', 'Work') },
   { lane: 0, label: 'Game jams' },
-  { lane: 1, label: 'Estudios' },
+  { lane: 1, label: tr('Estudios', 'Studies') },
 ]
 
 /** Estallido dorado de «Hoy»: 26 puntas, con el nodo de 100 de ancho. */
@@ -295,17 +296,17 @@ export function TrailPage(props: PageProps) {
       </div>
 
       <Air kind="trayectoria" />
-      <TopBar {...props} current="trayectoria" subtitle="De Unity en primaria a dos carreras" />
+      <TopBar {...props} current="trayectoria" subtitle={tr('De Unity en primaria a dos carreras', 'From Unity in primary school to two degrees')} />
 
-      <p className="found"><b>{seen.size}</b><span>Hitos descubiertos<i>/{stops.length}</i></span></p>
-      <nav className="rail" aria-label="Años" style={{ ['--at' as string]: now / (years.length - 1) }}>
+      <p className="found"><b>{seen.size}</b><span>{tr('Hitos descubiertos', 'Milestones found')}<i>/{stops.length}</i></span></p>
+      <nav className="rail" aria-label={tr('Años', 'Years')} style={{ ['--at' as string]: now / (years.length - 1) }}>
         {years.map((y, i) => (
           <button key={y.label} type="button" data-past={i <= now || undefined} aria-current={i === now || undefined} onClick={() => travel(i)}>{y.label}</button>
         ))}
       </nav>
-      <p className="trail-tip" data-off={open ? '' : undefined}>{tall ? 'Tocá un hito para abrirlo' : 'Tocá un hito, o avanzá con la rueda'}</p>
+      <p className="trail-tip" data-off={open ? '' : undefined}>{tall ? tr('Tocá un hito para abrirlo', 'Tap a milestone to open it') : tr('Tocá un hito, o avanzá con la rueda', 'Click a milestone, or scroll to move forward')}</p>
 
-      <SidePanel index={index} total={stops.length} noun="hito" title={open?.title} kind={open?.kind} onGo={(i) => visit(stops[i])} onClose={() => setOpen(null)}>
+      <SidePanel index={index} total={stops.length} noun={tr('hito', 'milestone')} title={open?.title} kind={open?.kind} onGo={(i) => visit(stops[i])} onClose={() => setOpen(null)}>
         {open && (
           <>
             <div className="chapter-lead">
@@ -314,9 +315,9 @@ export function TrailPage(props: PageProps) {
             </div>
             <p>{open.body}</p>
             {open.tags && <ul className="tags">{open.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
-            {open.project && <button type="button" className="to-project" onClick={() => props.onGo('proyectos', open.project)}>Verlo en Proyectos <Icon name="next" /></button>}
-            {open.size === 'prize' && <button type="button" className="to-project" onClick={props.onAwards}>Ver los premios <Icon name="next" /></button>}
-            {open.size === 'now' && <a className="chapter-link" href={`mailto:${email}`}>Escribime</a>}
+            {open.project && <button type="button" className="to-project" onClick={() => props.onGo('proyectos', open.project)}>{tr('Verlo en Proyectos', 'See it in Projects')} <Icon name="next" /></button>}
+            {open.size === 'prize' && <button type="button" className="to-project" onClick={props.onAwards}>{tr('Ver los premios', 'See the awards')} <Icon name="next" /></button>}
+            {open.size === 'now' && <a className="chapter-link" href={`mailto:${email}`}>{tr('Escribime', 'Write to me')}</a>}
             <span className="chapter-year" aria-hidden="true">{years[yearAt(open.at)].label}</span>
           </>
         )}

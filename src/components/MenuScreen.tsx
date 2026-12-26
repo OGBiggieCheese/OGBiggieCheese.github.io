@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import portrait from '../assets/perfil/retrato.webp'
 import { stats } from '../data/perfil'
@@ -12,10 +13,10 @@ import { Icon } from './Icon'
 
 /** Lo que muestra el disco al señalar cada tarjeta. */
 const counts: Record<SectionId, [number, string]> = {
-  perfil: [stats.years, 'Años programando'],
-  habilidades: [stats.tech, 'Tecnologías'],
-  proyectos: [projects.length, 'Proyectos'],
-  trayectoria: [stops.length, 'Hitos'],
+  perfil: [stats.years, tr('Años programando', 'Years coding')],
+  habilidades: [stats.tech, tr('Tecnologías', 'Technologies')],
+  proyectos: [projects.length, tr('Proyectos', 'Projects')],
+  trayectoria: [stops.length, tr('Hitos', 'Milestones')],
 }
 
 /**
@@ -108,11 +109,11 @@ export function MenuScreen({ active, onBack, onSelect }: Props) {
         <p className="count" key={shown ?? ''} aria-hidden="true">
           {shown && <><strong>{counts[shown][0]}</strong>{counts[shown][1]}</>}
         </p>
-        <p className="free"><strong>Disponible</strong>{profile.availability}</p>
+        <p className="free"><strong>{tr('Disponible', 'Available')}</strong>{profile.availability}</p>
       </header>
 
       <main className="panel">
-        <h2 ref={heading} tabIndex={-1}>Menú<Painted className="word" paint={(g, w, h) => paintWord(g, 'Menú', w, h)} /></h2>
+        <h2 ref={heading} tabIndex={-1}>{tr('Menú', 'Menu')}<Painted className="word" paint={(g, w, h) => paintWord(g, tr('Menú', 'Menu'), w, h)} /></h2>
         <Painted className="gold" paint={paintGold} />
         {sections.map((s, i) => (
           <button type="button" key={s.id} className="tile" style={{ ...place(i) }} onClick={() => onSelect(s.id)} {...point(s.id)}>
@@ -134,7 +135,7 @@ export function MenuScreen({ active, onBack, onSelect }: Props) {
 
       <button type="button" className="back" onClick={onBack}>
         <Icon name="arrow" />
-        Inicio
+        {tr('Inicio', 'Start')}
       </button>
     </div>
   )

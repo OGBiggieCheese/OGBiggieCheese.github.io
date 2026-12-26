@@ -1,4 +1,5 @@
 /** Entrada a Perfil: un plano doblado cae sobre el menú, se despliega y queda siendo el fondo de la página. */
+import { tr } from '../i18n'
 import { clamp, lerp, type G } from '../scene/brush'
 import { folds, sheet, sheetBack, sheetCover } from '../scene/mapSheet'
 import { TALL } from './useTall'
@@ -65,7 +66,7 @@ export function unfolding(g: G, W: number, H: number, from: Point, tall: boolean
   const w = W / cols, h = H / 2
   const page = sheet(W, H, tall)
   const back: Side = { img: sheetBack(w, h), x: 0, y: 0 }
-  const cover: Side = { img: sheetCover(w, h, 'Perfil'), x: 0, y: 0 }
+  const cover: Side = { img: sheetCover(w, h, tr('Perfil', 'Profile')), x: 0, y: 0 }
   const first = tall ? 0 : 1
   const cell = (i: number) => ({ x: i * w, y: 0, w, h })
   const face = (i: number): Side => ({ img: page, x: i * w, y: 0 })

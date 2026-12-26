@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { awards } from '../data/perfil'
 import { paintAwards } from '../scene/hall'
@@ -18,7 +19,7 @@ function Slab({ i }: { i: number }) {
     c.height = art.height
     c.getContext('2d')!.drawImage(art, 0, 0)
   }, [i])
-  return <canvas ref={ref} role="img" aria-label={`Losa tallada: ${awards[i].carving}`} />
+  return <canvas ref={ref} role="img" aria-label={`${tr('Losa tallada', 'Carved slab')}: ${awards[i].carving}`} />
 }
 
 /** Los podios en game jams, tallados en piedra. Se abre desde Perfil y desde Trayectoria (ver App). */
@@ -73,7 +74,7 @@ export function Awards({ open, onClose }: { open: boolean; onClose: () => void }
       className="awards"
       data-out={out || undefined}
       ref={ref}
-      aria-label="Premios en game jams"
+      aria-label={tr('Premios en game jams', 'Game jam awards')}
       onCancel={(e) => {
         e.preventDefault()
         leave()
@@ -86,20 +87,20 @@ export function Awards({ open, onClose }: { open: boolean; onClose: () => void }
       {open && (
         <>
           <canvas className="awards-back" ref={back} aria-hidden="true" />
-          <h2>Premios en game jams</h2>
+          <h2>{tr('Premios en game jams', 'Game jam awards')}</h2>
           <ol>
             {awards.map((a, i) => (
               <li key={a.id} style={{ ['--x' as string]: SPOTS[i].x, ['--w' as string]: SPOTS[i].w, ['--i' as string]: i } as CSSProperties}>
                 <div className="award-stone"><Slab i={i} /></div>
                 <div className="award-text">
-                  <p className="award-place" aria-label={a.place === 1 ? 'Primer puesto' : 'Segundo puesto'}>{a.place}<sup>{a.place === 1 ? 'er' : 'do'}</sup></p>
+                  <p className="award-place" aria-label={a.place === 1 ? tr('Primer puesto', 'First place') : tr('Segundo puesto', 'Second place')}>{a.place}<sup>{a.place === 1 ? tr('er', 'st') : tr('do', 'nd')}</sup></p>
                   <h3>{a.title}</h3>
                   <p>{a.detail}</p>
                 </div>
               </li>
             ))}
           </ol>
-          <button type="button" className="contact-close" onClick={leave} aria-label="Cerrar"><Icon name="close" /></button>
+          <button type="button" className="contact-close" onClick={leave} aria-label={tr('Cerrar', 'Close')}><Icon name="close" /></button>
         </>
       )}
     </dialog>

@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import portrait from '../assets/perfil/retrato.webp'
 import { about, awards, featured, places, stats, type Note } from '../data/perfil'
@@ -61,32 +62,32 @@ export function ProfilePage(props: PageProps) {
 
   const copy = () =>
     navigator.clipboard.writeText(email).then(
-      () => setCopied('¡Correo copiado!'),
-      () => setCopied('No se pudo copiar'),
+      () => setCopied(tr('¡Correo copiado!', 'Email copied!')),
+      () => setCopied(tr('No se pudo copiar', 'Couldn\'t copy it')),
     )
 
   return (
     <div className="profile">
       <CityMap tall={tall} selected={note.id} onSelect={(id) => setNote(places.find((p) => p.id === id)!)} />
 
-      <TopBar {...props} current="perfil" subtitle={`Tarjeta de presentación de ${profile.firstName}`} />
+      <TopBar {...props} current="perfil" subtitle={tr(`Tarjeta de presentación de ${profile.firstName}`, `${profile.firstName}'s business card`)} />
 
-      <section className="card" aria-label="Tarjeta de presentación">
+      <section className="card" aria-label={tr('Tarjeta de presentación', 'Business card')}>
         <CardArt />
-        <button type="button" className="card-photo" onClick={() => setNote(about)} aria-label="Ver Sobre mí">
-          <img src={portrait} alt={`${profile.firstName} con un sombrero de bruja`} />
+        <button type="button" className="card-photo" onClick={() => setNote(about)} aria-label={tr('Ver Sobre mí', 'See About me')}>
+          <img src={portrait} alt={tr(`${profile.firstName} con un sombrero de bruja`, `${profile.firstName} wearing a witch hat`)} />
         </button>
         <p className="card-name">{profile.firstName} {profile.lastName}</p>
         <p className="card-ribbon">{profile.role}</p>
-        <button type="button" className="card-mail" onClick={copy} title="Copiar el correo">{copied || email}<Icon name="copy" /></button>
+        <button type="button" className="card-mail" onClick={copy} title={tr('Copiar el correo', 'Copy the email')}>{copied || email}<Icon name="copy" /></button>
 
-        <button type="button" className="card-top" onClick={props.onAwards}><span>Podios en jams</span><b>{awards.length}</b></button>
+        <button type="button" className="card-top" onClick={props.onAwards}><span>{tr('Podios en jams', 'Jam podiums')}</span><b>{awards.length}</b></button>
         <dl className="card-big">
-          <div><dd>{stats.projects}</dd><dt>proyectos</dt></div>
-          <div><dd>{stats.tech}</dd><dt>tecnologías</dt></div>
+          <div><dd>{stats.projects}</dd><dt>{tr('proyectos', 'projects')}</dt></div>
+          <div><dd>{stats.tech}</dd><dt>{tr('tecnologías', 'technologies')}</dt></div>
         </dl>
         <dl className="card-low">
-          <div><dt>Años programando</dt><dd>{stats.years}</dd></div>
+          <div><dt>{tr('Años programando', 'Years coding')}</dt><dd>{stats.years}</dd></div>
         </dl>
 
         {featured.map((p, i) => (
@@ -96,7 +97,7 @@ export function ProfilePage(props: PageProps) {
             className={`card-project step-${i}${p.emblem ? ' with-logo' : ''}`}
             style={{ background: p.emblem }}
             aria-pressed={note.id === p.id}
-            aria-label={`Proyecto ${p.title}`}
+            aria-label={`${tr('Proyecto', 'Project')} ${p.title}`}
             onClick={() => setNote(p)}
           >
             <img src={p.cover} alt="" />
@@ -116,17 +117,17 @@ export function ProfilePage(props: PageProps) {
           {(note.link || note.id !== about.id) && (
             <p className="file-foot">
               {note.link && <a href={note.link.href} target="_blank" rel="noreferrer">{note.link.label}</a>}
-              {note.id !== about.id && <button type="button" onClick={() => setNote(about)}>Volver a Sobre mí</button>}
+              {note.id !== about.id && <button type="button" onClick={() => setNote(about)}>{tr('Volver a Sobre mí', 'Back to About me')}</button>}
             </p>
           )}
         </div>
       </aside>
 
       {/* El correo ya está en la tarjeta y en la barra. */}
-      <nav className="file-links" aria-label="Enlaces">
+      <nav className="file-links" aria-label={tr('Enlaces', 'Links')}>
         {links.filter((l) => !l.href.startsWith('mailto:')).map((l) => (
-          <a key={l.label} href={l.href} download={l.download} {...(l.href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}>
-            {l.download ? `Descargar ${l.label}` : l.label}
+          <a key={l.label} href={l.href} download={l.download} title={l.hint} {...(l.href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}>
+            {l.download ? `${tr('Descargar', 'Download')} ${l.label}` : l.label}
           </a>
         ))}
       </nav>

@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { skills, usedIn } from '../data/habilidades'
 import { clamp, dab, rng } from '../scene/brush'
@@ -179,9 +180,9 @@ export function SkillsPage(props: PageProps) {
       </div>
 
       <Air kind="habilidades" />
-      <TopBar {...props} current="habilidades" subtitle="MERN y MEAN para la web, Godot para los juegos" />
+      <TopBar {...props} current="habilidades" subtitle={tr('MERN y MEAN para la web, Godot para los juegos', 'MERN and MEAN for the web, Godot for games')} />
 
-      <SidePanel index={open} total={skills.length} noun="grupo" title={s?.title} kind={s?.kind} onGo={go} onClose={() => setOpen(-1)}>
+      <SidePanel index={open} total={skills.length} noun={tr('grupo', 'group')} title={s?.title} kind={s?.kind} onGo={go} onClose={() => setOpen(-1)}>
         {s && (
           <>
             <div className="chapter-lead">
@@ -191,7 +192,7 @@ export function SkillsPage(props: PageProps) {
             <p>{s.body}</p>
             {uses.length > 0 && (
               <div className="skill-uses">
-                <p>Lo usé en</p>
+                <p>{tr('Lo usé en', 'Used in')}</p>
                 <ul>{uses.map((p) => <li key={p.id}><button type="button" onClick={() => props.onGo('proyectos', p.id)}>{p.title}</button></li>)}</ul>
               </div>
             )}

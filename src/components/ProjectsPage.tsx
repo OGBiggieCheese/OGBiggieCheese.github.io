@@ -1,5 +1,6 @@
+import { tr } from '../i18n'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { projects, type Project } from '../data/proyectos'
+import { kinds, projects, type Project } from '../data/proyectos'
 import { hallSky } from '../scene/hallSky'
 import { paintHall, paintTree } from '../scene/vault'
 import { Air } from './Air'
@@ -39,7 +40,10 @@ const LENGTH = 352
 const SETTLED = 2600
 
 const count = (k: Project['kind']) => projects.filter((p) => p.kind === k).length
-const summary = `${count('Web')} webs, ${count('Herramienta')} herramientas y ${count('Videojuego')} videojuegos`
+const summary = tr(
+  `${count('Web')} webs, ${count('Herramienta')} herramientas y ${count('Videojuego')} videojuegos`,
+  `${count('Web')} websites, ${count('Herramienta')} tools and ${count('Videojuego')} games`,
+)
 
 /** Siluetas irregulares, en fracciones del panel. */
 const CUTS = [
@@ -169,7 +173,7 @@ export function ProjectsPage(props: PageProps) {
                     onClick={() => go(i)}
                   >
                     <span className="vault-float"><Slab p={item} spot={s} cut={CUTS[i % CUTS.length]} /></span>
-                    <span className="vault-pill">{item.kind}</span>
+                    <span className="vault-pill">{kinds[item.kind]}</span>
                     <span className="vault-name">{item.title}</span>
                   </button>
                 </li>
@@ -182,7 +186,7 @@ export function ProjectsPage(props: PageProps) {
       <Air kind="proyectos" />
       <TopBar {...props} current="proyectos" subtitle={summary} />
 
-      <SidePanel index={open} total={projects.length} noun="proyecto" title={p?.title} kind={p?.kind} onGo={go} onClose={() => setOpen(-1)}>
+      <SidePanel index={open} total={projects.length} noun={tr('proyecto', 'project')} title={p?.title} kind={p && kinds[p.kind]} onGo={go} onClose={() => setOpen(-1)}>
         {p && (
           <>
             <p className="chapter-date">{p.role}</p>

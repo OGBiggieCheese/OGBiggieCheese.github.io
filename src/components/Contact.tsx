@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { email, links } from '../data/portfolio'
 import { TICK } from '../scene/brush'
@@ -70,8 +71,8 @@ export function Contact({ open, onClose }: { open: boolean; onClose: () => void 
 
   const copy = () =>
     navigator.clipboard.writeText(email).then(
-      () => setCopied('Copiada'),
-      () => setCopied('No se pudo copiar'),
+      () => setCopied(tr('Copiada', 'Copied')),
+      () => setCopied(tr('No se pudo copiar', 'Couldn\'t copy it')),
     )
   const [user, host] = email.split('@')
 
@@ -80,7 +81,7 @@ export function Contact({ open, onClose }: { open: boolean; onClose: () => void 
       className="contact"
       data-out={out || undefined}
       ref={ref}
-      aria-label="Contacto"
+      aria-label={tr('Contacto', 'Contact')}
       onCancel={(e) => {
         e.preventDefault()
         leave()
@@ -93,16 +94,16 @@ export function Contact({ open, onClose }: { open: boolean; onClose: () => void 
     >
       <canvas ref={cloth} aria-hidden="true" />
       <div className="contact-text">
-        <p>Busco trabajo full-time.<br />También hago freelance.</p>
+        <p>{tr('Busco trabajo full-time.', 'I\'m looking for full-time work.')}<br />{tr('También hago freelance.', 'I also freelance.')}</p>
         <a className="contact-mail" href={`mailto:${email}`}>{user}<wbr />@{host}</a>
-        <button type="button" onClick={copy}><span aria-live="polite">{copied || 'Copiar la dirección'}</span></button>
+        <button type="button" onClick={copy}><span aria-live="polite">{copied || tr('Copiar la dirección', 'Copy the address')}</span></button>
         <p className="contact-links">
           {links.filter((l) => l.icon !== 'mail').map((l) => (
             <a key={l.label} href={l.href} download={l.download} title={l.hint} {...(l.href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}>{l.label}</a>
           ))}
         </p>
       </div>
-      <button type="button" className="contact-close" onClick={leave} aria-label="Cerrar"><Icon name="close" /></button>
+      <button type="button" className="contact-close" onClick={leave} aria-label={tr('Cerrar', 'Close')}><Icon name="close" /></button>
     </dialog>
   )
 }
