@@ -228,123 +228,181 @@ export function paintHole(g: G, S: number) {
 const NIGHT = ['#10155e', '#1b1f8c', '#2a2ab8', '#1a1450', '#3a2a94', '#0d1048', '#243fc0']
 const LIT = ['#c98f2f', '#e0b45a', '#d8c9a8', '#a9b0dc', '#8a6a3a', '#e8dcc0']
 
-function windows(g: G, r: () => number, x: number, y: number, w: number, h: number, lit: number) {
+type Paint = {
+  g: G
+  /** Azar del diseño: qué edificio va en cada lugar. */
+  r: () => number
+  /** Azar del pincel, aparte, para que retocar la pintura no mueva la ciudad. */
+  q: () => number
+  /** Color con la noche encima: los edificios de atrás y de los costados se hunden en el azul. */
+  ink: (hex: string, light?: number) => string
+  /** Los techos asoman por encima: les llega la luz del vórtice y casi no se apagan. */
+  sky: (hex: string, light?: number) => string
+}
+
+const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.length < 7 ? hex[(i + 1) / 2].repeat(2) : hex.slice(i, i + 2), 16))
+/** `light` aclara (positivo) u oscurece (negativo) la carga del pincel. */
+const dusk = (shade: number) => (hex: string, light = 0) =>
+  `rgb(${channels(hex).map((v, i) => Math.round(lerp(clamp(v * (1 + light) + light * 26, 0, 255), [11, 15, 82][i], shade))).join(' ')})`
+
+/** Contorno a pulso: une los puntos con tramos que tiemblan un poco. */
+function shaky(g: G, pts: number[][], jitter: number) {
+  g.beginPath()
+  pts.forEach(([ax, ay], i) => {
+    const [bx, by] = pts[(i + 1) % pts.length]
+    for (let k = 0; k < 3; k++) {
+      const x = lerp(ax, bx, k / 3), y = lerp(ay, by, k / 3)
+      g.lineTo(x + (noise(x * 0.21, y * 0.17) - 0.5) * jitter, y + (noise(y * 0.19 + 7, x * 0.23) - 0.5) * jitter)
+    }
+  })
+  g.closePath()
+}
+
+function windows({ g, r, q, ink }: Paint, x: number, y: number, w: number, h: number, lit: number) {
   const cell = Math.max(3.2, w / (3 + Math.floor(r() * 3)))
   for (let yy = y + cell * 0.4; yy < y + h - cell; yy += cell * 1.15) {
     for (let xx = x + cell * 0.2; xx < x + w - cell * 0.6; xx += cell) {
       if (r() < 0.3) continue
-      g.globalAlpha = 0.35 + r() * 0.6
-      g.fillStyle = r() < lit ? pick(r, ['#ffd45a', '#f2a93a', '#fff0b8']) : pick(r, ['#070a38', '#4b5ce0', '#2b1f6c', '#6a87ee'])
-      g.fillRect(xx, yy, cell * 0.6, cell * 0.62)
+      const alpha = 0.35 + r() * 0.6
+      const color = r() < lit ? pick(r, ['#ffd45a', '#f2a93a', '#fff0b8']) : pick(r, ['#070a38', '#4b5ce0', '#2b1f6c', '#6a87ee'])
+      // Cada ventana es un toque de pincel, no un cuadrado.
+      const s = cell * 0.6
+      shaky(g, [[xx, yy], [xx + s, yy + (q() - 0.5) * s * 0.3], [xx + s * (0.9 + q() * 0.2), yy + s], [xx + s * 0.05, yy + s * (0.9 + q() * 0.25)]], s * 0.3)
+      g.globalAlpha = Math.min(1, alpha + 0.12)
+      g.fillStyle = ink(color)
+      g.fill()
     }
   }
   g.globalAlpha = 1
 }
 
-function mosaic(g: G, r: () => number, x: number, y: number, w: number, h: number, colors: string[]) {
+function mosaic({ g, r, q, ink }: Paint, x: number, y: number, w: number, h: number, colors: string[]) {
   const s = Math.max(5, w / 3)
   for (let yy = y; yy < y + h; yy += s) {
     for (let xx = x; xx < x + w; xx += s) {
       const a = Math.min(s, x + w - xx)
       const b = Math.min(s, y + h - yy)
-      g.globalAlpha = 0.35 + r() * 0.5
-      g.fillStyle = pick(r, colors)
-      g.beginPath()
-      if (r() < 0.5) {
-        g.moveTo(xx, yy); g.lineTo(xx + a, yy); g.lineTo(xx, yy + b)
-      } else {
-        g.moveTo(xx + a, yy); g.lineTo(xx + a, yy + b); g.lineTo(xx, yy + b)
-      }
+      const alpha = 0.35 + r() * 0.5
+      const color = pick(r, colors)
+      const corner = r() < 0.5
+      shaky(g, corner ? [[xx, yy], [xx + a, yy], [xx, yy + b]] : [[xx + a, yy], [xx + a, yy + b], [xx, yy + b]], s * 0.16)
+      g.globalAlpha = alpha
+      g.fillStyle = ink(color)
       g.fill()
+      // La carga del pincel, a lo largo del corte del mosaico.
+      const slant = corner ? Math.atan2(b, -a) : Math.atan2(-b, a)
+      const k = corner ? 0.34 : 0.66
+      dab(g, q, xx + a * k, yy + b * k, s * 0.8, s * 0.3, slant, ink(color, q() < 0.5 ? 0.22 : -0.2), alpha * 0.8)
       if (r() < 0.22) {
-        g.strokeStyle = pick(r, ['#ffd98a', '#8fa8ff', '#05082e'])
-        g.lineWidth = 0.9
-        for (let q = 0.12; q < 0.5; q += 0.14) g.strokeRect(xx + a * q, yy + b * q, a * (1 - 2 * q), b * (1 - 2 * q))
+        g.globalAlpha = alpha
+        g.strokeStyle = ink(pick(r, ['#ffd98a', '#8fa8ff', '#05082e']))
+        g.lineWidth = 1
+        for (let t = 0.12; t < 0.5; t += 0.14) {
+          shaky(g, [[xx + a * t, yy + b * t], [xx + a * (1 - t), yy + b * t], [xx + a * (1 - t), yy + b * (1 - t)], [xx + a * t, yy + b * (1 - t)]], s * 0.12)
+          g.stroke()
+        }
       }
     }
   }
   g.globalAlpha = 1
 }
 
-function building(g: G, r: () => number, x: number, base: number, w: number, h: number, warm: number, shade: number) {
+function building(p: Paint, x: number, base: number, w: number, h: number, warm: number) {
+  const { g, r, q, ink, sky } = p
   const lit = r() < warm
   const body = pick(r, lit ? LIT : NIGHT)
   const top = base - h
-  g.fillStyle = body
-  g.fillRect(x, top, w, h + 2)
+  const wobble = Math.max(1.4, w * 0.07)
+  // Pared: color de base y brochazos verticales, claros a la izquierda y oscuros a la derecha.
+  shaky(g, [[x, top], [x + w, top], [x + w, base + 2], [x, base + 2]], wobble)
+  g.fillStyle = ink(body)
+  g.fill()
+  const wall = (n: number, alpha: number) => {
+    for (let i = 0; i < n; i++) {
+      const k = q()
+      const len = Math.min(h * 0.9, w * (0.5 + q() * 0.9))
+      dab(g, q, x + w * (0.06 + k * 0.88), top + len * 0.45 + q() * Math.max(0, h - len * 0.8), len, w * (0.1 + q() * 0.16),
+        Math.PI / 2 + (q() - 0.5) * 0.24, ink(body, (0.5 - k) * 0.55 + (q() - 0.5) * 0.55), alpha)
+    }
+  }
+  wall(Math.min(26, 5 + Math.round((h / w) * 5)), 0.7)
 
   const roof = r()
   const roofColor = pick(r, r() < warm ? ['#d98a35', '#e8a94a', '#7b86d8'] : ['#1a1c74', '#33309c', '#10124e', '#4a5fd0'])
-  g.fillStyle = roofColor
-  g.beginPath()
+  g.fillStyle = sky(roofColor)
   if (roof < 0.4) {
     const rh = w * (0.7 + r() * 1.5)
-    g.moveTo(x - w * 0.06, top); g.lineTo(x + w / 2, top - rh); g.lineTo(x + w * 1.06, top)
+    shaky(g, [[x - w * 0.06, top], [x + w / 2, top - rh], [x + w * 1.06, top]], wobble * 0.7)
     g.fill()
-    g.globalAlpha = 0.35
-    g.fillStyle = '#05072a'
-    g.beginPath()
-    g.moveTo(x + w / 2, top - rh); g.lineTo(x + w * 1.06, top); g.lineTo(x + w * 0.55, top)
-    g.fill()
-    g.globalAlpha = 0.8
-    g.strokeStyle = lit ? '#fff0c0' : '#6f8cf4'
-    g.lineWidth = 0.9
-    g.beginPath()
-    g.moveTo(x + w / 2, top - rh); g.lineTo(x + w / 2, top - rh - w * 0.35)
-    g.stroke()
+    // Tejado: los trazos bajan desde la punta.
+    for (let i = 0; i < 15; i++) {
+      const k = (i + q()) / 15
+      const foot = x + w * lerp(0, 1, k)
+      const t = 0.3 + q() * 0.5
+      const px = lerp(x + w / 2, foot, t), py = lerp(top - rh, top, t)
+      dab(g, q, px, py, rh * (0.3 + q() * 0.3), w * (0.05 + t * 0.1), Math.atan2(rh, foot - x - w / 2), sky(roofColor, k > 0.55 ? -0.2 - q() * 0.35 : q() * 0.5 - 0.05), 0.85)
+    }
+    dab(g, q, x + w / 2, top - rh - w * 0.17, w * 0.4, 1.6, Math.PI / 2, sky(lit ? '#fff0c0' : '#6f8cf4'), 0.9)
   } else if (roof < 0.58) {
+    g.beginPath()
     g.moveTo(x, top)
     g.bezierCurveTo(x - w * 0.2, top - w * 0.6, x + w * 0.4, top - w * 0.7, x + w / 2, top - w * 1.25)
     g.bezierCurveTo(x + w * 0.6, top - w * 0.7, x + w * 1.2, top - w * 0.6, x + w, top)
     g.fill()
-    g.strokeStyle = '#ffdf95'
-    g.globalAlpha = 0.6
-    g.lineWidth = 0.8
+    // Cúpula: gajos que suben y se juntan en la aguja.
+    for (let i = 0; i < 20; i++) {
+      const k = (i + q()) / 20, t = q() * 0.75
+      const half = 0.5 * (1 - t) ** 0.55 * (t < 0.3 ? 1.04 : 0.98)
+      const side = k * 2 - 1
+      dab(g, q, x + w * (0.5 + side * half * 0.92), top - w * (0.08 + t * 0.85), w * (0.22 + q() * 0.2), w * (0.06 + (1 - t) * 0.08),
+        -Math.PI / 2 - side * (t < 0.25 ? -0.12 : 0.75), sky(roofColor, -side * 0.28 + (q() - 0.35) * 0.5), 0.8)
+    }
+    g.strokeStyle = sky('#ffdf95')
     for (const k of [0.3, 0.5, 0.7]) {
+      g.globalAlpha = 0.4 + q() * 0.3
+      g.lineWidth = 0.7 + q() * 0.9
       g.beginPath()
       g.moveTo(x + w * k, top)
-      g.quadraticCurveTo(x + w * (k * 1.3 - 0.15), top - w * 0.6, x + w / 2, top - w * 1.2)
+      g.quadraticCurveTo(x + w * (k * 1.3 - 0.15) + (q() - 0.5) * 2, top - w * 0.6, x + w / 2, top - w * 1.2)
       g.stroke()
     }
   } else if (roof < 0.8) {
-    const n = 4
-    for (let i = 0; i < n; i += 2) g.rect(x + (i * w) / n, top - w * 0.16, w / n, w * 0.17)
-    g.fill()
+    for (let i = 0; i < 4; i += 2) {
+      const a = x + (i * w) / 4
+      shaky(g, [[a, top - w * 0.16], [a + w / 4, top - w * 0.16], [a + w / 4, top + 1], [a, top + 1]], wobble * 0.5)
+      g.fill()
+    }
   }
   g.globalAlpha = 1
 
   const style = r()
-  if (style < 0.5) windows(g, r, x, top, w, h, lit ? 0.35 : 0.28 + warm * 0.4)
-  else if (style < 0.85) mosaic(g, r, x, top, w, h, lit ? LIT : [...NIGHT, '#6a7df0'])
+  if (style < 0.5) windows(p, x, top, w, h, lit ? 0.35 : 0.28 + warm * 0.4)
+  else if (style < 0.85) mosaic(p, x, top, w, h, lit ? LIT : [...NIGHT, '#6a7df0'])
   else {
-    g.strokeStyle = lit ? '#7a5320' : '#6d86f0'
-    g.globalAlpha = 0.6
-    g.lineWidth = 1
+    const color = ink(lit ? '#7a5320' : '#6d86f0')
     for (let yy = top + 4; yy < base; yy += 5) {
-      g.beginPath()
-      g.moveTo(x, yy); g.lineTo(x + w, yy + (r() - 0.5) * 3)
-      g.stroke()
+      const slip = (r() - 0.5) * 3
+      dab(g, q, x + w / 2, yy + slip / 2, w * 0.95, 1.5, Math.atan2(slip, w), color, 0.65)
     }
-    g.globalAlpha = 0.8
+    g.strokeStyle = color
+    g.globalAlpha = 0.85
+    g.lineWidth = Math.max(1, w * 0.04)
     line(g, spiral(x + w / 2, top + w * 0.6, w * 0.36, 2.5, r() * 6))
     g.stroke()
   }
-  // Lado en sombra y canto con luz.
-  g.globalAlpha = 0.34
-  g.fillStyle = '#05072e'
-  g.fillRect(x + w * 0.68, top, w * 0.32, h)
-  g.globalAlpha = 0.45
-  g.fillStyle = '#c9d6ff'
-  g.fillRect(x, top, 1, h)
-  g.globalAlpha = shade
-  g.fillStyle = '#0b0f52'
-  g.fillRect(x - 1, top - w * 0.2, w + 2, h + w * 0.2 + 2)
+  // Lado en sombra y canto con luz, a brochazos sueltos que se montan sobre los adornos.
+  for (let i = 0, n = Math.min(12, 3 + Math.round((h / w) * 2.4)); i < n; i++) {
+    const y = top + ((i + q()) / n) * h
+    dab(g, q, x + w * (0.76 + q() * 0.2), y, w * (0.6 + q() * 0.5), w * 0.2, Math.PI / 2 + (q() - 0.5) * 0.12, ink('#05072e'), 0.38)
+    if (i % 2) dab(g, q, x + w * 0.03, y, w * (0.4 + q() * 0.6), 1.8, Math.PI / 2, ink('#c9d6ff'), 0.6)
+  }
   g.globalAlpha = 1
 }
 
 /** El lienzo empieza en y = 0.52H de la pantalla. */
 export function paintCity(g: G, W: number, CH: number, H: number) {
   const r = rng(91)
+  const q = rng(17)
   const cx = W / 2
   const rows = [
     { base: 0.32, scale: 1.25, amp: 0.2, shade: 0.52 },
@@ -361,7 +419,8 @@ export function paintCity(g: G, W: number, CH: number, H: number) {
       const h = H * (0.03 + row.amp * rise * (0.35 + r() * 0.75))
       const warm = clamp(0.8 - d * 1.5, 0.05, 0.7)
       if (d < 0.82 && r() > (d - 0.45) * 1.6) {
-        building(g, r, x, H * row.base, w, h, warm, clamp(row.shade + (d - 0.3) * 0.75, 0, 0.8))
+        const shade = clamp(row.shade + (d - 0.3) * 0.75, 0, 0.8)
+        building({ g, r, q, ink: dusk(shade), sky: dusk(shade * 0.3) }, x, H * row.base, w, h, warm)
       }
       x += w * (0.82 + r() * 0.3)
     }

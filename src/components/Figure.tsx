@@ -21,16 +21,39 @@ float alphaAt(vec2 q) {
   float y = clamp(q.y, .001, .999) * .5 + .5;
   return clamp((texture2D(t, vec2(clamp(q.x, 0., 1.), y)).g - .015) / .975, 0., 1.);
 }
+vec3 colorAt(vec2 q) {
+  return texture2D(t, vec2(clamp(q.x, 0., 1.), clamp(q.y, .001, .999) * .5)).rgb;
+}
+/* Promedio de los vecinos. El recorte del video es a todo o nada: así, el borde no queda en escalera. */
+float softAt(vec2 q) {
+  vec2 e = vec2(.9) / vec2(740., 720.);
+  return (alphaAt(q + e) + alphaAt(q - e) + alphaAt(q + vec2(e.x, -e.y)) + alphaAt(q + vec2(-e.x, e.y))) * .25;
+}
 /* Franja del borde que mira hacia la luz (d: dirección, en píxeles del video). */
 float rim(vec2 d) {
   vec2 px = d / vec2(740., 720.);
-  return 1. - (alphaAt(uv + px) + alphaAt(uv + px * .5)) * .5;
+  return 1. - (softAt(uv + px) + softAt(uv + px * .5)) * .5;
 }
 
 void main() {
   float a = alphaAt(uv);
-  vec3 raw = min(texture2D(t, vec2(uv.x, clamp(uv.y, .001, .999) * .5)).rgb, vec3(a));
-  vec3 c = raw / max(a, .004);
+  vec3 raw = min(colorAt(uv), vec3(a));
+  /* Alrededor de lo macizo el contorno se rehace con los vecinos; el brillo del hechizo queda como vino. */
+  float sum = a * 2., top = a;
+  vec3 around = raw * 2.;
+  for (int i = 0; i < 8; i++) {
+    float g = float(i) * .7854;
+    vec2 q = uv + vec2(cos(g), sin(g)) * 1.5 / vec2(740., 720.);
+    float n = alphaAt(q);
+    sum += n;
+    top = max(top, n);
+    around += min(colorAt(q), vec3(n));
+  }
+  float solid = smoothstep(.9, 1., top);
+  float edge = solid * (1. - smoothstep(.96, 1., sum * .1));
+  vec3 c = mix(raw / max(a, .004), around / max(sum, .004), edge);
+  a = mix(a, smoothstep(.3, .9, sum * .1), solid);
+  raw = mix(raw, c * a, solid);
   float L = dot(c, vec3(.3, .59, .11));
 
   /* Sombras: del gris amarronado al ultramar del cielo, conservando los pliegues. */
@@ -50,6 +73,9 @@ void main() {
   float goldRim = max(rim(vec2(-4., -4.)), rim(vec2(4., -3.)) * .75);
   lit += vec3(1., .66, .2) * goldRim * behindGold;
   float skyRim = rim(vec2(-5., -6.)) * smoothstep(.36, .5, uv.y) * (1. - smoothstep(.7, .98, uv.y));
+  /* En lo angosto, como el bastón, esa franja taparía medio palo. */
+  vec2 far = vec2(20. / 740., 0.);
+  skyRim *= mix(.18, 1., max(alphaAt(uv + far), alphaAt(uv - far)));
   lit += vec3(.26, .42, .95) * skyRim * SKY;
   /* Rebote rosado de las nubes, que sube por las piernas. */
   float floorLight = smoothstep(.68, 1., uv.y);
@@ -65,7 +91,7 @@ void main() {
   float cold = max(raw.g, raw.b);
   float swap = spell.a * smoothstep(.34, .24, length(toOrb)) * smoothstep(.3, .5, c.r - max(c.g, c.b));
   raw = mix(raw, min(vec3(cold) + spell.rgb * (raw.r - cold) * 1.15, vec3(a)), swap);
-  magic = max(magic, 1. - smoothstep(.75, .98, a));
+  magic = max(magic, 1. - smoothstep(.75, .98, top));
   /* Las botas se disuelven en la niebla: el video las trae cortadas. */
   float fade = 1. - smoothstep(.92, .995, uv.y);
   gl_FragColor = vec4(mix(clamp(lit, 0., 1.) * a, raw, magic), a) * fade;
