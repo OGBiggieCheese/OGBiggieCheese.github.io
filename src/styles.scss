@@ -22,7 +22,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   position: relative;
   height: 100%;
   overflow: clip;
-  background: #0b1260;
+  /* En la portada no lleva fondo: mientras se pinta se ve public/portada.webp (ver index.html). */
+  &[data-view='menu'] { background: #0b1260; }
   /* El nombre está desde el primer momento; el dibujo aparece detrás apenas se termina de pintar. */
   > :not([data-layer='title']) { opacity: 0; }
   &[data-ready] > * { opacity: 1; transition: opacity .7s; }
