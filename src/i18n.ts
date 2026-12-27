@@ -1,6 +1,6 @@
 /**
  * Idioma de la página. Se decide una sola vez, al cargar: `?lang=en` en la dirección (sirve para
- * compartirla), lo que se eligió la última vez o el idioma del navegador.
+ * compartirla), lo que se eligió la última vez o el primer idioma del navegador que tengamos.
  */
 export type Lang = 'es' | 'en'
 const KEY = 'idioma'
@@ -9,7 +9,10 @@ const saved = () => {
   try { return known(localStorage.getItem(KEY)) } catch { return undefined }
 }
 
-export const lang: Lang = known(new URLSearchParams(location.search).get('lang')) ?? saved() ?? (navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en')
+/** La lista viene en orden de preferencia: con «pt, es» corresponde español. Sin ninguno de los dos, inglés. */
+const detected = () => navigator.languages.map((l) => known(l.slice(0, 2).toLowerCase())).find(Boolean) ?? 'en'
+
+export const lang: Lang = known(new URLSearchParams(location.search).get('lang')) ?? saved() ?? detected()
 
 /** El texto en los dos idiomas, uno al lado del otro. */
 export const tr = (es: string, en: string) => (lang === 'en' ? en : es)

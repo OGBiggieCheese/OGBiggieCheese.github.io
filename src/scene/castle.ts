@@ -3,9 +3,9 @@ import { castle } from './silver'
 import { clamp, lerp, rng, type G } from './brush'
 
 /** Duración del ciclo y sus momentos, en segundos. */
-const PERIOD = 34
-const BUILD = 13
-const BREAK = 25
+const PERIOD = 50
+const BUILD = 30
+const BREAK = 42
 const SPAN = 5
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
@@ -13,7 +13,8 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
 /** Cuánto oro tienen las raíces en este momento del ciclo (0 a 1). */
 export function goldAt(time: number) {
   const t = time % PERIOD
-  return smooth(clamp(t / 3.5)) * (1 - smooth(clamp((t - 9) / 4)))
+  // Espera a que se haya visto la portada y cambia despacio: de golpe parecía una falla.
+  return smooth(clamp((t - 10) / 8)) * (1 - smooth(clamp((t - 22) / 8)))
 }
 
 /** Copia dorada del vórtice; se superpone con más o menos opacidad. */

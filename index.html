@@ -20,14 +20,48 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/cinzel-decorative/files/cinzel-decorative-latin-700-normal.woff2" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- portada.webp: el dibujo de la portada, a la vista desde el primer momento, antes de que corra el JavaScript. -->
+    <!-- Telón de entrada: un lienzo al óleo que tapa la página mientras se pinta; después lo borran los brochazos de openVeil.ts.
+         Va acá, sin archivos aparte, para que esté desde el primer momento. -->
     <style>
-      html, body { margin: 0; height: 100%; background: #0b1260; }
-      #root { height: 100%; background: url(/portada.webp) center top / auto 100% no-repeat; }
+      html, body { margin: 0; background: #0b1260; }
+      #veil {
+        position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%;
+        /* Si el JavaScript no llega, el telón no se queda para siempre. */
+        animation: veil-off .5s 15s forwards;
+      }
+      @keyframes veil-off { to { opacity: 0; visibility: hidden; } }
     </style>
+    <noscript><style>#veil { display: none; }</style></noscript>
   </head>
   <body>
     <div id="root"></div>
+    <canvas id="veil" aria-hidden="true"></canvas>
+    <script>
+      // La base del lienzo: pinceladas en azules de noche, en remolino. Sin azar, siempre igual.
+      (function () {
+        var c = document.getElementById('veil'), W = (c.width = innerWidth), H = (c.height = innerHeight), g = c.getContext('2d')
+        var tones = ['#0a1158', '#0d1668', '#121f7e', '#172890', '#1e32a4', '#0f1a70', '#2a43b4']
+        var n = 0, rnd = function () { n += 1; var v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v) }
+        g.fillStyle = '#0b1260'
+        g.fillRect(0, 0, W, H)
+        g.lineCap = 'round'
+        for (var i = 0, total = Math.min(2600, (W * H) / 420); i < total; i++) {
+          var x = rnd() * W, y = rnd() * H, a = Math.atan2(y - H * 0.46, x - W / 2) + 1.45
+          var len = 24 + rnd() * 50, wid = 4 + rnd() * 9
+          g.strokeStyle = tones[Math.floor(rnd() * tones.length)]
+          for (var k = -1; k < 2; k++) {
+            var ox = -Math.sin(a) * k * wid * 0.34, oy = Math.cos(a) * k * wid * 0.34
+            g.globalAlpha = 0.45 + rnd() * 0.4
+            g.lineWidth = wid * (0.24 + rnd() * 0.2)
+            g.beginPath()
+            g.moveTo(x + ox - Math.cos(a) * len / 2, y + oy - Math.sin(a) * len / 2)
+            g.quadraticCurveTo(x + ox * 2, y + oy * 2, x + ox + Math.cos(a) * len / 2, y + oy + Math.sin(a) * len / 2)
+            g.stroke()
+          }
+        }
+        g.globalAlpha = 1
+      })()
+    </script>
     <noscript>
       <p style="padding: 2em; color: #fff; font: 20px/1.5 Georgia, serif">
         Soy Manuel Casimiro, desarrollador full stack. Esta página necesita JavaScript, pero podés

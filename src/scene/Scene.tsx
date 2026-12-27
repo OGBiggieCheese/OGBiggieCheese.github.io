@@ -86,7 +86,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
     let flockG: G
     let palace: Castle | undefined
     let jobs: (() => void)[] = []
-    /** El castillo va último y solo con la portada quieta: recién aparece a los 13 segundos. */
+    /** El castillo va último y solo con la portada quieta: recién aparece a los 30 segundos. */
     let raise: (() => void) | undefined
     let idle = 0
     let placed = ''

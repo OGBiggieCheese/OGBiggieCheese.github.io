@@ -16,6 +16,7 @@ import { LangButton } from './components/LangButton'
 import { SoundButton } from './components/SoundButton'
 import { profile, sections } from './data/portfolio'
 import { listen, sound } from './sound'
+import { openVeil } from './components/openVeil'
 import { Wipe, type WipeHandle, type WipeStyle } from './components/Wipe'
 
 type View = Camera | PageId
@@ -75,6 +76,18 @@ export default function App() {
   }, [])
 
   useEffect(listen, [])
+
+  // Para este momento la escena ya se pintó (los efectos de los hijos corren antes): se abre el telón de index.html.
+  useEffect(() => {
+    const veil = document.getElementById('veil') as HTMLCanvasElement | null
+    if (!veil) return
+    let timer = 0
+    void document.fonts.ready.then(() => {
+      // La espera deja terminar el fundido de la escena antes de destaparla.
+      timer = window.setTimeout(() => void openVeil(veil).then(() => veil.remove()), 500)
+    })
+    return () => clearTimeout(timer)
+  }, [])
 
   // Cualquier enlace al correo abre el contacto; adentro de él, abre el programa de correo.
   const [contact, setContact] = useState(false)

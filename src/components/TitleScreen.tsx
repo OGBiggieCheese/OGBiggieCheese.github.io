@@ -1,6 +1,7 @@
 import { tr } from '../i18n'
 import { links, profile } from '../data/portfolio'
 import { Icon, Swirl } from './Icon'
+import { ScrollHint } from './ScrollHint'
 
 export function TitleScreen({ onStart }: { onStart: () => void }) {
   return (
@@ -18,6 +19,7 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
           </a>
         ))}
       </nav>
+      <ScrollHint />
       <p className="version">{tr('Versión', 'Version')}: {__APP_VERSION__}</p>
     </div>
   )
