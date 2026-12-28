@@ -1,13 +1,12 @@
 import { tr } from '../i18n'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import portrait from '../assets/perfil/retrato.webp'
 import { about, awards, featured, places, stats, type Note } from '../data/perfil'
 import { email, links, profile } from '../data/portfolio'
 import { CityMap } from './CityMap'
 import { Icon } from './Icon'
-import { ScrollHint } from './ScrollHint'
 import { TopBar, type PageProps } from './TopBar'
-import { useTall } from './useTall'
+import { PHONE, useMedia, useTall } from './useTall'
 
 /** Adornos de la tarjeta. Coordenadas en píxeles de una pantalla de 1920. */
 function CardArt() {
@@ -48,7 +47,20 @@ export function ProfilePage(props: PageProps) {
   const [note, openNote] = useState<Note>(about)
   const file = useRef<HTMLElement>(null)
   const [copied, setCopied] = useState('')
-  const [scrolled, setScrolled] = useState(false)
+  const phone = useMedia(PHONE)
+  /** En el celular el expediente es una hoja que sube desde abajo. */
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+
+  // Con la hoja arriba, el plano se corre lo justo para que el lugar tocado no quede tapado.
+  useLayoutEffect(() => {
+    const plane = root.current!.querySelector<HTMLElement>('.map-plane')!
+    const label = phone && open ? plane.querySelector('.place[aria-pressed="true"] .place-label') : null
+    const lifted = new DOMMatrix(getComputedStyle(plane).transform).m42
+    const lift = label ? Math.max(0, label.getBoundingClientRect().bottom - lifted - file.current!.getBoundingClientRect().top + 12) : 0
+    plane.style.transform = lift ? `translateY(${-lift}px)` : ''
+    file.current!.scrollTop = 0
+  }, [phone, open, note])
 
   useEffect(() => {
     if (!copied) return
@@ -58,7 +70,8 @@ export function ProfilePage(props: PageProps) {
 
   const setNote = (n: Note) => {
     openNote(n)
-    // En el celular el expediente está más abajo que lo que se tocó.
+    if (phone) return setOpen(true)
+    // En las otras pantallas verticales el expediente está más abajo que lo que se tocó.
     if (tall) requestAnimationFrame(() => file.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
   }
 
@@ -68,9 +81,36 @@ export function ProfilePage(props: PageProps) {
       () => setCopied(tr('No se pudo copiar', 'Couldn\'t copy it')),
     )
 
+  const mail = (
+    <button type="button" className="card-mail" onClick={copy} title={tr('Copiar el correo', 'Copy the email')}>{copied || email}<Icon name="copy" /></button>
+  )
+  const projects = featured.map((p, i) => (
+    <button
+      type="button"
+      key={p.id}
+      className={`card-project step-${i}${p.emblem ? ' with-logo' : ''}`}
+      style={{ background: p.emblem }}
+      aria-pressed={note.id === p.id}
+      aria-label={`${tr('Proyecto', 'Project')} ${p.title}`}
+      onClick={() => setNote(p)}
+    >
+      <img src={p.cover} alt="" />
+      <span>{p.title}</span>
+    </button>
+  ))
+  // El correo ya está en la tarjeta y en la barra.
+  const fileLinks = (
+    <nav className="file-links" aria-label={tr('Enlaces', 'Links')}>
+      {links.filter((l) => !l.href.startsWith('mailto:')).map((l) => (
+        <a key={l.label} href={l.href} download={l.download} title={l.hint} {...(l.href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}>
+          {l.download ? `${tr('Descargar', 'Download')} ${l.label}` : l.label}
+        </a>
+      ))}
+    </nav>
+  )
+
   return (
-    <div className="profile" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 40)}>
-      <div className="more" data-gone={scrolled || undefined}><ScrollHint /></div>
+    <div className="profile" ref={root}>
       <CityMap tall={tall} selected={note.id} onSelect={(id) => setNote(places.find((p) => p.id === id)!)} />
 
       <TopBar {...props} current="perfil" subtitle={tr(`Tarjeta de presentación de ${profile.firstName}`, `${profile.firstName}'s business card`)} />
@@ -82,7 +122,7 @@ export function ProfilePage(props: PageProps) {
         </button>
         <p className="card-name">{profile.firstName} {profile.lastName}</p>
         <p className="card-ribbon">{profile.role}</p>
-        <button type="button" className="card-mail" onClick={copy} title={tr('Copiar el correo', 'Copy the email')}>{copied || email}<Icon name="copy" /></button>
+        {!phone && mail}
 
         <button type="button" className="card-top" onClick={props.onAwards}><span>{tr('Podios en jams', 'Jam podiums')}</span><b>{awards.length}</b></button>
         <dl className="card-big">
@@ -93,24 +133,14 @@ export function ProfilePage(props: PageProps) {
           <div><dt>{tr('Años programando', 'Years coding')}</dt><dd>{stats.years}</dd></div>
         </dl>
 
-        {featured.map((p, i) => (
-          <button
-            type="button"
-            key={p.id}
-            className={`card-project step-${i}${p.emblem ? ' with-logo' : ''}`}
-            style={{ background: p.emblem }}
-            aria-pressed={note.id === p.id}
-            aria-label={`${tr('Proyecto', 'Project')} ${p.title}`}
-            onClick={() => setNote(p)}
-          >
-            <img src={p.cover} alt="" />
-            <span>{p.title}</span>
-          </button>
-        ))}
+        {!phone && projects}
       </section>
 
-      <aside className="file" ref={file} aria-live="polite">
-        <div className="file-page" key={note.id}>
+      <aside className="file" ref={file} aria-live="polite" data-sheet={open ? 'open' : undefined}>
+        {phone && (
+          <button type="button" className="sheet-grip" aria-expanded={open} aria-label={open ? tr('Cerrar', 'Close') : `${tr('Abrir', 'Open')} ${note.title}`} onClick={() => setOpen(!open)} />
+        )}
+        <div className="file-page" key={note.id} inert={phone && !open}>
           <header>
             <h2>{note.title}</h2>
             <p className="file-kicker">{note.kicker}</p>
@@ -123,17 +153,17 @@ export function ProfilePage(props: PageProps) {
               {note.id !== about.id && <button type="button" onClick={() => setNote(about)}>{tr('Volver a Sobre mí', 'Back to About me')}</button>}
             </p>
           )}
+          {phone && note.id === about.id && (
+            <>
+              <div className="sheet-projects">{projects}</div>
+              {mail}
+              {fileLinks}
+            </>
+          )}
         </div>
       </aside>
 
-      {/* El correo ya está en la tarjeta y en la barra. */}
-      <nav className="file-links" aria-label={tr('Enlaces', 'Links')}>
-        {links.filter((l) => !l.href.startsWith('mailto:')).map((l) => (
-          <a key={l.label} href={l.href} download={l.download} title={l.hint} {...(l.href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}>
-            {l.download ? `${tr('Descargar', 'Download')} ${l.label}` : l.label}
-          </a>
-        ))}
-      </nav>
+      {!phone && fileLinks}
     </div>
   )
 }
