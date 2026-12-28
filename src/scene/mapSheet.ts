@@ -17,11 +17,11 @@ export const SPOTS: Record<'wide' | 'tall', Record<BuildingId, Spot>> = {
     casa: NONE,
   },
   tall: {
-    catedral: { x: 27, y: 81, size: 48, ring: 21 },
-    mansion: { x: 24, y: 33, size: 36, ring: 17 },
-    reloj: { x: 73, y: 42, size: 46, ring: 24 },
-    castillo: { x: 79, y: 80, size: 35, ring: 15 },
-    observatorio: { x: 53, y: 59, size: 26, ring: 11 },
+    catedral: { x: 27, y: 75, size: 48, ring: 21 },
+    mansion: { x: 24, y: 30, size: 36, ring: 17 },
+    reloj: { x: 73, y: 39, size: 46, ring: 24 },
+    castillo: { x: 79, y: 74, size: 35, ring: 15 },
+    observatorio: { x: 53, y: 55, size: 26, ring: 11 },
     casa: NONE,
   },
 }

@@ -113,6 +113,13 @@ export default function App() {
     document.title = here ? `${here} | ${name}` : `${name} | ${profile.role}`
   }, [view])
 
+  // Android pinta su barra de botones con el fondo de la página: en las secciones, el mismo negro de la navegación.
+  useEffect(() => {
+    const color = page ? '#0a0a0e' : '#0b1260'
+    document.documentElement.style.backgroundColor = document.body.style.backgroundColor = color
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
+  }, [page])
+
   useEffect(() => {
     if (!sceneNeeded) return prepareBank()
   }, [sceneNeeded])
