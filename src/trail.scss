@@ -315,6 +315,7 @@
   inset: 0 0 0 auto;
   width: calc(var(--u) * 56 + 20vw);
   padding: 15.5vh calc(var(--u) * 5) 5vh calc(20vw + var(--u) * 1);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   color: #c3c8da;

@@ -326,6 +326,42 @@ const relics: Record<string, Relic> = {
       })
     },
   },
+
+  /* Una caja de música: el cilindro que toca solo, la manivela y las notas que salen. */
+  melodia: {
+    k: 2.4,
+    base(g) {
+      const wood = ['#a5643a', '#6b3a24', '#2f1a1c']
+      // Tapa abierta, con el forro azul.
+      fill(g, 'M36 42L46-14H158L168 42z', wood, [46, -14], [150, 46])
+      fill(g, 'M45 37L53-6H151L159 37z', ['#46558f', '#24308a', '#141c48'], [60, -6], [130, 40])
+      // Caja y su hueco.
+      fill(g, 'M24 46H180L172 62H32z', ['#c98a55', '#8a5030'], [40, 46], [150, 62])
+      fill(g, 'M38 49H166L161 59H43z', '#1c1124')
+      fill(g, 'M32 62H172L170 112Q170 116 164 116H40Q34 116 34 112z', wood, [50, 62], [160, 120])
+      fill(g, 'M44 73H160V104H44z', ['#8a5030', '#5a2f22'], [44, 73], [120, 108])
+      // Cilindro de bronce.
+      fill(g, 'M48 44H156Q162 44 162 51Q162 58 156 58H48Q42 58 42 51Q42 44 48 44z', BRASS.slice(0, 3), [90, 43], [96, 58])
+      // Manivela.
+      fill(g, 'M171 78H186V86H171z', BRASS, [171, 78], [186, 86])
+      fill(g, 'M183 80L190 80 196 100 189 102z', BRASS, [183, 80], [196, 102])
+      ball(g, 195, 104, 8, ['#e8a184', '#b5443a', '#6e2030', '#2f1230'])
+      ball(g, 102, 89, 9, BRASS)
+      for (const x of [44, 160]) ball(g, x, 116, 6, BRASS)
+      // Notas.
+      for (const [x, y, r] of [[34, 6, 10], [176, 12, 9], [104, 14, 11]]) {
+        ball(g, x, y, r, BRASS)
+        fill(g, `M${x + r - 4} ${y}V${y - r * 3.2}q${r * 1.6} ${r * 0.4} ${r * 1.3} ${r * 1.8}q-${r * 0.3}-${r * 0.9}-${r * 1.3 - 4}-${r}V${y}z`, BRASS, [x, y - r * 3], [x + r * 2, y])
+      }
+    },
+    tinta(g) {
+      for (let i = 0; i < 40; i++) { const x = 52 + i * 2.6, y = 47 + noise(i, 3) * 9; pen(g, [[x, y], [x + 0.8, y + 0.6]], 1.6, '#4f3515', 0.9) }
+      pen(g, [[32, 62], [172, 62]], 0.8)
+      pen(g, [[44, 73], [160, 73], [160, 104], [44, 104], [44, 73]], 0.7, '#e2bb68', 0.9)
+      pen(g, ring(102, 89, 9, 9), 0.7)
+      pen(g, ring(102, 89, 14, 12), 0.6, '#e2bb68', 0.8)
+    },
+  },
 }
 
 /* ---------- Pintura ---------- */

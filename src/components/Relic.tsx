@@ -10,6 +10,7 @@ const AT: Record<string, [x: number, y: number, k: number]> = {
   steala: [0.48, 0.42, 0.95],
   makeyourcv: [0.5, 0.44, 0.98],
   'command-center': [0.5, 0.5, 0.92],
+  melodia: [0.5, 0.46, 0.92],
 }
 
 /** El objeto de un proyecto. Se pintan en herramientas/reliquias.ts, que usa este mismo cuadro. */

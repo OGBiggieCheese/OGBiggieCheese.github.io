@@ -23,6 +23,7 @@ const WIDE: Spot[] = [
   { x: 64, y: 81, w: 26, h: 16 },
   { x: -66, y: 75, w: 26, h: 17 },
   { x: -30, y: 74, w: 26, h: 17 },
+  { x: -6, y: 27, w: 24, h: 16 },
 ]
 const TALL: Spot[] = [
   { x: 0, y: 40, w: 78, h: 54 },
@@ -33,12 +34,16 @@ const TALL: Spot[] = [
   { x: -25, y: 210, w: 42, h: 32 },
   { x: 25, y: 223, w: 42, h: 32 },
   { x: -25, y: 265, w: 42, h: 32 },
+  { x: 25, y: 278, w: 42, h: 32 },
 ]
 /** Dónde nace el árbol, y largo total del recorrido en vertical. */
-const ROOT = { wide: 88, tall: 330 }
-const LENGTH = 352
+const ROOT = { wide: 88, tall: 343 }
+const LENGTH = 365
 /** Cuándo terminó la entrada, en ms. */
 const SETTLED = 2600
+
+/** Lo que va entre **asteriscos** se ve en negrita. */
+const bold = (text: string) => text.split('**').map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))
 
 const count = (k: Project['kind']) => projects.filter((p) => p.kind === k).length
 const summary = tr(
@@ -192,8 +197,8 @@ export function ProjectsPage(props: PageProps) {
           <>
             <p className="chapter-date">{p.role}</p>
             {p.shots && <Shots key={p.id} shots={p.shots} title={p.title} />}
-            <p>{p.body}</p>
-            {p.hard && <p>{p.hard}</p>}
+            <p>{bold(p.body)}</p>
+            {p.hard && <p>{bold(p.hard)}</p>}
             <ul className="tags">{p.tags.map((t) => <li key={t}>{t}</li>)}</ul>
             {p.link && <a className="chapter-link" href={p.link.href} target="_blank" rel="noreferrer">{p.link.label}</a>}
           </>
