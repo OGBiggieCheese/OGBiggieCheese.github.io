@@ -6,11 +6,29 @@ export const TICK = 13
 /** Desenfoque en píxeles del lienzo. En Safari viejo no existe: ahí lo hace el CSS. */
 export const canBlur = typeof CanvasRenderingContext2D !== 'undefined' && 'filter' in CanvasRenderingContext2D.prototype
 
+/** El telón de entrada avisa cuando terminó de abrirse: pintar en medio de los brochazos los traba. */
+let open = () => {}
+const veilGone = new Promise<void>((done) => (open = done))
+export const unveiled = () => open()
+
+/** Corre `job` pasados `ms` desde que se abrió el telón. Devuelve cómo cancelarlo. */
+export function afterVeil(job: () => void, ms: number) {
+  let id = 0
+  let off = false
+  void veilGone.then(() => {
+    if (!off) id = window.setTimeout(job, ms)
+  })
+  return () => {
+    off = true
+    clearTimeout(id)
+  }
+}
+
 /** Trabajo del menú: enseguida si se entró directo ahí; si no, un rato después de que aparece la portada. */
 export function whenCalm(job: () => void, ms: number) {
   if (location.hash.startsWith('#menu')) return void job()
-  const id = setTimeout(job, ms)
-  return () => clearTimeout(id)
+  // La mitad de la espera: el telón ya se llevó buena parte.
+  return afterVeil(job, ms / 2)
 }
 
 export type Pt = { x: number; y: number }

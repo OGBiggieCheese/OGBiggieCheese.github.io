@@ -5,7 +5,7 @@ import { stats } from '../data/perfil'
 import { links, profile, sections, type SectionId } from '../data/portfolio'
 import { projects } from '../data/proyectos'
 import { stops } from '../data/trayectoria'
-import type { G } from '../scene/brush'
+import { whenCalm, type G } from '../scene/brush'
 import { paintFrame, paintWord } from '../scene/gilt'
 import { paintGold } from '../scene/menu'
 import { paintTile } from '../scene/tiles'
@@ -49,7 +49,7 @@ function Painted({ className, delay = 0, paint }: { className: string; delay?: n
   const draw = useRef(paint)
   useEffect(() => {
     const c = ref.current!
-    let timer = 0
+    let cancel = () => {}
     const run = () => {
       const { clientWidth: w, clientHeight: h } = c
       if (!w || !h) return
@@ -63,12 +63,13 @@ function Painted({ className, delay = 0, paint }: { className: string; delay?: n
     }
     // De a uno, para no trabar la portada mientras aparece.
     const observer = new ResizeObserver(() => {
-      clearTimeout(timer)
-      timer = window.setTimeout(run, delay)
+      cancel()
+      // Entrando directo al menú se pinta ya, detrás del telón quieto (whenCalm espera la mitad de lo pedido).
+      cancel = whenCalm(run, delay * 2) ?? (() => {})
     })
     observer.observe(c)
     return () => {
-      clearTimeout(timer)
+      cancel()
       observer.disconnect()
     }
   }, [delay])

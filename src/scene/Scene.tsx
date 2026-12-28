@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { canBlur, TICK, type G } from './brush'
+import { afterVeil, canBlur, TICK, type G } from './brush'
 import { HOLE, paintCity, paintHole, paintSky, paintVortex } from './title'
 import { paintClouds, paintFloor } from './menu'
 import { paintSouthSky } from './southSky'
@@ -89,6 +89,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
     /** El castillo va último y solo con la portada quieta: recién aparece a los 30 segundos. */
     let raise: (() => void) | undefined
     let idle = 0
+    let cancel = () => {}
     let placed = ''
     let drawn = 0
     let palaceG: G
@@ -186,7 +187,8 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       live = new Live(W, H)
       measure()
       clearTimeout(idle)
-      idle = window.setTimeout(chores, 500)
+      cancel()
+      cancel = afterVeil(chores, 100)
     }
     const chores = () => {
       if (jobs.length) {
@@ -294,6 +296,7 @@ export function Scene({ view, paused, title, menu, figure }: Props) {
       cancelAnimationFrame(raf)
       clearTimeout(timer)
       clearTimeout(idle)
+      cancel()
       observer.disconnect()
       removeEventListener('pointermove', onMove)
       shareBank()

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Scene, type View as Camera } from './scene/Scene'
+import { unveiled } from './scene/brush'
 import { building, buildingIds } from './scene/buildings'
 import { prepareBank } from './scene/bank'
 import { TitleScreen } from './components/TitleScreen'
@@ -84,7 +85,10 @@ export default function App() {
     let timer = 0
     void document.fonts.ready.then(() => {
       // La espera deja terminar el fundido de la escena antes de destaparla.
-      timer = window.setTimeout(() => void openVeil(veil).then(() => veil.remove()), 500)
+      timer = window.setTimeout(() => void openVeil(veil).then(() => {
+        veil.remove()
+        unveiled()
+      }), 500)
     })
     return () => clearTimeout(timer)
   }, [])
