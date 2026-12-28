@@ -1,5 +1,7 @@
 :root {
   color-scheme: dark;
+  /* Sin el rectángulo azul que pone el celular al tocar: lo tocado ya responde con su propio estilo. */
+  -webkit-tap-highlight-color: transparent;
   --display: 'Cinzel Decorative', 'Times New Roman', serif;
   --serif: 'Alegreya Variable', Georgia, serif;
   --gold: #e9c06a;
