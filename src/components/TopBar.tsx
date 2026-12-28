@@ -10,7 +10,6 @@ export type PageId = SectionId
 export const isPage = (id: string): id is PageId => sections.some((s) => s.id === id)
 
 export type PageProps = {
-  onHome: () => void
   onMenu: () => void
   /** `item`: qué abrir al llegar (por ahora, un proyecto). */
   onGo: (id: PageId, item?: string) => void
@@ -20,7 +19,7 @@ export type PageProps = {
 type Props = PageProps & { current: PageId; subtitle: string }
 
 /** Barra de arriba de las páginas: dónde estás, pestañas (también con Q y E) y salidas. */
-export function TopBar({ current, subtitle, onHome, onMenu, onGo }: Props) {
+export function TopBar({ current, subtitle, onMenu, onGo }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
 
@@ -67,11 +66,10 @@ export function TopBar({ current, subtitle, onHome, onMenu, onGo }: Props) {
         <button type="button" className="keycap" onClick={() => step(1)} aria-label={tr('Sección siguiente', 'Next section')}>E</button>
       </nav>
       <div className="bar-exit">
-        <a href={`mailto:${email}`} aria-label={tr('Escribime', 'Write to me')} title={tr('Escribime', 'Write to me')}><Icon name="mail" /></a>
+        <a href={`mailto:${email}`} aria-label={tr('Escribime', 'Write to me')} title={tr('Escribime', 'Write to me')}><Icon name="mail-solid" /></a>
         <LangButton />
-        <SoundButton />
-        <button type="button" className="to-home" onClick={onHome} aria-label={tr('Ir al inicio', 'Go to the start')} title={tr('Inicio', 'Start')}><Icon name="home" /></button>
-        <button type="button" onClick={onMenu} aria-label={tr('Volver al menú', 'Back to the menu')} title={tr('Volver al menú', 'Back to the menu')}><Icon name="close" /></button>
+        <SoundButton solid />
+        <button type="button" onClick={onMenu} aria-label={tr('Volver al menú', 'Back to the menu')} title={tr('Volver al menú', 'Back to the menu')}><Icon name="close-solid" /></button>
       </div>
     </header>
   )

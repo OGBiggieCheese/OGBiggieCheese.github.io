@@ -155,7 +155,7 @@ export default function App() {
     }
   }, [go, page])
 
-  const exits = { onHome: () => go('title'), onMenu: () => go('menu'), onGo: go, onAwards: () => setAwards(true) }
+  const exits = { onMenu: () => go('menu'), onGo: go, onAwards: () => setAwards(true) }
   return (
     <>
       {sceneNeeded && (

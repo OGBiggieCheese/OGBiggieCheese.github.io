@@ -12,6 +12,10 @@ export type Project = {
   link?: { label: string; href: string }
   /** Ilustración para el panel. El objeto que lo acompaña está en components/Relic.tsx. */
   cover?: string
+  /** Capturas del proyecto funcionando, para el panel. */
+  shots?: string[]
+  /** Un problema que costó resolver. */
+  hard?: string
 }
 
 /** Cómo se lee cada tipo. */

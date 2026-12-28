@@ -5,6 +5,7 @@ import { about, awards, featured, places, stats, type Note } from '../data/perfi
 import { email, links, profile } from '../data/portfolio'
 import { CityMap } from './CityMap'
 import { Icon } from './Icon'
+import { ScrollHint } from './ScrollHint'
 import { TopBar, type PageProps } from './TopBar'
 import { useTall } from './useTall'
 
@@ -47,6 +48,7 @@ export function ProfilePage(props: PageProps) {
   const [note, openNote] = useState<Note>(about)
   const file = useRef<HTMLElement>(null)
   const [copied, setCopied] = useState('')
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     if (!copied) return
@@ -67,7 +69,8 @@ export function ProfilePage(props: PageProps) {
     )
 
   return (
-    <div className="profile">
+    <div className="profile" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 40)}>
+      <div className="more" data-gone={scrolled || undefined}><ScrollHint /></div>
       <CityMap tall={tall} selected={note.id} onSelect={(id) => setNote(places.find((p) => p.id === id)!)} />
 
       <TopBar {...props} current="perfil" subtitle={tr(`Tarjeta de presentación de ${profile.firstName}`, `${profile.firstName}'s business card`)} />

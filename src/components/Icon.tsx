@@ -51,6 +51,26 @@ const icons = {
   copy: <path d="M16 14h22v28H16zM11 34H8V6h22v3" />,
   sound: <path d="M7 18v12h8l11 9V9L15 18zM32 18c4 3 4 9 0 12M37 11c9 7 9 19 0 26" />,
   mute: <path d="M7 18v12h8l11 9V9L15 18zM33 19l9 10M42 19l-9 10" />,
+  /* Macizos, para las fichas de la barra de arriba. */
+  'mail-solid': <path d="M5 10h38L24 26zM5 15l19 16 19-16v23H5z" fill="currentColor" stroke="none" />,
+  'close-solid': (
+    <>
+      <path d="M9 9l30 30M39 9L9 39" strokeWidth="5.500" />
+      <path d="M24 12l5 12-5 12-5-12z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  'sound-solid': (
+    <>
+      <path d="M6 17h9l12-10v34L15 31H6z" fill="currentColor" stroke="none" />
+      <path d="M33 18c4 3 4 9 0 12M37 11c9 7 9 19 0 26" strokeWidth="4" />
+    </>
+  ),
+  'mute-solid': (
+    <>
+      <path d="M6 17h9l12-10v34L15 31H6z" fill="currentColor" stroke="none" />
+      <path d="M33 18l10 12M43 18L33 30" strokeWidth="4" />
+    </>
+  ),
   next: <path d="M18 8l16 16-16 16" />,
   arrow: <path d="M24 40V9M12 21L24 8l12 13" />,
 } satisfies Record<string, ReactNode>

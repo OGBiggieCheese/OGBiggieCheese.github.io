@@ -14,6 +14,7 @@ const AT: Record<string, [x: number, y: number, k: number]> = {
 
 /** El objeto de un proyecto. Se pintan en herramientas/reliquias.ts, que usa este mismo cuadro. */
 export function Relic({ id, w, h }: { id: string; w: number; h: number }) {
+  if (!AT[id]) return null
   const [x, y, k] = AT[id]
   return (
     <g transform={`translate(${w * x} ${h * y}) scale(${k}) translate(-100 -58)`}>

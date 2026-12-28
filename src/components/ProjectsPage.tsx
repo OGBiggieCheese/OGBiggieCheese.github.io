@@ -6,6 +6,7 @@ import { paintHall, paintTree } from '../scene/vault'
 import { Air } from './Air'
 import { Relic } from './Relic'
 import { Shade } from './Shade'
+import { Shots } from './Shots'
 import { SidePanel } from './SidePanel'
 import { TopBar, type PageProps } from './TopBar'
 import { fit, useLive, usePainter, type Live } from './useCanvas'
@@ -190,7 +191,9 @@ export function ProjectsPage(props: PageProps) {
         {p && (
           <>
             <p className="chapter-date">{p.role}</p>
+            {p.shots && <Shots key={p.id} shots={p.shots} title={p.title} />}
             <p>{p.body}</p>
+            {p.hard && <p>{p.hard}</p>}
             <ul className="tags">{p.tags.map((t) => <li key={t}>{t}</li>)}</ul>
             {p.link && <a className="chapter-link" href={p.link.href} target="_blank" rel="noreferrer">{p.link.label}</a>}
           </>

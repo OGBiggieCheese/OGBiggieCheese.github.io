@@ -120,11 +120,31 @@ export function spiral(x: number, y: number, radius: number, turns: number, star
   })
 }
 
+/** Espiral pintada a mano: toques sueltos sobre un recorrido torcido, ninguna igual a otra. */
 export function strokeSpiral(g: G, r: Rng, x: number, y: number, radius: number, color: string, alpha: number, w = 1.2) {
-  g.globalAlpha = alpha
-  g.strokeStyle = color
-  g.lineWidth = w
-  line(g, spiral(x, y, radius, 2.4 + r() * 1.4, r() * 6.28, r() < 0.5 ? 1 : -1))
-  g.stroke()
-  g.globalAlpha = 1
+  // Toma tres valores del azar de la escena, ni más ni menos: así lo que viene después no se mueve.
+  const a = r(), b = r(), c = r()
+  const own = rng(Math.floor(a * 1e9))
+  const pts = spiral(0, 0, radius * (0.8 + own() * 0.4), 1.3 + a * 2.2, b * 6.28, c < 0.5 ? 1 : -1)
+  const tilt = own() * 3.14, squash = 0.6 + own() * 0.4
+  const cos = Math.cos(tilt), sin = Math.sin(tilt)
+  const path = pts.map((p, i) => {
+    const k = 1 + (noise(i * 0.22, a * 90) - 0.5) * 0.5
+    const px = p.x * k, py = p.y * k * squash
+    return { x: x + px * cos - py * sin, y: y + px * sin + py * cos }
+  })
+  const step = Math.max(2, w * 2.2)
+  let carry = 0
+  for (let i = 1; i < path.length; i++) {
+    const dx = path[i].x - path[i - 1].x, dy = path[i].y - path[i - 1].y
+    const len = Math.hypot(dx, dy)
+    const t = i / path.length
+    for (; carry < len; carry += step * (0.7 + own() * 0.6)) {
+      // De a ratos el pincel se levanta.
+      if (own() < 0.1) continue
+      const k = carry / len
+      dab(g, own, path[i - 1].x + dx * k, path[i - 1].y + dy * k, step * 2.6, w * (2.3 - t * 1.5) * (0.7 + own() * 0.7), Math.atan2(dy, dx), color, Math.min(1, alpha * 1.25))
+    }
+    carry -= len
+  }
 }

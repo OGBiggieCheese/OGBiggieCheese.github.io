@@ -296,12 +296,12 @@
   left: 50%;
   bottom: 13.5vh;
   translate: -50%;
-  padding: .3em 1.2em;
+  padding: .55em 2em;
   font-size: max(14px, calc(var(--u) * 1.95));
   white-space: nowrap;
-  border: solid #d8cfae;
-  border-width: 0 0 1px;
-  background: rgb(20 19 34 / .9);
+  color: #eee4c8;
+  border: 0 solid;
+  border-image: var(--plaque) 0 24 fill / 0 1.2em;
   pointer-events: none;
   transition: opacity .3s;
   animation: appear .8s 2.4s backwards;
@@ -344,7 +344,7 @@
   gap: calc(var(--u) * 1.5);
   > * { animation: turn .4s backwards; }
   @for $i from 2 through 4 { > :nth-child(#{$i}) { animation-delay: #{($i - 1) * .06}s; } }
-  .tags li { background: #333c78; }
+
 }
 /* Acá hay líneas y rótulos detrás del texto: se apagan más que en las otras secciones. */
 :is(.trail, .dial) .chapter { background: linear-gradient(90deg, transparent, rgb(15 16 32 / .95) 19vw, rgb(12 13 26 / .98) 60%); }
@@ -380,13 +380,13 @@
     min-width: 44px;
     width: calc(var(--u) * 5.6);
     min-height: max(44px, calc(var(--u) * 5.6));
-    color: #dfe3f4;
-    background: rgb(43 51 98 / .85);
-    transition: background .2s;
-    &:hover { background: #3f4b90; }
+    color: #eee4c8;
+    background: var(--ring) center / contain no-repeat;
+    transition: filter .2s;
+    &:hover { filter: brightness(1.35); }
     &:disabled { opacity: .35; cursor: default; }
   }
-  .chapter-next { flex: 1; }
+  .chapter-next { flex: 1; background: none; border: 0 solid; border-image: var(--plaque) 0 24 fill / 0 1.7em; }
   .icon { width: 22px; }
   .back-step .icon { rotate: 180deg; }
 }
