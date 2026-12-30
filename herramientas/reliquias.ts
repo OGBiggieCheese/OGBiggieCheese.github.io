@@ -20,13 +20,7 @@ const photo = (g: G, x: number, y: number, a: number, inside: () => void) => at(
   within(g, 'M-31-39H31V28H-31z', () => { fill(g, 'M-31-39H31V28H-31z', '#1d2860'); inside() })
 })
 
-const fruit = (g: G, x: number, y: number, r: number, c: string[]) => {
-  ball(g, x, y, r, c)
-  fill(g, `M${x - 1} ${y - r * 0.8}q1-5 4-7l1 1q-3 3-3 6z`, '#3d2a18')
-}
 const RED = ['#e8a184', '#b5443a', '#6e2030', '#2f1230']
-const AMBER = ['#f6d58e', '#d98f3a', '#94501f', '#3d2026']
-const GREEN = ['#d3d79a', '#7f9450', '#455a3c', '#1c2a34']
 
 const keycap = (g: G, x: number, y: number, w: number, a: number, gold = false) => at(g, x, y, a, () => {
   const side = gold ? BRASS : ['#aab0c4', '#6f7690', '#363d5c']
@@ -200,74 +194,6 @@ const relics: Record<string, Relic> = {
     },
   },
 
-  /* El puesto que vende solo. */
-  'fruit-empire': {
-    k: 2.4,
-    base(g) {
-      fill(g, 'M40 20H160V84H40z', ['#141a3c', '#2a2440'], [0, 20], [0, 84])
-      fill(g, 'M34 10H42V124H34z', ['#b98a52', '#6e4327'], [34, 0], [42, 0])
-      fill(g, 'M158 10H166V124H158z', ['#8a5a34', '#41251f'], [158, 0], [166, 0])
-      const rows: [number, number, string[]][] = [[62, 58, AMBER], [84, 54, RED], [106, 56, GREEN], [130, 55, AMBER], [146, 60, RED], [54, 74, RED], [76, 71, GREEN], [97, 72, AMBER], [118, 72, RED], [139, 74, GREEN]]
-      rows.forEach(([x, y, c]) => fruit(g, x, y, 12.5, c))
-      fill(g, 'M24 80H176L166 124H34z', ['#d9b377', '#a97545', '#5e3827'], [40, 78], [140, 130])
-      fill(g, 'M24 80H176L174 88H26z', '#e8cb92')
-      fill(g, 'M34 108L166 108 164 113 35 113z', '#4c2c22')
-      // Cartel de precio, clavado en el cajón.
-      at(g, 60, 98, -4, () => fill(g, 'M-14-9H14V9H-14z', PAPER, [-10, -9], [12, 9]))
-      for (let i = 0; i < 8; i++) {
-        const a = 34 + i * 16.5, b = 14 + i * 21.5
-        const c = i % 2 ? ['#f3ecd9', '#d9cfb9', '#8e8898'] : ['#4559ae', '#2b3a86', '#131a48']
-        fill(g, `M${a}-14H${a + 16.5}L${b + 21.5} 24A10.7 10 0 0 1 ${b} 24z`, c, [0, -14], [0, 34])
-      }
-      fill(g, 'M31-20H169L172-12H28z', ['#c99a5a', '#7b4c2c'], [0, -20], [0, -12])
-    },
-    tinta(g) {
-      for (let i = 0; i <= 8; i++) pen(g, [[34 + i * 16.5, -12], [14 + i * 21.5, 24]], 0.6, NIGHT, 0.55)
-      for (const x of [88, 120, 150]) pen(g, [[x, 89], [100 + (x - 100) * 0.92, 123]], 0.7, '#2c1719', 0.6)
-      for (let i = 0; i < 9; i++) pen(g, [[40 + i * 14, 95 + (i % 3) * 3], [50 + i * 14, 95.5 + (i % 3) * 3]], 0.4, '#3a201b', 0.5)
-      at(g, 60, 98, -4, () => { pen(g, [[-8, -2], [8, -2.5]], 0.9); pen(g, [[-8, 3], [2, 3]], 0.8) })
-    },
-  },
-
-  /* Una caja fuerte que pasa por la cinta, con la etiqueta en blanco: «Steal a ___». */
-  steala: {
-    k: 2.4,
-    base(g) {
-      // Cinta.
-      fill(g, 'M4 104L34 88H196L184 104z', ['#3a4060', '#1b2040'], [0, 88], [0, 104])
-      fill(g, 'M4 104H184L196 88V104Q196 122 182 122H14Q0 122 4 104z', ['#2a3050', '#0f1430'], [0, 104], [0, 122])
-      for (let i = 0; i < 6; i++) ball(g, 22 + i * 31, 113, 7, ['#cdd4e6', '#6b7599', '#262e56'])
-      // Caja: techo, costado y frente.
-      fill(g, 'M42 0L64-18H156L134 0z', ['#8f9abd', '#4d5885'], [60, -18], [140, 0])
-      fill(g, 'M134 0L156-18V78L134 98z', ['#262f5a', '#0e1433'], [134, 0], [156, 60])
-      fill(g, 'M42 0H134V98H42z', ['#6c78a4', '#3b4674', '#1a2147'], [44, 0], [130, 100])
-      fill(g, 'M50 8H126V90H50z', ['#525e8c', '#2d3763', '#181f44'], [52, 8], [124, 92])
-      for (const y of [20, 66]) fill(g, `M45 ${y}H54V${y + 14}H45z`, BRASS, [45, 0], [55, 14 + y])
-      // Volante y cerradura.
-      ball(g, 90, 46, 21, BRASS)
-      ball(g, 90, 46, 15.5, ['#39457a', '#222b56', '#141a3a'])
-      for (let i = 0; i < 5; i++) at(g, 90, 46, i * 72 + 10, () => { fill(g, 'M-2-2H2V-26H-2z', BRASS, [-3, 0], [3, 0]); ball(g, 0, -27, 4, BRASS) })
-      ball(g, 90, 46, 6.5, BRASS)
-      // Etiqueta colgando de la esquina.
-      at(g, 160, 26, 14, () => { fill(g, 'M-16-4L-6-14H16V50H-16z', '#7d7565'); fill(g, 'M-18-6L-8-16H14V48H-18z', PAPER, [-16, -14], [14, 48]); ball(g, -2, -7, 3, ['#9a7a3a', '#3c2a14']) })
-      for (const [x, y] of [[164, 84], [176, 90]]) { fill(g, `M${x - 10} ${y}a10 4.5 0 1 0 20 0v4a10 4.5 0 1 1-20 0z`, '#7a5120'); fill(g, `M${x - 10} ${y}a10 4.5 0 1 0 20 0a10 4.5 0 1 0-20 0z`, BRASS.slice(0, 3), [x - 10, y - 4], [x + 10, y + 4]) }
-    },
-    tinta(g) {
-      pen(g, [[50, 8], [126, 8], [126, 90], [50, 90], [50, 8]], 0.8, '#0b1030', 0.8)
-      pen(g, [[42, 0], [134, 0], [134, 98]], 0.7, '#cdd5ea', 0.55)
-      for (const [x, y] of [[46, 4], [130, 4], [46, 94], [130, 94]]) ball(g, x, y, 1.5, ['#e6ebf6', '#39436e'])
-      pen(g, [[134, 0], [146, 8], [158, 19]], 0.9, '#e6d6ae', 0.95)
-      at(g, 160, 26, 14, () => {
-        g.fillStyle = NIGHT
-        g.textAlign = 'center'
-        g.font = '600 11px "EB Garamond Variable", Georgia, serif'
-        g.fillText('Steal', -2, 10)
-        g.fillText('a', -2, 21)
-        pen(g, [[-12, 35], [8, 34.5]], 1.1)
-      })
-    },
-  },
-
   /* La hoja recién hecha, la pluma y el lacre. */
   makeyourcv: {
     k: 2.4,
@@ -360,6 +286,133 @@ const relics: Record<string, Relic> = {
       pen(g, [[44, 73], [160, 73], [160, 104], [44, 104], [44, 73]], 0.7, '#e2bb68', 0.9)
       pen(g, ring(102, 89, 9, 9), 0.7)
       pen(g, ring(102, 89, 14, 12), 0.6, '#e2bb68', 0.8)
+    },
+  },
+  /* MusicPlayer: el disco y los auriculares. */
+  musicplayer: {
+    k: 2.4,
+    base(g) {
+      const shell = ['#e8a184', '#b5443a', '#6e2030', '#2f1230']
+      ball(g, 100, 62, 64, ['#59628f', '#1d2352', '#0c1030'])
+      ball(g, 100, 62, 24, BRASS)
+      ball(g, 100, 62, 5, ['#2f1a1c', '#10173a'])
+      // Arco de los auriculares, por encima del disco.
+      fill(g, 'M18 74C10-52 190-52 182 74L168 74C174-30 26-30 32 74z', BRASS.slice(0, 3), [40, -30], [170, 70])
+      for (const [x, a] of [[26, 8], [174, -8]]) at(g, x, 88, a, () => {
+        fill(g, 'M-20-18Q-20-30-8-30H8Q20-30 20-18V18Q20 30 8 30H-8Q-20 30-20 18z', shell, [-20, -30], [20, 30])
+        fill(g, x < 100 ? 'M20-22Q34-20 34 0T20 22z' : 'M-20-22Q-34-20-34 0T-20 22z', ['#46558f', '#141c48'], [-20, -20], [30, 20])
+        ball(g, 0, 0, 8, BRASS)
+      })
+    },
+    tinta(g) {
+      for (const r of [34, 43, 52, 59]) pen(g, ring(100, 62, r, r, 0.5, 2.7), 0.7, '#aeb8d2', 0.6)
+      for (const r of [39, 55]) pen(g, ring(100, 62, r, r, 3.7, 5.6), 0.7, '#aeb8d2', 0.5)
+      pen(g, ring(100, 62, 24, 24), 0.8, '#4f3515')
+      pen(g, ring(100, 62, 64, 64), 0.8)
+    },
+  },
+
+  /* Speed Slash: la hoja cruzada, con la estela del corte. */
+  'speed-slash': {
+    k: 2.4,
+    base(g) {
+      const acid = ['#f4ff9a', '#d4ff1f', '#7ea400']
+      fill(g, 'M8 112Q70 20 198-22Q96 44 40 118z', acid, [20, 110], [190, -20])
+      at(g, 104, 50, -36, () => {
+        fill(g, 'M-34-7H86Q104-6 112 4L-34 7z', ['#ffffff', '#c3cbe0', '#6f7690'], [0, -8], [0, 8])
+        fill(g, 'M-42-17H-32V17H-42z', BRASS, [-42, -17], [-32, 17])
+        fill(g, 'M-92-8H-42V8H-92z', ['#46558f', '#141c48'], [-92, -8], [-92, 8])
+        ball(g, -96, 0, 9, BRASS)
+      })
+      for (const [x, y, w] of [[18, 40, 40], [34, 66, 30], [128, 96, 46], [150, 72, 34]]) fill(g, `M${x} ${y}h${w}l-6 5h-${w}z`, acid, [x, y], [x + w, y])
+    },
+    tinta(g) {
+      pen(g, [[72, 72], [170, 1]], 0.8, '#ffffff', 0.9)
+      for (let i = 0; i < 7; i++) at(g, 104, 50, -36, () => pen(g, [[-88 + i * 7, -8], [-82 + i * 7, 8]], 1.2, '#e2bb68', 0.9))
+    },
+  },
+
+  /* Paloma Retoma: la paloma, con una miga en el pico. */
+  'paloma-retoma': {
+    k: 2.4,
+    base(g) {
+      const grey = ['#eef0f6', '#a8b0cc', '#59628f', '#2b3260']
+      fill(g, 'M20 58L66 56 80 92 30 86z', ['#8d96bb', '#3b447a'], [20, 58], [70, 92])
+      fill(g, 'M52 62Q70 30 116 44Q132 0 158 8Q178 18 168 44Q178 92 128 104Q76 112 52 62z', grey, [80, 10], [150, 104])
+      fill(g, 'M128 40Q150 52 168 40Q172 62 158 72Q136 68 128 40z', ['#7fd0b4', '#7a5aa8'], [130, 44], [166, 68])
+      fill(g, 'M66 58Q108 40 140 70Q110 96 62 82L40 90z', ['#c3cbe0', '#59628f'], [80, 50], [110, 94])
+      fill(g, 'M166 22L190 30 167 34z', BRASS, [166, 22], [190, 34])
+      ball(g, 154, 24, 5, ['#f4a24a', '#b5443a', '#2f1230'])
+      for (const x of [94, 118]) fill(g, `M${x} 100h7l1 16h10v5h-24v-5h8z`, ['#e8a184', '#b5443a'], [x, 100], [x + 8, 121])
+      ball(g, 192, 34, 6, ['#f6d58e', '#d98f3a', '#94501f'])
+    },
+    tinta(g) {
+      pen(g, ring(154, 24, 2.5, 2.5), 1.6, '#0c1138')
+      for (const [y, x] of [[66, 130], [74, 122], [82, 108]]) pen(g, [[64, y - 6], [x, y]], 0.8, '#2b3260', 0.8)
+    },
+  },
+
+  /* Under the Blanket: la manta levantada y lo que mira desde abajo. */
+  'under-the-blanket': {
+    k: 2.4,
+    base(g) {
+      const quilt = ['#6f86d8', '#31418f', '#141c48']
+      ball(g, 168, -4, 20, ['#fbf3da', '#e6d9b4', '#c8bb98'])
+      fill(g, 'M10 116Q14 40 70 22Q120 2 158 48Q184 76 192 116z', quilt, [50, 20], [170, 120])
+      fill(g, 'M58 108Q62 66 102 62Q146 62 150 108z', '#07070f')
+      for (const x of [86, 122]) ball(g, x, 88, 9, ['#fff6b0', '#f2c230', '#94501f'])
+      for (const [x, y] of [[42, 70], [76, 38], [128, 36], [166, 86], [30, 100]]) fill(g, `M${x} ${y - 8}l2.500 5.500 6 .8-4.500 4 1.200 6-5.200-3-5.200 3 1.200-6-4.500-4 6-.8z`, BRASS, [x - 8, y - 8], [x + 8, y + 8])
+      fill(g, 'M4 108H198Q204 116 198 124H4Q-2 116 4 108z', PAPER, [4, 108], [190, 124])
+    },
+    tinta(g) {
+      for (const x of [86, 122]) pen(g, [[x, 83], [x, 93]], 2.2, '#0c1138')
+      pen(g, [[58, 108], [66, 80], [84, 66], [102, 62], [124, 65], [142, 80], [150, 108]], 1, '#8d96d8', 0.8)
+      for (let i = 0; i < 26; i++) pen(g, [[12 + i * 7, 112], [16 + i * 7, 112]], 0.6, '#8f6426', 0.8)
+    },
+  },
+
+  /* 100 mil hinchas: el bombo y la bandera. */
+  hinchas: {
+    k: 2.4,
+    base(g) {
+      const sky = ['#cfe8fb', '#7ab6e8', '#3f6fb4']
+      fill(g, 'M150 110L156-28 162-28 158 110z', BRASS, [150, -28], [162, 110])
+      for (let i = 0; i < 3; i++) fill(g, `M156 ${-28 + i * 15}Q126 ${-40 + i * 15} 96 ${-24 + i * 15}T40 ${-24 + i * 15}V${-9 + i * 15}Q70 ${-18 + i * 15} 96 ${-9 + i * 15}T155 ${-13 + i * 15}z`, i === 1 ? PAPER : sky, [40, -30 + i * 15], [150, -6 + i * 15])
+      ball(g, 98, -2, 6, BRASS)
+      ball(g, 94, 74, 52, ['#cfe8fb', '#7ab6e8', '#3f6fb4', '#1d2860'])
+      ball(g, 94, 74, 38, ['#ffffff', '#f2ecdc', '#c8bb98'])
+      fill(g, 'M172 42L178 46 134 92 130 88z', ['#c98a55', '#6b3a24'], [172, 42], [132, 90])
+      ball(g, 132, 90, 9, ['#e8a184', '#b5443a', '#6e2030'])
+    },
+    tinta(g) {
+      pen(g, ring(94, 74, 52, 52), 1.6, '#e2bb68')
+      pen(g, ring(94, 74, 39, 39), 1, '#8f6426')
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; pen(g, [[94 + Math.cos(a) * 40, 74 + Math.sin(a) * 40], [94 + Math.cos(a + 0.3) * 51, 74 + Math.sin(a + 0.3) * 51]], 1, '#fbf8ee', 0.9) }
+      at(g, 94, 76, -6, () => { g.fillStyle = NIGHT; g.textAlign = 'center'; g.font = '600 22px "EB Garamond Variable", Georgia, serif'; g.fillText('100 mil', 0, 6) })
+    },
+  },
+
+  /* I Want That Castle Now!: el castillo que se disputa. */
+  'castle-now': {
+    k: 2.4,
+    base(g) {
+      const stone = ['#eef0f4', '#a8b0cc', '#59628f']
+      const red = ['#e8a184', '#b5443a', '#6e2030']
+      fill(g, 'M56 118V44H66V54H78V44H90V54H104V44H116V54H128V44H142V118z', stone, [60, 40], [140, 120])
+      for (const x of [24, 134]) {
+        fill(g, `M${x} 118V26H${x + 42}V118z`, stone, [x, 30], [x + 42, 110])
+        fill(g, `M${x - 7} 28L${x + 21}-18 ${x + 49} 28z`, red, [x, -10], [x + 42, 28])
+        fill(g, `M${x + 20}-18V-44H${x + 23}V-18z`, BRASS, [x + 20, -44], [x + 23, -18])
+        fill(g, `M${x + 23}-44L${x + 48}-37 ${x + 23}-29z`, x < 90 ? ['#7ab6e8', '#24308a'] : red, [x + 23, -44], [x + 48, -29])
+      }
+      fill(g, 'M80 118V92Q80 74 99 74Q118 74 118 92V118z', ['#6b3a24', '#2f1a1c'], [80, 76], [116, 118])
+      ball(g, 99, 30, 11, BRASS)
+      fill(g, 'M88 24l4-12 7 8 7-8 4 12z', BRASS, [88, 12], [110, 26])
+    },
+    tinta(g) {
+      for (const x of [45, 155]) fill(g, `M${x - 5} 68V54Q${x} 46 ${x + 5} 54V68z`, '#141c48')
+      for (let y = 62; y < 116; y += 13) for (let x = 60; x < 138; x += 19) pen(g, [[x + (y % 2) * 8, y], [x + 9 + (y % 2) * 8, y]], 0.6, '#3b447a', 0.7)
+      for (const x of [99]) pen(g, [[x, 76], [x, 118]], 0.8, '#e2bb68', 0.8)
     },
   },
 }

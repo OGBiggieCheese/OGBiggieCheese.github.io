@@ -15,15 +15,19 @@ import { useTall } from './useTall'
 /** Centro y tamaño de cada panel, en unidades --n. x desde el centro; y desde arriba (0 a 100 en horizontal). */
 type Spot = { x: number; y: number; w: number; h: number }
 const WIDE: Spot[] = [
-  { x: -47, y: 36, w: 46, h: 38 },
-  { x: 27, y: 28, w: 36, h: 25 },
-  { x: 66, y: 27, w: 27, h: 19 },
-  { x: 60, y: 54, w: 25, h: 16 },
-  { x: 27, y: 61, w: 28, h: 18 },
-  { x: 64, y: 81, w: 26, h: 16 },
-  { x: -66, y: 75, w: 26, h: 17 },
-  { x: -30, y: 74, w: 26, h: 17 },
-  { x: -6, y: 27, w: 24, h: 16 },
+  { x: -54, y: 38, w: 36, h: 30 },
+  { x: 12, y: 27, w: 26, h: 18 },
+  { x: 41, y: 30, w: 24, h: 16 },
+  { x: 65, y: 51, w: 22, h: 15 },
+  { x: -66, y: 73, w: 22, h: 14 },
+  { x: -42, y: 74, w: 22, h: 14 },
+  { x: -14, y: 25, w: 22, h: 15 },
+  { x: -34, y: 29, w: 22, h: 15 },
+  { x: 50, y: 74, w: 23, h: 15 },
+  { x: -29, y: 52, w: 23, h: 15 },
+  { x: -18, y: 75, w: 22, h: 14 },
+  { x: 31, y: 55, w: 24, h: 15 },
+  { x: 66, y: 30, w: 22, h: 14 },
 ]
 const TALL: Spot[] = [
   { x: 0, y: 40, w: 78, h: 54 },
@@ -35,10 +39,14 @@ const TALL: Spot[] = [
   { x: 25, y: 223, w: 42, h: 32 },
   { x: -25, y: 265, w: 42, h: 32 },
   { x: 25, y: 278, w: 42, h: 32 },
+  { x: -25, y: 320, w: 42, h: 32 },
+  { x: 25, y: 333, w: 42, h: 32 },
+  { x: -25, y: 375, w: 42, h: 32 },
+  { x: 25, y: 388, w: 42, h: 32 },
 ]
 /** Dónde nace el árbol, y largo total del recorrido en vertical. */
-const ROOT = { wide: 88, tall: 343 }
-const LENGTH = 365
+const ROOT = { wide: 88, tall: 453 }
+const LENGTH = 475
 /** Cuándo terminó la entrada, en ms. */
 const SETTLED = 2600
 

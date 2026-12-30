@@ -6,11 +6,15 @@ const AT: Record<string, [x: number, y: number, k: number]> = {
   cattus: [0.4, 0.62, 0.95],
   yourfitcoach: [0.5, 0.5, 0.92],
   schemedraw: [0.5, 0.46, 0.8],
-  'fruit-empire': [0.5, 0.42, 0.98],
-  steala: [0.48, 0.42, 0.95],
   makeyourcv: [0.5, 0.44, 0.98],
   'command-center': [0.5, 0.5, 0.92],
   melodia: [0.5, 0.46, 0.92],
+  musicplayer: [0.5, 0.48, 0.9],
+  'speed-slash': [0.5, 0.48, 0.9],
+  'paloma-retoma': [0.5, 0.46, 0.92],
+  'under-the-blanket': [0.5, 0.46, 0.92],
+  hinchas: [0.5, 0.48, 0.92],
+  'castle-now': [0.5, 0.48, 0.9],
 }
 
 /** El objeto de un proyecto. Se pintan en herramientas/reliquias.ts, que usa este mismo cuadro. */

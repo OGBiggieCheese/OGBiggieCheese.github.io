@@ -100,4 +100,4 @@ export const awards: { id: StoneId; place: 1 | 2; title: string; detail: string;
 ]
 
 /** Datos de la tarjeta. Proyectos y tecnologías salen de portfolioZZZ/src/data. */
-export const stats = { years: 9, projects: 9, tech: skills.flatMap((s) => s.tags).length }
+export const stats = { years: 9, projects: 13, tech: skills.flatMap((s) => s.tags).length }
